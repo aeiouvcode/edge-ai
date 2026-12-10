@@ -1629,13 +1629,19 @@ function renderHarness(env){
   const modeWant = (new URLSearchParams(location.search).get('mode') || new URLSearchParams(location.search).get('autorun') || '');
   const isQ = modeWant === 'quality';
   const isX = modeWant === 'extract';
+  const isX2 = modeWant === 'extract2';
+  const isX3 = modeWant === 'extract3';
   const steps = [
     'Keep the tab in front and the screen on. The first run downloads ' + ((MODELS.A.bytes + MODELS.B.bytes) / 1e9).toFixed(2) + ' GB of weights.',
     isQ
       ? 'Press Run quality round. It runs the same five tasks ten times per model at temperature 0.7 and reports the pass rate per task.'
       : isX
         ? 'Press Run extractor round. It extracts three fields from forty constructed listings, validates every record, and reports the corrupted-field rate in what the validator accepts.'
-        : 'Press Run comparison. It measures both models on the same five tasks.',
+        : isX2
+          ? 'Press Run ambiguity round. It extracts from twelve shared-prefix listings and reports how the rule handled a prefix that matches more than one catalog entry.'
+          : isX3
+            ? 'Press Run real-catalog round. It extracts from twenty listings against a 24-entry catalog and reports whether the rule ever accepted a field that is not the entry its listing named.'
+            : 'Press Run comparison. It measures both models on the same five tasks.',
     'When it says Done, press Save run record and send the file back. That file is the measurement.'
   ];
   $('steps').innerHTML = '';
