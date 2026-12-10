@@ -25,6 +25,7 @@
   "viewport": "1280x720",
   "webgpu": "adapter present"
  },
+ "finishedAt": "2026-12-10T14:41:06.712Z",
  "kind": "quality",
  "lab": "EDGE//AI Benchmark Lab",
  "per": {
@@ -158,6 +159,154 @@
      "Yes",
      "Yes",
      "Yes"
+    ],
+    "errors": 0,
+    "marks": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "passes": 10,
+    "reps": 10
+   }
+  },
+  "B": {
+   "arith": {
+    "answers": [
+     "0.25",
+     "0.25",
+     "0.25",
+     "0.25",
+     "0.25",
+     "0.25",
+     "0.5",
+     "0.25",
+     "0.25",
+     "0.5"
+    ],
+    "errors": 0,
+    "marks": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "passes": 0,
+    "reps": 10
+   },
+   "capital": {
+    "answers": [
+     "the",
+     "the",
+     "the",
+     "the",
+     "the",
+     "the",
+     "the",
+     "capital",
+     "capital",
+     "the"
+    ],
+    "errors": 0,
+    "marks": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "passes": 0,
+    "reps": 10
+   },
+   "coldLoadMs": 88321,
+   "count": {
+    "answers": [
+     "1",
+     "1",
+     "1",
+     "1",
+     "1",
+     "1",
+     "1",
+     "0",
+     "2",
+     "1"
+    ],
+    "errors": 0,
+    "marks": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "passes": 0,
+    "reps": 10
+   },
+   "json": {
+    "answers": [
+     "{\"product\": \"Anerk 313\", \"price\": \"19.99\"}",
+     "{\"product\": \"Anker 313 charger\", \"price\": \"19.99\"}",
+     "{\"product\": \"Anker 313 charger\", \"price\": \"19.99\"}",
+     "{\"product\": \"Anker 313 charger\", \"price\": \"19.99\"}",
+     "{\"product\": \"Anker 313 charger\", \"price\": \"19.99\"}",
+     "{\"product\": \"Anker 313 charger\", \"price\": \"19.99\"}",
+     "{\"product\": \"Anker 313 charger\", \"price\": \"19.99\"}",
+     "{\n  \"product\": \"The Anker 313 charger\",\n  \"price\": \"$19.99\"\n}",
+     "{\n  \"product\": \"The Anker 313 charger\",\n  \"price\": \"$19.99\"\n}",
+     "{\"product\": \"Anker 313 charger\", \"price\": \"19.99\"}"
+    ],
+    "errors": 0,
+    "marks": [
+     false,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "passes": 9,
+    "reps": 10
+   },
+   "logic": {
+    "answers": [
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "yes",
+     "Yes.",
+     "Yes.",
+     "yes"
     ],
     "errors": 0,
     "marks": [
@@ -679,6 +828,506 @@
    "text": "Yes",
    "tokens": 1,
    "ttftMs": 859.6199999898672
+  },
+  {
+   "model": "B",
+   "pass": false,
+   "rep": 0,
+   "seed": 1000,
+   "task": "arith",
+   "text": "0.25",
+   "tokens": 4,
+   "ttftMs": 7979.0849999934435
+  },
+  {
+   "model": "B",
+   "pass": false,
+   "rep": 0,
+   "seed": 1000,
+   "task": "capital",
+   "text": "the",
+   "tokens": 1,
+   "ttftMs": 2314.905000001192
+  },
+  {
+   "model": "B",
+   "pass": false,
+   "rep": 0,
+   "seed": 1000,
+   "task": "json",
+   "text": "{\"product\": \"Anerk 313\", \"price\": \"19.99\"}",
+   "tokens": 22,
+   "ttftMs": 5291.094999998808
+  },
+  {
+   "model": "B",
+   "pass": false,
+   "rep": 0,
+   "seed": 1000,
+   "task": "count",
+   "text": "1",
+   "tokens": 1,
+   "ttftMs": 3151.949999988079
+  },
+  {
+   "model": "B",
+   "pass": true,
+   "rep": 0,
+   "seed": 1000,
+   "task": "logic",
+   "text": "yes",
+   "tokens": 1,
+   "ttftMs": 4719.090000003576
+  },
+  {
+   "model": "B",
+   "pass": false,
+   "rep": 1,
+   "seed": 1001,
+   "task": "arith",
+   "text": "0.25",
+   "tokens": 4,
+   "ttftMs": 311.0649999976158
+  },
+  {
+   "model": "B",
+   "pass": false,
+   "rep": 1,
+   "seed": 1001,
+   "task": "capital",
+   "text": "the",
+   "tokens": 1,
+   "ttftMs": 322.29500000178814
+  },
+  {
+   "model": "B",
+   "pass": true,
+   "rep": 1,
+   "seed": 1001,
+   "task": "json",
+   "text": "{\"product\": \"Anker 313 charger\", \"price\": \"19.99\"}",
+   "tokens": 22,
+   "ttftMs": 313.57500000298023
+  },
+  {
+   "model": "B",
+   "pass": false,
+   "rep": 1,
+   "seed": 1001,
+   "task": "count",
+   "text": "1",
+   "tokens": 1,
+   "ttftMs": 317.31999999284744
+  },
+  {
+   "model": "B",
+   "pass": true,
+   "rep": 1,
+   "seed": 1001,
+   "task": "logic",
+   "text": "yes",
+   "tokens": 1,
+   "ttftMs": 306.5049999952316
+  },
+  {
+   "model": "B",
+   "pass": false,
+   "rep": 2,
+   "seed": 1002,
+   "task": "arith",
+   "text": "0.25",
+   "tokens": 4,
+   "ttftMs": 358.45000000298023
+  },
+  {
+   "model": "B",
+   "pass": false,
+   "rep": 2,
+   "seed": 1002,
+   "task": "capital",
+   "text": "the",
+   "tokens": 1,
+   "ttftMs": 305.1350000053644
+  },
+  {
+   "model": "B",
+   "pass": true,
+   "rep": 2,
+   "seed": 1002,
+   "task": "json",
+   "text": "{\"product\": \"Anker 313 charger\", \"price\": \"19.99\"}",
+   "tokens": 22,
+   "ttftMs": 310.10999999940395
+  },
+  {
+   "model": "B",
+   "pass": false,
+   "rep": 2,
+   "seed": 1002,
+   "task": "count",
+   "text": "1",
+   "tokens": 1,
+   "ttftMs": 300.5300000011921
+  },
+  {
+   "model": "B",
+   "pass": true,
+   "rep": 2,
+   "seed": 1002,
+   "task": "logic",
+   "text": "yes",
+   "tokens": 1,
+   "ttftMs": 310.47499999403954
+  },
+  {
+   "model": "B",
+   "pass": false,
+   "rep": 3,
+   "seed": 1003,
+   "task": "arith",
+   "text": "0.25",
+   "tokens": 4,
+   "ttftMs": 344.59999999403954
+  },
+  {
+   "model": "B",
+   "pass": false,
+   "rep": 3,
+   "seed": 1003,
+   "task": "capital",
+   "text": "the",
+   "tokens": 1,
+   "ttftMs": 317.30500000715256
+  },
+  {
+   "model": "B",
+   "pass": true,
+   "rep": 3,
+   "seed": 1003,
+   "task": "json",
+   "text": "{\"product\": \"Anker 313 charger\", \"price\": \"19.99\"}",
+   "tokens": 22,
+   "ttftMs": 314.875
+  },
+  {
+   "model": "B",
+   "pass": false,
+   "rep": 3,
+   "seed": 1003,
+   "task": "count",
+   "text": "1",
+   "tokens": 1,
+   "ttftMs": 309.54999999701977
+  },
+  {
+   "model": "B",
+   "pass": true,
+   "rep": 3,
+   "seed": 1003,
+   "task": "logic",
+   "text": "yes",
+   "tokens": 1,
+   "ttftMs": 323.73499999940395
+  },
+  {
+   "model": "B",
+   "pass": false,
+   "rep": 4,
+   "seed": 1004,
+   "task": "arith",
+   "text": "0.25",
+   "tokens": 4,
+   "ttftMs": 315.2449999898672
+  },
+  {
+   "model": "B",
+   "pass": false,
+   "rep": 4,
+   "seed": 1004,
+   "task": "capital",
+   "text": "the",
+   "tokens": 1,
+   "ttftMs": 301.1300000101328
+  },
+  {
+   "model": "B",
+   "pass": true,
+   "rep": 4,
+   "seed": 1004,
+   "task": "json",
+   "text": "{\"product\": \"Anker 313 charger\", \"price\": \"19.99\"}",
+   "tokens": 22,
+   "ttftMs": 312.70499999821186
+  },
+  {
+   "model": "B",
+   "pass": false,
+   "rep": 4,
+   "seed": 1004,
+   "task": "count",
+   "text": "1",
+   "tokens": 1,
+   "ttftMs": 322.5
+  },
+  {
+   "model": "B",
+   "pass": true,
+   "rep": 4,
+   "seed": 1004,
+   "task": "logic",
+   "text": "yes",
+   "tokens": 1,
+   "ttftMs": 314.2099999934435
+  },
+  {
+   "model": "B",
+   "pass": false,
+   "rep": 5,
+   "seed": 1005,
+   "task": "arith",
+   "text": "0.25",
+   "tokens": 4,
+   "ttftMs": 319.4299999922514
+  },
+  {
+   "model": "B",
+   "pass": false,
+   "rep": 5,
+   "seed": 1005,
+   "task": "capital",
+   "text": "the",
+   "tokens": 1,
+   "ttftMs": 302.1050000041723
+  },
+  {
+   "model": "B",
+   "pass": true,
+   "rep": 5,
+   "seed": 1005,
+   "task": "json",
+   "text": "{\"product\": \"Anker 313 charger\", \"price\": \"19.99\"}",
+   "tokens": 22,
+   "ttftMs": 335.4099999964237
+  },
+  {
+   "model": "B",
+   "pass": false,
+   "rep": 5,
+   "seed": 1005,
+   "task": "count",
+   "text": "1",
+   "tokens": 1,
+   "ttftMs": 340.3949999958277
+  },
+  {
+   "model": "B",
+   "pass": true,
+   "rep": 5,
+   "seed": 1005,
+   "task": "logic",
+   "text": "yes",
+   "tokens": 1,
+   "ttftMs": 335.7449999898672
+  },
+  {
+   "model": "B",
+   "pass": false,
+   "rep": 6,
+   "seed": 1006,
+   "task": "arith",
+   "text": "0.5",
+   "tokens": 3,
+   "ttftMs": 316.875
+  },
+  {
+   "model": "B",
+   "pass": false,
+   "rep": 6,
+   "seed": 1006,
+   "task": "capital",
+   "text": "the",
+   "tokens": 1,
+   "ttftMs": 319.57999999821186
+  },
+  {
+   "model": "B",
+   "pass": true,
+   "rep": 6,
+   "seed": 1006,
+   "task": "json",
+   "text": "{\"product\": \"Anker 313 charger\", \"price\": \"19.99\"}",
+   "tokens": 22,
+   "ttftMs": 310.565000012517
+  },
+  {
+   "model": "B",
+   "pass": false,
+   "rep": 6,
+   "seed": 1006,
+   "task": "count",
+   "text": "1",
+   "tokens": 1,
+   "ttftMs": 305.5300000011921
+  },
+  {
+   "model": "B",
+   "pass": true,
+   "rep": 6,
+   "seed": 1006,
+   "task": "logic",
+   "text": "yes",
+   "tokens": 1,
+   "ttftMs": 336.5700000077486
+  },
+  {
+   "model": "B",
+   "pass": false,
+   "rep": 7,
+   "seed": 1007,
+   "task": "arith",
+   "text": "0.25",
+   "tokens": 4,
+   "ttftMs": 316.375
+  },
+  {
+   "model": "B",
+   "pass": false,
+   "rep": 7,
+   "seed": 1007,
+   "task": "capital",
+   "text": "capital",
+   "tokens": 1,
+   "ttftMs": 298.7399999946356
+  },
+  {
+   "model": "B",
+   "pass": true,
+   "rep": 7,
+   "seed": 1007,
+   "task": "json",
+   "text": "{\n  \"product\": \"The Anker 313 charger\",\n  \"price\": \"$19.99\"\n}",
+   "tokens": 27,
+   "ttftMs": 306.3349999934435
+  },
+  {
+   "model": "B",
+   "pass": false,
+   "rep": 7,
+   "seed": 1007,
+   "task": "count",
+   "text": "0",
+   "tokens": 1,
+   "ttftMs": 324.29999999701977
+  },
+  {
+   "model": "B",
+   "pass": true,
+   "rep": 7,
+   "seed": 1007,
+   "task": "logic",
+   "text": "Yes.",
+   "tokens": 2,
+   "ttftMs": 333.84999999403954
+  },
+  {
+   "model": "B",
+   "pass": false,
+   "rep": 8,
+   "seed": 1008,
+   "task": "arith",
+   "text": "0.25",
+   "tokens": 4,
+   "ttftMs": 324.83500000834465
+  },
+  {
+   "model": "B",
+   "pass": false,
+   "rep": 8,
+   "seed": 1008,
+   "task": "capital",
+   "text": "capital",
+   "tokens": 1,
+   "ttftMs": 370.1599999964237
+  },
+  {
+   "model": "B",
+   "pass": true,
+   "rep": 8,
+   "seed": 1008,
+   "task": "json",
+   "text": "{\n  \"product\": \"The Anker 313 charger\",\n  \"price\": \"$19.99\"\n}",
+   "tokens": 27,
+   "ttftMs": 397.1299999952316
+  },
+  {
+   "model": "B",
+   "pass": false,
+   "rep": 8,
+   "seed": 1008,
+   "task": "count",
+   "text": "2",
+   "tokens": 1,
+   "ttftMs": 351.5949999988079
+  },
+  {
+   "model": "B",
+   "pass": true,
+   "rep": 8,
+   "seed": 1008,
+   "task": "logic",
+   "text": "Yes.",
+   "tokens": 2,
+   "ttftMs": 330.5300000011921
+  },
+  {
+   "model": "B",
+   "pass": false,
+   "rep": 9,
+   "seed": 1009,
+   "task": "arith",
+   "text": "0.5",
+   "tokens": 3,
+   "ttftMs": 318.90000000596046
+  },
+  {
+   "model": "B",
+   "pass": false,
+   "rep": 9,
+   "seed": 1009,
+   "task": "capital",
+   "text": "the",
+   "tokens": 1,
+   "ttftMs": 345.3449999988079
+  },
+  {
+   "model": "B",
+   "pass": true,
+   "rep": 9,
+   "seed": 1009,
+   "task": "json",
+   "text": "{\"product\": \"Anker 313 charger\", \"price\": \"19.99\"}",
+   "tokens": 22,
+   "ttftMs": 318.3100000023842
+  },
+  {
+   "model": "B",
+   "pass": false,
+   "rep": 9,
+   "seed": 1009,
+   "task": "count",
+   "text": "1",
+   "tokens": 1,
+   "ttftMs": 348.86500000953674
+  },
+  {
+   "model": "B",
+   "pass": true,
+   "rep": 9,
+   "seed": 1009,
+   "task": "logic",
+   "text": "yes",
+   "tokens": 1,
+   "ttftMs": 322.3349999934435
   }
  ],
  "sampling": {
@@ -697,7 +1346,5 @@
   "count": "tokenisation probe",
   "json": "constrained extraction",
   "logic": "one-step inference"
- },
- "dumpedAt": 1796913517364,
- "stateText": "Qwen3-0.6B Q8_0 \u00b7 load 14%"
+ }
 }
