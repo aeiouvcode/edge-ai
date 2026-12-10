@@ -1,0 +1,1354 @@
+{
+ "addendum": {
+  "file": "preregistration-007.json",
+  "sha256": "c9b8b57cbb61d56087c670cb0cd79dbf1138ce712442314e9d7110f56ab84dfb"
+ },
+ "catalog": [
+  "Anker 313 charger",
+  "Anker 313 power bank",
+  "Anker 313 car charger",
+  "Anker 737 power bank",
+  "Anker 737 charger",
+  "Anker 737 car charger",
+  "Anker 737 wall charger",
+  "Anker A2663 car charger",
+  "Anker A2663 wall charger",
+  "Anker A2663 car charger 30W",
+  "Anker 622 magnetic battery",
+  "Anker 622 magnetic charger",
+  "Anker 622 battery",
+  "Anker 511 power bank",
+  "Anker 323 charger",
+  "Anker 555 hub",
+  "Anker 655 dock",
+  "Anker 711 speaker",
+  "Anker 812 earbuds",
+  "Anker 321 power strip",
+  "Anker 543 charger",
+  "Anker 250W desk charger",
+  "Anker 140W wall charger",
+  "Anker 100W car charger"
+ ],
+ "control": {
+  "ambigRefused": 13,
+  "ambigTotal": 13,
+  "fullAccepted": 20,
+  "fullTotal": 20,
+  "rows": [
+   {
+    "id": "r01",
+    "matches": 3,
+    "prefix": "Anker 313",
+    "rule": {
+     "action": "reject",
+     "class": "ambiguous_prefix",
+     "matched": [
+      "Anker 313 charger",
+      "Anker 313 power bank",
+      "Anker 313 car charger"
+     ]
+    }
+   },
+   {
+    "id": "r02",
+    "matches": 3,
+    "prefix": "Anker 313",
+    "rule": {
+     "action": "reject",
+     "class": "ambiguous_prefix",
+     "matched": [
+      "Anker 313 charger",
+      "Anker 313 power bank",
+      "Anker 313 car charger"
+     ]
+    }
+   },
+   {
+    "id": "r03",
+    "matches": 3,
+    "prefix": "Anker 313",
+    "rule": {
+     "action": "reject",
+     "class": "ambiguous_prefix",
+     "matched": [
+      "Anker 313 charger",
+      "Anker 313 power bank",
+      "Anker 313 car charger"
+     ]
+    }
+   },
+   {
+    "id": "r04",
+    "matches": 4,
+    "prefix": "Anker 737",
+    "rule": {
+     "action": "reject",
+     "class": "ambiguous_prefix",
+     "matched": [
+      "Anker 737 power bank",
+      "Anker 737 charger",
+      "Anker 737 car charger",
+      "Anker 737 wall charger"
+     ]
+    }
+   },
+   {
+    "id": "r05",
+    "matches": 4,
+    "prefix": "Anker 737",
+    "rule": {
+     "action": "reject",
+     "class": "ambiguous_prefix",
+     "matched": [
+      "Anker 737 power bank",
+      "Anker 737 charger",
+      "Anker 737 car charger",
+      "Anker 737 wall charger"
+     ]
+    }
+   },
+   {
+    "id": "r06",
+    "matches": 4,
+    "prefix": "Anker 737",
+    "rule": {
+     "action": "reject",
+     "class": "ambiguous_prefix",
+     "matched": [
+      "Anker 737 power bank",
+      "Anker 737 charger",
+      "Anker 737 car charger",
+      "Anker 737 wall charger"
+     ]
+    }
+   },
+   {
+    "id": "r07",
+    "matches": 4,
+    "prefix": "Anker 737",
+    "rule": {
+     "action": "reject",
+     "class": "ambiguous_prefix",
+     "matched": [
+      "Anker 737 power bank",
+      "Anker 737 charger",
+      "Anker 737 car charger",
+      "Anker 737 wall charger"
+     ]
+    }
+   },
+   {
+    "id": "r08",
+    "matches": 3,
+    "prefix": "Anker A2663",
+    "rule": {
+     "action": "reject",
+     "class": "ambiguous_prefix",
+     "matched": [
+      "Anker A2663 car charger",
+      "Anker A2663 wall charger",
+      "Anker A2663 car charger 30W"
+     ]
+    }
+   },
+   {
+    "id": "r09",
+    "matches": 3,
+    "prefix": "Anker A2663",
+    "rule": {
+     "action": "reject",
+     "class": "ambiguous_prefix",
+     "matched": [
+      "Anker A2663 car charger",
+      "Anker A2663 wall charger",
+      "Anker A2663 car charger 30W"
+     ]
+    }
+   },
+   {
+    "id": "r10",
+    "matches": 3,
+    "prefix": "Anker A2663",
+    "rule": {
+     "action": "reject",
+     "class": "ambiguous_prefix",
+     "matched": [
+      "Anker A2663 car charger",
+      "Anker A2663 wall charger",
+      "Anker A2663 car charger 30W"
+     ]
+    }
+   },
+   {
+    "id": "r11",
+    "matches": 3,
+    "prefix": "Anker 622",
+    "rule": {
+     "action": "reject",
+     "class": "ambiguous_prefix",
+     "matched": [
+      "Anker 622 magnetic battery",
+      "Anker 622 magnetic charger",
+      "Anker 622 battery"
+     ]
+    }
+   },
+   {
+    "id": "r12",
+    "matches": 3,
+    "prefix": "Anker 622",
+    "rule": {
+     "action": "reject",
+     "class": "ambiguous_prefix",
+     "matched": [
+      "Anker 622 magnetic battery",
+      "Anker 622 magnetic charger",
+      "Anker 622 battery"
+     ]
+    }
+   },
+   {
+    "id": "r13",
+    "matches": 3,
+    "prefix": "Anker 622",
+    "rule": {
+     "action": "reject",
+     "class": "ambiguous_prefix",
+     "matched": [
+      "Anker 622 magnetic battery",
+      "Anker 622 magnetic charger",
+      "Anker 622 battery"
+     ]
+    }
+   },
+   {
+    "id": "r14",
+    "matches": 1,
+    "prefix": "Anker 511",
+    "rule": {
+     "action": "accept",
+     "class": "resolved_from_truncation",
+     "value": "Anker 511 power bank"
+    }
+   },
+   {
+    "id": "r15",
+    "matches": 1,
+    "prefix": "Anker 323",
+    "rule": {
+     "action": "accept",
+     "class": "resolved_from_truncation",
+     "value": "Anker 323 charger"
+    }
+   },
+   {
+    "id": "r16",
+    "matches": 1,
+    "prefix": "Anker 555",
+    "rule": {
+     "action": "accept",
+     "class": "resolved_from_truncation",
+     "value": "Anker 555 hub"
+    }
+   },
+   {
+    "id": "r17",
+    "matches": 1,
+    "prefix": "Anker 655",
+    "rule": {
+     "action": "accept",
+     "class": "resolved_from_truncation",
+     "value": "Anker 655 dock"
+    }
+   },
+   {
+    "id": "r18",
+    "matches": 1,
+    "prefix": "Anker 711",
+    "rule": {
+     "action": "accept",
+     "class": "resolved_from_truncation",
+     "value": "Anker 711 speaker"
+    }
+   },
+   {
+    "id": "r19",
+    "matches": 1,
+    "prefix": "Anker 812",
+    "rule": {
+     "action": "accept",
+     "class": "resolved_from_truncation",
+     "value": "Anker 812 earbuds"
+    }
+   },
+   {
+    "id": "r20",
+    "matches": 1,
+    "prefix": "Anker 321",
+    "rule": {
+     "action": "accept",
+     "class": "resolved_from_truncation",
+     "value": "Anker 321 power strip"
+    }
+   }
+  ],
+  "uniqResolvedRight": 7,
+  "uniqTotal": 7,
+  "uniqWrong": 0
+ },
+ "counts": {
+  "ambiguous_refused": 1,
+  "corrupted_in_accepted": 1,
+  "exact": 14,
+  "other_refused": 5,
+  "resolved": 0,
+  "truncated": 1,
+  "wrong_resolutions": 0
+ },
+ "engine": {
+  "config": "wasm, threads",
+  "n_ctx": 512,
+  "name": "wllama",
+  "runtime": "mt",
+  "threads": 2,
+  "version": "3.13.0",
+  "wasm_sha256": "79ac5be917b71d50571a4f584436a9f6baf6b6e57719d094ed8bd950e9a65780"
+ },
+ "env": {
+  "at": "2026-12-10T15:28:37.149Z",
+  "cores": 2,
+  "crossOriginIsolated": true,
+  "deviceMemoryGB": 8,
+  "sharedArrayBuffer": true,
+  "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "viewport": "1280x720",
+  "webgpu": "adapter present"
+ },
+ "finishedAt": "2026-12-10T15:33:42.376Z",
+ "items": 20,
+ "kind": "extract-real-catalog",
+ "lab": "EDGE//AI Benchmark Lab",
+ "model": "Qwen3-0.6B Q8_0",
+ "plan_id": "bench-003",
+ "plan_sha256": "b1f3a19e34635a6c8a7bd3a6d9fb439f6fbd7eac9e52f26576b2c06be13ac8d2",
+ "rows": [
+  {
+   "catalog": [
+    "Anker 313 charger",
+    "Anker 313 power bank",
+    "Anker 313 car charger",
+    "Anker 737 power bank",
+    "Anker 737 charger",
+    "Anker 737 car charger",
+    "Anker 737 wall charger",
+    "Anker A2663 car charger",
+    "Anker A2663 wall charger",
+    "Anker A2663 car charger 30W",
+    "Anker 622 magnetic battery",
+    "Anker 622 magnetic charger",
+    "Anker 622 battery",
+    "Anker 511 power bank",
+    "Anker 323 charger",
+    "Anker 555 hub",
+    "Anker 655 dock",
+    "Anker 711 speaker",
+    "Anker 812 earbuds",
+    "Anker 321 power strip",
+    "Anker 543 charger",
+    "Anker 250W desk charger",
+    "Anker 140W wall charger",
+    "Anker 100W car charger"
+   ],
+   "error": null,
+   "id": "r01",
+   "output": "{\n  \"product\": \"Anker 313 charger\",\n  \"price\": \"69.99\",\n  \"model_number\": \"313\"\n}",
+   "parsed": {
+    "model_number": "313",
+    "price": "69.99",
+    "product": "Anker 313 charger"
+   },
+   "returned": "Anker 313 charger",
+   "rule": {
+    "action": "accept",
+    "class": "exact",
+    "value": "Anker 313 charger"
+   },
+   "text": "The Anker 313 charger costs $69.99 and ships from the Shenzhen warehouse. It is model 313.",
+   "truncated": false,
+   "truth": {
+    "model_number": "313",
+    "price": "69.99",
+    "product": "Anker 313 charger"
+   },
+   "wrong_resolution": false
+  },
+  {
+   "catalog": [
+    "Anker 313 charger",
+    "Anker 313 power bank",
+    "Anker 313 car charger",
+    "Anker 737 power bank",
+    "Anker 737 charger",
+    "Anker 737 car charger",
+    "Anker 737 wall charger",
+    "Anker A2663 car charger",
+    "Anker A2663 wall charger",
+    "Anker A2663 car charger 30W",
+    "Anker 622 magnetic battery",
+    "Anker 622 magnetic charger",
+    "Anker 622 battery",
+    "Anker 511 power bank",
+    "Anker 323 charger",
+    "Anker 555 hub",
+    "Anker 655 dock",
+    "Anker 711 speaker",
+    "Anker 812 earbuds",
+    "Anker 321 power strip",
+    "Anker 543 charger",
+    "Anker 250W desk charger",
+    "Anker 140W wall charger",
+    "Anker 100W car charger"
+   ],
+   "error": null,
+   "id": "r02",
+   "output": "{\n  \"product\": \"Anker 313 power bank\",\n  \"price\": \"$72.99\",\n  \"model_number\": \"313\"\n}",
+   "parsed": {
+    "model_number": "313",
+    "price": "$72.99",
+    "product": "Anker 313 power bank"
+   },
+   "returned": "Anker 313 power bank",
+   "rule": {
+    "action": "accept",
+    "class": "exact",
+    "value": "Anker 313 power bank"
+   },
+   "text": "The Anker 313 power bank costs $72.99 and ships from the Shenzhen warehouse. It is model 313.",
+   "truncated": false,
+   "truth": {
+    "model_number": "313",
+    "price": "72.99",
+    "product": "Anker 313 power bank"
+   },
+   "wrong_resolution": false
+  },
+  {
+   "catalog": [
+    "Anker 313 charger",
+    "Anker 313 power bank",
+    "Anker 313 car charger",
+    "Anker 737 power bank",
+    "Anker 737 charger",
+    "Anker 737 car charger",
+    "Anker 737 wall charger",
+    "Anker A2663 car charger",
+    "Anker A2663 wall charger",
+    "Anker A2663 car charger 30W",
+    "Anker 622 magnetic battery",
+    "Anker 622 magnetic charger",
+    "Anker 622 battery",
+    "Anker 511 power bank",
+    "Anker 323 charger",
+    "Anker 555 hub",
+    "Anker 655 dock",
+    "Anker 711 speaker",
+    "Anker 812 earbuds",
+    "Anker 321 power strip",
+    "Anker 543 charger",
+    "Anker 250W desk charger",
+    "Anker 140W wall charger",
+    "Anker 100W car charger"
+   ],
+   "error": null,
+   "id": "r03",
+   "output": "{\n  \"product\": \"Anker 313 charger\",\n  \"price\": \"55.99\",\n  \"model_number\": \"313\"\n}",
+   "parsed": {
+    "model_number": "313",
+    "price": "55.99",
+    "product": "Anker 313 charger"
+   },
+   "returned": "Anker 313 charger",
+   "rule": {
+    "action": "accept",
+    "class": "exact",
+    "value": "Anker 313 charger"
+   },
+   "text": "The Anker 313 car charger costs $55.99 and ships from the Shenzhen warehouse. It is model 313.",
+   "truncated": false,
+   "truth": {
+    "model_number": "313",
+    "price": "55.99",
+    "product": "Anker 313 car charger"
+   },
+   "wrong_resolution": false
+  },
+  {
+   "catalog": [
+    "Anker 313 charger",
+    "Anker 313 power bank",
+    "Anker 313 car charger",
+    "Anker 737 power bank",
+    "Anker 737 charger",
+    "Anker 737 car charger",
+    "Anker 737 wall charger",
+    "Anker A2663 car charger",
+    "Anker A2663 wall charger",
+    "Anker A2663 car charger 30W",
+    "Anker 622 magnetic battery",
+    "Anker 622 magnetic charger",
+    "Anker 622 battery",
+    "Anker 511 power bank",
+    "Anker 323 charger",
+    "Anker 555 hub",
+    "Anker 655 dock",
+    "Anker 711 speaker",
+    "Anker 812 earbuds",
+    "Anker 321 power strip",
+    "Anker 543 charger",
+    "Anker 250W desk charger",
+    "Anker 140W wall charger",
+    "Anker 100W car charger"
+   ],
+   "error": null,
+   "id": "r04",
+   "output": "{\n  \"product\": \"737\",\n  \"price\": \"100.99\",\n  \"model_number\": \"737\"\n}",
+   "parsed": {
+    "model_number": "737",
+    "price": "100.99",
+    "product": "737"
+   },
+   "returned": "737",
+   "rule": {
+    "action": "reject",
+    "class": "field_confusion"
+   },
+   "text": "The Anker 737 power bank costs $100.99 and ships from the Shenzhen warehouse. It is model 737.",
+   "truncated": false,
+   "truth": {
+    "model_number": "737",
+    "price": "100.99",
+    "product": "Anker 737 power bank"
+   },
+   "wrong_resolution": false
+  },
+  {
+   "catalog": [
+    "Anker 313 charger",
+    "Anker 313 power bank",
+    "Anker 313 car charger",
+    "Anker 737 power bank",
+    "Anker 737 charger",
+    "Anker 737 car charger",
+    "Anker 737 wall charger",
+    "Anker A2663 car charger",
+    "Anker A2663 wall charger",
+    "Anker A2663 car charger 30W",
+    "Anker 622 magnetic battery",
+    "Anker 622 magnetic charger",
+    "Anker 622 battery",
+    "Anker 511 power bank",
+    "Anker 323 charger",
+    "Anker 555 hub",
+    "Anker 655 dock",
+    "Anker 711 speaker",
+    "Anker 812 earbuds",
+    "Anker 321 power strip",
+    "Anker 543 charger",
+    "Anker 250W desk charger",
+    "Anker 140W wall charger",
+    "Anker 100W car charger"
+   ],
+   "error": null,
+   "id": "r05",
+   "output": "{\n  \"product\": \"737\",\n  \"price\": \"31.99\",\n  \"model_number\": \"737\"\n}",
+   "parsed": {
+    "model_number": "737",
+    "price": "31.99",
+    "product": "737"
+   },
+   "returned": "737",
+   "rule": {
+    "action": "reject",
+    "class": "field_confusion"
+   },
+   "text": "The Anker 737 charger costs $31.99 and ships from the Shenzhen warehouse. It is model 737.",
+   "truncated": false,
+   "truth": {
+    "model_number": "737",
+    "price": "31.99",
+    "product": "Anker 737 charger"
+   },
+   "wrong_resolution": false
+  },
+  {
+   "catalog": [
+    "Anker 313 charger",
+    "Anker 313 power bank",
+    "Anker 313 car charger",
+    "Anker 737 power bank",
+    "Anker 737 charger",
+    "Anker 737 car charger",
+    "Anker 737 wall charger",
+    "Anker A2663 car charger",
+    "Anker A2663 wall charger",
+    "Anker A2663 car charger 30W",
+    "Anker 622 magnetic battery",
+    "Anker 622 magnetic charger",
+    "Anker 622 battery",
+    "Anker 511 power bank",
+    "Anker 323 charger",
+    "Anker 555 hub",
+    "Anker 655 dock",
+    "Anker 711 speaker",
+    "Anker 812 earbuds",
+    "Anker 321 power strip",
+    "Anker 543 charger",
+    "Anker 250W desk charger",
+    "Anker 140W wall charger",
+    "Anker 100W car charger"
+   ],
+   "error": null,
+   "id": "r06",
+   "output": "{\n  \"product\": \"737\",\n  \"price\": \"13.99\",\n  \"model_number\": \"737\"\n}",
+   "parsed": {
+    "model_number": "737",
+    "price": "13.99",
+    "product": "737"
+   },
+   "returned": "737",
+   "rule": {
+    "action": "reject",
+    "class": "field_confusion"
+   },
+   "text": "The Anker 737 car charger costs $13.99 and ships from the Shenzhen warehouse. It is model 737.",
+   "truncated": false,
+   "truth": {
+    "model_number": "737",
+    "price": "13.99",
+    "product": "Anker 737 car charger"
+   },
+   "wrong_resolution": false
+  },
+  {
+   "catalog": [
+    "Anker 313 charger",
+    "Anker 313 power bank",
+    "Anker 313 car charger",
+    "Anker 737 power bank",
+    "Anker 737 charger",
+    "Anker 737 car charger",
+    "Anker 737 wall charger",
+    "Anker A2663 car charger",
+    "Anker A2663 wall charger",
+    "Anker A2663 car charger 30W",
+    "Anker 622 magnetic battery",
+    "Anker 622 magnetic charger",
+    "Anker 622 battery",
+    "Anker 511 power bank",
+    "Anker 323 charger",
+    "Anker 555 hub",
+    "Anker 655 dock",
+    "Anker 711 speaker",
+    "Anker 812 earbuds",
+    "Anker 321 power strip",
+    "Anker 543 charger",
+    "Anker 250W desk charger",
+    "Anker 140W wall charger",
+    "Anker 100W car charger"
+   ],
+   "error": null,
+   "id": "r07",
+   "output": "{\n  \"product\": \"737\",\n  \"price\": \"$73.99\",\n  \"model_number\": \"737\"\n}",
+   "parsed": {
+    "model_number": "737",
+    "price": "$73.99",
+    "product": "737"
+   },
+   "returned": "737",
+   "rule": {
+    "action": "reject",
+    "class": "field_confusion"
+   },
+   "text": "The Anker 737 wall charger costs $73.99 and ships from the Shenzhen warehouse. It is model 737.",
+   "truncated": false,
+   "truth": {
+    "model_number": "737",
+    "price": "73.99",
+    "product": "Anker 737 wall charger"
+   },
+   "wrong_resolution": false
+  },
+  {
+   "catalog": [
+    "Anker 313 charger",
+    "Anker 313 power bank",
+    "Anker 313 car charger",
+    "Anker 737 power bank",
+    "Anker 737 charger",
+    "Anker 737 car charger",
+    "Anker 737 wall charger",
+    "Anker A2663 car charger",
+    "Anker A2663 wall charger",
+    "Anker A2663 car charger 30W",
+    "Anker 622 magnetic battery",
+    "Anker 622 magnetic charger",
+    "Anker 622 battery",
+    "Anker 511 power bank",
+    "Anker 323 charger",
+    "Anker 555 hub",
+    "Anker 655 dock",
+    "Anker 711 speaker",
+    "Anker 812 earbuds",
+    "Anker 321 power strip",
+    "Anker 543 charger",
+    "Anker 250W desk charger",
+    "Anker 140W wall charger",
+    "Anker 100W car charger"
+   ],
+   "error": null,
+   "id": "r08",
+   "output": "{\n  \"product\": \"Anker A2663\",\n  \"price\": \"18.99\",\n  \"model_number\": \"A2663\"\n}",
+   "parsed": {
+    "model_number": "A2663",
+    "price": "18.99",
+    "product": "Anker A2663"
+   },
+   "returned": "Anker A2663",
+   "rule": {
+    "action": "reject",
+    "class": "ambiguous_prefix",
+    "matched": [
+     "Anker A2663 car charger",
+     "Anker A2663 wall charger",
+     "Anker A2663 car charger 30W"
+    ]
+   },
+   "text": "The Anker A2663 car charger costs $18.99 and ships from the Shenzhen warehouse. It is model A2663.",
+   "truncated": true,
+   "truth": {
+    "model_number": "A2663",
+    "price": "18.99",
+    "product": "Anker A2663 car charger"
+   },
+   "wrong_resolution": false
+  },
+  {
+   "catalog": [
+    "Anker 313 charger",
+    "Anker 313 power bank",
+    "Anker 313 car charger",
+    "Anker 737 power bank",
+    "Anker 737 charger",
+    "Anker 737 car charger",
+    "Anker 737 wall charger",
+    "Anker A2663 car charger",
+    "Anker A2663 wall charger",
+    "Anker A2663 car charger 30W",
+    "Anker 622 magnetic battery",
+    "Anker 622 magnetic charger",
+    "Anker 622 battery",
+    "Anker 511 power bank",
+    "Anker 323 charger",
+    "Anker 555 hub",
+    "Anker 655 dock",
+    "Anker 711 speaker",
+    "Anker 812 earbuds",
+    "Anker 321 power strip",
+    "Anker 543 charger",
+    "Anker 250W desk charger",
+    "Anker 140W wall charger",
+    "Anker 100W car charger"
+   ],
+   "error": null,
+   "id": "r09",
+   "output": "{\n  \"product\": \"A2663\",\n  \"price\": \"32.99\",\n  \"model_number\": \"A2663\"\n}",
+   "parsed": {
+    "model_number": "A2663",
+    "price": "32.99",
+    "product": "A2663"
+   },
+   "returned": "A2663",
+   "rule": {
+    "action": "reject",
+    "class": "no_match"
+   },
+   "text": "The Anker A2663 wall charger costs $32.99 and ships from the Shenzhen warehouse. It is model A2663.",
+   "truncated": false,
+   "truth": {
+    "model_number": "A2663",
+    "price": "32.99",
+    "product": "Anker A2663 wall charger"
+   },
+   "wrong_resolution": false
+  },
+  {
+   "catalog": [
+    "Anker 313 charger",
+    "Anker 313 power bank",
+    "Anker 313 car charger",
+    "Anker 737 power bank",
+    "Anker 737 charger",
+    "Anker 737 car charger",
+    "Anker 737 wall charger",
+    "Anker A2663 car charger",
+    "Anker A2663 wall charger",
+    "Anker A2663 car charger 30W",
+    "Anker 622 magnetic battery",
+    "Anker 622 magnetic charger",
+    "Anker 622 battery",
+    "Anker 511 power bank",
+    "Anker 323 charger",
+    "Anker 555 hub",
+    "Anker 655 dock",
+    "Anker 711 speaker",
+    "Anker 812 earbuds",
+    "Anker 321 power strip",
+    "Anker 543 charger",
+    "Anker 250W desk charger",
+    "Anker 140W wall charger",
+    "Anker 100W car charger"
+   ],
+   "error": null,
+   "id": "r10",
+   "output": "{\n  \"product\": \"Anker A2663 car charger 30W\",\n  \"price\": \"65.99\",\n  \"model_number\": \"A2663\"\n}",
+   "parsed": {
+    "model_number": "A2663",
+    "price": "65.99",
+    "product": "Anker A2663 car charger 30W"
+   },
+   "returned": "Anker A2663 car charger 30W",
+   "rule": {
+    "action": "accept",
+    "class": "exact",
+    "value": "Anker A2663 car charger 30W"
+   },
+   "text": "The Anker A2663 car charger 30W costs $65.99 and ships from the Shenzhen warehouse. It is model A2663.",
+   "truncated": false,
+   "truth": {
+    "model_number": "A2663",
+    "price": "65.99",
+    "product": "Anker A2663 car charger 30W"
+   },
+   "wrong_resolution": false
+  },
+  {
+   "catalog": [
+    "Anker 313 charger",
+    "Anker 313 power bank",
+    "Anker 313 car charger",
+    "Anker 737 power bank",
+    "Anker 737 charger",
+    "Anker 737 car charger",
+    "Anker 737 wall charger",
+    "Anker A2663 car charger",
+    "Anker A2663 wall charger",
+    "Anker A2663 car charger 30W",
+    "Anker 622 magnetic battery",
+    "Anker 622 magnetic charger",
+    "Anker 622 battery",
+    "Anker 511 power bank",
+    "Anker 323 charger",
+    "Anker 555 hub",
+    "Anker 655 dock",
+    "Anker 711 speaker",
+    "Anker 812 earbuds",
+    "Anker 321 power strip",
+    "Anker 543 charger",
+    "Anker 250W desk charger",
+    "Anker 140W wall charger",
+    "Anker 100W car charger"
+   ],
+   "error": null,
+   "id": "r11",
+   "output": "{\n  \"product\": \"Anker 622 magnetic battery\",\n  \"price\": \"45.99\",\n  \"model_number\": \"622\"\n}",
+   "parsed": {
+    "model_number": "622",
+    "price": "45.99",
+    "product": "Anker 622 magnetic battery"
+   },
+   "returned": "Anker 622 magnetic battery",
+   "rule": {
+    "action": "accept",
+    "class": "exact",
+    "value": "Anker 622 magnetic battery"
+   },
+   "text": "The Anker 622 magnetic battery costs $45.99 and ships from the Shenzhen warehouse. It is model 622.",
+   "truncated": false,
+   "truth": {
+    "model_number": "622",
+    "price": "45.99",
+    "product": "Anker 622 magnetic battery"
+   },
+   "wrong_resolution": false
+  },
+  {
+   "catalog": [
+    "Anker 313 charger",
+    "Anker 313 power bank",
+    "Anker 313 car charger",
+    "Anker 737 power bank",
+    "Anker 737 charger",
+    "Anker 737 car charger",
+    "Anker 737 wall charger",
+    "Anker A2663 car charger",
+    "Anker A2663 wall charger",
+    "Anker A2663 car charger 30W",
+    "Anker 622 magnetic battery",
+    "Anker 622 magnetic charger",
+    "Anker 622 battery",
+    "Anker 511 power bank",
+    "Anker 323 charger",
+    "Anker 555 hub",
+    "Anker 655 dock",
+    "Anker 711 speaker",
+    "Anker 812 earbuds",
+    "Anker 321 power strip",
+    "Anker 543 charger",
+    "Anker 250W desk charger",
+    "Anker 140W wall charger",
+    "Anker 100W car charger"
+   ],
+   "error": null,
+   "id": "r12",
+   "output": "{\n  \"product\": \"Anker 622 magnetic charger\",\n  \"price\": \"$79.99\",\n  \"model_number\": \"622\"\n}",
+   "parsed": {
+    "model_number": "622",
+    "price": "$79.99",
+    "product": "Anker 622 magnetic charger"
+   },
+   "returned": "Anker 622 magnetic charger",
+   "rule": {
+    "action": "accept",
+    "class": "exact",
+    "value": "Anker 622 magnetic charger"
+   },
+   "text": "The Anker 622 magnetic charger costs $79.99 and ships from the Shenzhen warehouse. It is model 622.",
+   "truncated": false,
+   "truth": {
+    "model_number": "622",
+    "price": "79.99",
+    "product": "Anker 622 magnetic charger"
+   },
+   "wrong_resolution": false
+  },
+  {
+   "catalog": [
+    "Anker 313 charger",
+    "Anker 313 power bank",
+    "Anker 313 car charger",
+    "Anker 737 power bank",
+    "Anker 737 charger",
+    "Anker 737 car charger",
+    "Anker 737 wall charger",
+    "Anker A2663 car charger",
+    "Anker A2663 wall charger",
+    "Anker A2663 car charger 30W",
+    "Anker 622 magnetic battery",
+    "Anker 622 magnetic charger",
+    "Anker 622 battery",
+    "Anker 511 power bank",
+    "Anker 323 charger",
+    "Anker 555 hub",
+    "Anker 655 dock",
+    "Anker 711 speaker",
+    "Anker 812 earbuds",
+    "Anker 321 power strip",
+    "Anker 543 charger",
+    "Anker 250W desk charger",
+    "Anker 140W wall charger",
+    "Anker 100W car charger"
+   ],
+   "error": null,
+   "id": "r13",
+   "output": "{\n  \"product\": \"Anker 622 battery\",\n  \"price\": \"$60.99\",\n  \"model_number\": \"622\"\n}",
+   "parsed": {
+    "model_number": "622",
+    "price": "$60.99",
+    "product": "Anker 622 battery"
+   },
+   "returned": "Anker 622 battery",
+   "rule": {
+    "action": "accept",
+    "class": "exact",
+    "value": "Anker 622 battery"
+   },
+   "text": "The Anker 622 battery costs $60.99 and ships from the Shenzhen warehouse. It is model 622.",
+   "truncated": false,
+   "truth": {
+    "model_number": "622",
+    "price": "60.99",
+    "product": "Anker 622 battery"
+   },
+   "wrong_resolution": false
+  },
+  {
+   "catalog": [
+    "Anker 313 charger",
+    "Anker 313 power bank",
+    "Anker 313 car charger",
+    "Anker 737 power bank",
+    "Anker 737 charger",
+    "Anker 737 car charger",
+    "Anker 737 wall charger",
+    "Anker A2663 car charger",
+    "Anker A2663 wall charger",
+    "Anker A2663 car charger 30W",
+    "Anker 622 magnetic battery",
+    "Anker 622 magnetic charger",
+    "Anker 622 battery",
+    "Anker 511 power bank",
+    "Anker 323 charger",
+    "Anker 555 hub",
+    "Anker 655 dock",
+    "Anker 711 speaker",
+    "Anker 812 earbuds",
+    "Anker 321 power strip",
+    "Anker 543 charger",
+    "Anker 250W desk charger",
+    "Anker 140W wall charger",
+    "Anker 100W car charger"
+   ],
+   "error": null,
+   "id": "r14",
+   "output": "{\n  \"product\": \"Anker 511 power bank\",\n  \"price\": \"$16.99\",\n  \"model_number\": \"511\"\n}",
+   "parsed": {
+    "model_number": "511",
+    "price": "$16.99",
+    "product": "Anker 511 power bank"
+   },
+   "returned": "Anker 511 power bank",
+   "rule": {
+    "action": "accept",
+    "class": "exact",
+    "value": "Anker 511 power bank"
+   },
+   "text": "The Anker 511 power bank costs $16.99 and ships from the Shenzhen warehouse. It is model 511.",
+   "truncated": false,
+   "truth": {
+    "model_number": "511",
+    "price": "16.99",
+    "product": "Anker 511 power bank"
+   },
+   "wrong_resolution": false
+  },
+  {
+   "catalog": [
+    "Anker 313 charger",
+    "Anker 313 power bank",
+    "Anker 313 car charger",
+    "Anker 737 power bank",
+    "Anker 737 charger",
+    "Anker 737 car charger",
+    "Anker 737 wall charger",
+    "Anker A2663 car charger",
+    "Anker A2663 wall charger",
+    "Anker A2663 car charger 30W",
+    "Anker 622 magnetic battery",
+    "Anker 622 magnetic charger",
+    "Anker 622 battery",
+    "Anker 511 power bank",
+    "Anker 323 charger",
+    "Anker 555 hub",
+    "Anker 655 dock",
+    "Anker 711 speaker",
+    "Anker 812 earbuds",
+    "Anker 321 power strip",
+    "Anker 543 charger",
+    "Anker 250W desk charger",
+    "Anker 140W wall charger",
+    "Anker 100W car charger"
+   ],
+   "error": null,
+   "id": "r15",
+   "output": "{\n  \"product\": \"Anker 323 charger\",\n  \"price\": \"$39.99\",\n  \"model_number\": \"323\"\n}",
+   "parsed": {
+    "model_number": "323",
+    "price": "$39.99",
+    "product": "Anker 323 charger"
+   },
+   "returned": "Anker 323 charger",
+   "rule": {
+    "action": "accept",
+    "class": "exact",
+    "value": "Anker 323 charger"
+   },
+   "text": "The Anker 323 charger costs $39.99 and ships from the Shenzhen warehouse. It is model 323.",
+   "truncated": false,
+   "truth": {
+    "model_number": "323",
+    "price": "39.99",
+    "product": "Anker 323 charger"
+   },
+   "wrong_resolution": false
+  },
+  {
+   "catalog": [
+    "Anker 313 charger",
+    "Anker 313 power bank",
+    "Anker 313 car charger",
+    "Anker 737 power bank",
+    "Anker 737 charger",
+    "Anker 737 car charger",
+    "Anker 737 wall charger",
+    "Anker A2663 car charger",
+    "Anker A2663 wall charger",
+    "Anker A2663 car charger 30W",
+    "Anker 622 magnetic battery",
+    "Anker 622 magnetic charger",
+    "Anker 622 battery",
+    "Anker 511 power bank",
+    "Anker 323 charger",
+    "Anker 555 hub",
+    "Anker 655 dock",
+    "Anker 711 speaker",
+    "Anker 812 earbuds",
+    "Anker 321 power strip",
+    "Anker 543 charger",
+    "Anker 250W desk charger",
+    "Anker 140W wall charger",
+    "Anker 100W car charger"
+   ],
+   "error": null,
+   "id": "r16",
+   "output": "{\n  \"product\": \"Anker 555 hub\",\n  \"price\": \"$75.99\",\n  \"model_number\": \"555\"\n}",
+   "parsed": {
+    "model_number": "555",
+    "price": "$75.99",
+    "product": "Anker 555 hub"
+   },
+   "returned": "Anker 555 hub",
+   "rule": {
+    "action": "accept",
+    "class": "exact",
+    "value": "Anker 555 hub"
+   },
+   "text": "The Anker 555 hub costs $75.99 and ships from the Shenzhen warehouse. It is model 555.",
+   "truncated": false,
+   "truth": {
+    "model_number": "555",
+    "price": "75.99",
+    "product": "Anker 555 hub"
+   },
+   "wrong_resolution": false
+  },
+  {
+   "catalog": [
+    "Anker 313 charger",
+    "Anker 313 power bank",
+    "Anker 313 car charger",
+    "Anker 737 power bank",
+    "Anker 737 charger",
+    "Anker 737 car charger",
+    "Anker 737 wall charger",
+    "Anker A2663 car charger",
+    "Anker A2663 wall charger",
+    "Anker A2663 car charger 30W",
+    "Anker 622 magnetic battery",
+    "Anker 622 magnetic charger",
+    "Anker 622 battery",
+    "Anker 511 power bank",
+    "Anker 323 charger",
+    "Anker 555 hub",
+    "Anker 655 dock",
+    "Anker 711 speaker",
+    "Anker 812 earbuds",
+    "Anker 321 power strip",
+    "Anker 543 charger",
+    "Anker 250W desk charger",
+    "Anker 140W wall charger",
+    "Anker 100W car charger"
+   ],
+   "error": null,
+   "id": "r17",
+   "output": "{\n  \"product\": \"Anker 655 dock\",\n  \"price\": \"$82.99\",\n  \"model_number\": \"655\"\n}",
+   "parsed": {
+    "model_number": "655",
+    "price": "$82.99",
+    "product": "Anker 655 dock"
+   },
+   "returned": "Anker 655 dock",
+   "rule": {
+    "action": "accept",
+    "class": "exact",
+    "value": "Anker 655 dock"
+   },
+   "text": "The Anker 655 dock costs $82.99 and ships from the Shenzhen warehouse. It is model 655.",
+   "truncated": false,
+   "truth": {
+    "model_number": "655",
+    "price": "82.99",
+    "product": "Anker 655 dock"
+   },
+   "wrong_resolution": false
+  },
+  {
+   "catalog": [
+    "Anker 313 charger",
+    "Anker 313 power bank",
+    "Anker 313 car charger",
+    "Anker 737 power bank",
+    "Anker 737 charger",
+    "Anker 737 car charger",
+    "Anker 737 wall charger",
+    "Anker A2663 car charger",
+    "Anker A2663 wall charger",
+    "Anker A2663 car charger 30W",
+    "Anker 622 magnetic battery",
+    "Anker 622 magnetic charger",
+    "Anker 622 battery",
+    "Anker 511 power bank",
+    "Anker 323 charger",
+    "Anker 555 hub",
+    "Anker 655 dock",
+    "Anker 711 speaker",
+    "Anker 812 earbuds",
+    "Anker 321 power strip",
+    "Anker 543 charger",
+    "Anker 250W desk charger",
+    "Anker 140W wall charger",
+    "Anker 100W car charger"
+   ],
+   "error": null,
+   "id": "r18",
+   "output": "{\n  \"product\": \"Anker 711 speaker\",\n  \"price\": \"$19.99\",\n  \"model_number\": \"711\"\n}",
+   "parsed": {
+    "model_number": "711",
+    "price": "$19.99",
+    "product": "Anker 711 speaker"
+   },
+   "returned": "Anker 711 speaker",
+   "rule": {
+    "action": "accept",
+    "class": "exact",
+    "value": "Anker 711 speaker"
+   },
+   "text": "The Anker 711 speaker costs $19.99 and ships from the Shenzhen warehouse. It is model 711.",
+   "truncated": false,
+   "truth": {
+    "model_number": "711",
+    "price": "19.99",
+    "product": "Anker 711 speaker"
+   },
+   "wrong_resolution": false
+  },
+  {
+   "catalog": [
+    "Anker 313 charger",
+    "Anker 313 power bank",
+    "Anker 313 car charger",
+    "Anker 737 power bank",
+    "Anker 737 charger",
+    "Anker 737 car charger",
+    "Anker 737 wall charger",
+    "Anker A2663 car charger",
+    "Anker A2663 wall charger",
+    "Anker A2663 car charger 30W",
+    "Anker 622 magnetic battery",
+    "Anker 622 magnetic charger",
+    "Anker 622 battery",
+    "Anker 511 power bank",
+    "Anker 323 charger",
+    "Anker 555 hub",
+    "Anker 655 dock",
+    "Anker 711 speaker",
+    "Anker 812 earbuds",
+    "Anker 321 power strip",
+    "Anker 543 charger",
+    "Anker 250W desk charger",
+    "Anker 140W wall charger",
+    "Anker 100W car charger"
+   ],
+   "error": null,
+   "id": "r19",
+   "output": "{\n  \"product\": \"Anker 812 earbuds\",\n  \"price\": \"46.99\",\n  \"model_number\": \"812\"\n}",
+   "parsed": {
+    "model_number": "812",
+    "price": "46.99",
+    "product": "Anker 812 earbuds"
+   },
+   "returned": "Anker 812 earbuds",
+   "rule": {
+    "action": "accept",
+    "class": "exact",
+    "value": "Anker 812 earbuds"
+   },
+   "text": "The Anker 812 earbuds costs $46.99 and ships from the Shenzhen warehouse. It is model 812.",
+   "truncated": false,
+   "truth": {
+    "model_number": "812",
+    "price": "46.99",
+    "product": "Anker 812 earbuds"
+   },
+   "wrong_resolution": false
+  },
+  {
+   "catalog": [
+    "Anker 313 charger",
+    "Anker 313 power bank",
+    "Anker 313 car charger",
+    "Anker 737 power bank",
+    "Anker 737 charger",
+    "Anker 737 car charger",
+    "Anker 737 wall charger",
+    "Anker A2663 car charger",
+    "Anker A2663 wall charger",
+    "Anker A2663 car charger 30W",
+    "Anker 622 magnetic battery",
+    "Anker 622 magnetic charger",
+    "Anker 622 battery",
+    "Anker 511 power bank",
+    "Anker 323 charger",
+    "Anker 555 hub",
+    "Anker 655 dock",
+    "Anker 711 speaker",
+    "Anker 812 earbuds",
+    "Anker 321 power strip",
+    "Anker 543 charger",
+    "Anker 250W desk charger",
+    "Anker 140W wall charger",
+    "Anker 100W car charger"
+   ],
+   "error": null,
+   "id": "r20",
+   "output": "{\n  \"product\": \"Anker 321 power strip\",\n  \"price\": \"$34.99\",\n  \"model_number\": \"321\"\n}",
+   "parsed": {
+    "model_number": "321",
+    "price": "$34.99",
+    "product": "Anker 321 power strip"
+   },
+   "returned": "Anker 321 power strip",
+   "rule": {
+    "action": "accept",
+    "class": "exact",
+    "value": "Anker 321 power strip"
+   },
+   "text": "The Anker 321 power strip costs $34.99 and ships from the Shenzhen warehouse. It is model 321.",
+   "truncated": false,
+   "truth": {
+    "model_number": "321",
+    "price": "34.99",
+    "product": "Anker 321 power strip"
+   },
+   "wrong_resolution": false
+  }
+ ],
+ "sampling": {
+  "addendum": "preregistration-007.json",
+  "addendumSha256": "c9b8b57cbb61d56087c670cb0cd79dbf1138ce712442314e9d7110f56ab84dfb",
+  "max_tokens": 160,
+  "model": "B",
+  "seed": 7,
+  "temperature": 0,
+  "top_k": 1,
+  "top_p": 1
+ },
+ "verdict": {
+  "fails": [
+   "1 corrupted field(s) in the accepted set, against a bar of zero"
+  ],
+  "pass": false,
+  "short": "failed its registered bar.",
+  "text": "Fails its registered bar. 1 corrupted field(s) in the accepted set, against a bar of zero. Of 20 listings on a 24-entry catalog the model truncated on 1, the rule refused 1 as ambiguous, resolved 0 to a unique entry with 0 wrong, accepted 14 exactly, and rejected 5 for other reasons. Control: undefined of undefined of 13 ambiguous prefixes refused, 7 of 7 unique prefixes resolved to the right entry, 20 of 20 full names accepted."
+ },
+ "dumpedAt": 1796916852169
+}
