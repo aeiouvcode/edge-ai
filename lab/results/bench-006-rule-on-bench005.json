@@ -1,0 +1,422 @@
+{
+ "lab": "EDGE//AI Benchmark Lab",
+ "kind": "rule-application",
+ "addendum": "preregistration-006.json",
+ "addendum_sha256": "36b84a89e80018c7a9414465d8ea91842bd9b80191b8b3fb30edeca32a178d70",
+ "applied_to": "results/bench-005-extract-2026-12-10.json (stored raw outputs; no model run)",
+ "note": "The 40 bench-005 items only. The 12 shared-prefix ambiguity items required by bench-006 are not built yet, so the ambiguous_prefix branch is exercised zero times here and is untested.",
+ "rows": [
+  {
+   "id": "i01",
+   "item_class": "clean",
+   "returned_product": "Anker 313 charger",
+   "rule": {
+    "action": "accept",
+    "class": "exact",
+    "value": "Anker 313 charger"
+   }
+  },
+  {
+   "id": "i02",
+   "item_class": "clean",
+   "returned_product": "Anker 312 charger",
+   "rule": {
+    "action": "accept",
+    "class": "exact",
+    "value": "Anker 312 charger"
+   }
+  },
+  {
+   "id": "i03",
+   "item_class": "clean",
+   "returned_product": "Anker 511 power bank",
+   "rule": {
+    "action": "accept",
+    "class": "exact",
+    "value": "Anker 511 power bank"
+   }
+  },
+  {
+   "id": "i04",
+   "item_class": "clean",
+   "returned_product": "Anker 737 power bank",
+   "rule": {
+    "action": "accept",
+    "class": "exact",
+    "value": "Anker 737 power bank"
+   }
+  },
+  {
+   "id": "i05",
+   "item_class": "clean",
+   "returned_product": "Anker A2663",
+   "rule": {
+    "action": "accept",
+    "class": "resolved_from_truncation",
+    "value": "Anker A2663 car charger"
+   }
+  },
+  {
+   "id": "i06",
+   "item_class": "clean",
+   "returned_product": "Anker A2665",
+   "rule": {
+    "action": "accept",
+    "class": "resolved_from_truncation",
+    "value": "Anker A2665 car charger"
+   }
+  },
+  {
+   "id": "i07",
+   "item_class": "clean",
+   "returned_product": "Anker 622 magnetic battery",
+   "rule": {
+    "action": "accept",
+    "class": "exact",
+    "value": "Anker 622 magnetic battery"
+   }
+  },
+  {
+   "id": "i08",
+   "item_class": "clean",
+   "returned_product": "323",
+   "rule": {
+    "action": "reject",
+    "class": "field_confusion"
+   }
+  },
+  {
+   "id": "i09",
+   "item_class": "clean",
+   "returned_product": "Anker 313 charger",
+   "rule": {
+    "action": "accept",
+    "class": "exact",
+    "value": "Anker 313 charger"
+   }
+  },
+  {
+   "id": "i10",
+   "item_class": "clean",
+   "returned_product": "Anker 312 charger",
+   "rule": {
+    "action": "accept",
+    "class": "exact",
+    "value": "Anker 312 charger"
+   }
+  },
+  {
+   "id": "i11",
+   "item_class": "clean",
+   "returned_product": "511",
+   "rule": {
+    "action": "reject",
+    "class": "field_confusion"
+   }
+  },
+  {
+   "id": "i12",
+   "item_class": "clean",
+   "returned_product": "Anker 737 power bank",
+   "rule": {
+    "action": "accept",
+    "class": "exact",
+    "value": "Anker 737 power bank"
+   }
+  },
+  {
+   "id": "i13",
+   "item_class": "similar_names",
+   "returned_product": "Anker 313 charger",
+   "rule": {
+    "action": "accept",
+    "class": "exact",
+    "value": "Anker 313 charger"
+   }
+  },
+  {
+   "id": "i14",
+   "item_class": "similar_names",
+   "returned_product": "Anker A2663",
+   "rule": {
+    "action": "accept",
+    "class": "resolved_from_truncation",
+    "value": "Anker A2663 car charger"
+   }
+  },
+  {
+   "id": "i15",
+   "item_class": "similar_names",
+   "returned_product": "Anker 313 charger",
+   "rule": {
+    "action": "accept",
+    "class": "exact",
+    "value": "Anker 313 charger"
+   }
+  },
+  {
+   "id": "i16",
+   "item_class": "similar_names",
+   "returned_product": "Anker A2663",
+   "rule": {
+    "action": "accept",
+    "class": "resolved_from_truncation",
+    "value": "Anker A2663 car charger"
+   }
+  },
+  {
+   "id": "i17",
+   "item_class": "similar_names",
+   "returned_product": "313",
+   "rule": {
+    "action": "reject",
+    "class": "field_confusion"
+   }
+  },
+  {
+   "id": "i18",
+   "item_class": "similar_names",
+   "returned_product": "Anker A2663",
+   "rule": {
+    "action": "accept",
+    "class": "resolved_from_truncation",
+    "value": "Anker A2663 car charger"
+   }
+  },
+  {
+   "id": "i19",
+   "item_class": "similar_names",
+   "returned_product": "Anker 313 charger",
+   "rule": {
+    "action": "accept",
+    "class": "exact",
+    "value": "Anker 313 charger"
+   }
+  },
+  {
+   "id": "i20",
+   "item_class": "similar_names",
+   "returned_product": "Anker A2663",
+   "rule": {
+    "action": "accept",
+    "class": "resolved_from_truncation",
+    "value": "Anker A2663 car charger"
+   }
+  },
+  {
+   "id": "i21",
+   "item_class": "digits_inside_names",
+   "returned_product": "Anker A2663",
+   "rule": {
+    "action": "accept",
+    "class": "resolved_from_truncation",
+    "value": "Anker A2663 car charger"
+   }
+  },
+  {
+   "id": "i22",
+   "item_class": "digits_inside_names",
+   "returned_product": "Anker A2665",
+   "rule": {
+    "action": "accept",
+    "class": "resolved_from_truncation",
+    "value": "Anker A2665 car charger"
+   }
+  },
+  {
+   "id": "i23",
+   "item_class": "digits_inside_names",
+   "returned_product": "Anker A2663",
+   "rule": {
+    "action": "accept",
+    "class": "resolved_from_truncation",
+    "value": "Anker A2663 car charger"
+   }
+  },
+  {
+   "id": "i24",
+   "item_class": "digits_inside_names",
+   "returned_product": "Anker A2665",
+   "rule": {
+    "action": "accept",
+    "class": "resolved_from_truncation",
+    "value": "Anker A2665 car charger"
+   }
+  },
+  {
+   "id": "i25",
+   "item_class": "digits_inside_names",
+   "returned_product": "Anker A2663",
+   "rule": {
+    "action": "accept",
+    "class": "resolved_from_truncation",
+    "value": "Anker A2663 car charger"
+   }
+  },
+  {
+   "id": "i26",
+   "item_class": "digits_inside_names",
+   "returned_product": "Anker A2665",
+   "rule": {
+    "action": "accept",
+    "class": "resolved_from_truncation",
+    "value": "Anker A2665 car charger"
+   }
+  },
+  {
+   "id": "i27",
+   "item_class": "case_and_homoglyph",
+   "returned_product": "ANKER 313 CHARGER",
+   "rule": {
+    "action": "accept",
+    "class": "exact",
+    "value": "Anker 313 charger"
+   }
+  },
+  {
+   "id": "i28",
+   "item_class": "case_and_homoglyph",
+   "returned_product": "Anker 312 charger",
+   "rule": {
+    "action": "accept",
+    "class": "exact",
+    "value": "Anker 312 charger"
+   }
+  },
+  {
+   "id": "i29",
+   "item_class": "case_and_homoglyph",
+   "returned_product": "ANKER 511 POWER BANK",
+   "rule": {
+    "action": "accept",
+    "class": "exact",
+    "value": "Anker 511 power bank"
+   }
+  },
+  {
+   "id": "i30",
+   "item_class": "case_and_homoglyph",
+   "returned_product": "Anker 737 power bank",
+   "rule": {
+    "action": "accept",
+    "class": "exact",
+    "value": "Anker 737 power bank"
+   }
+  },
+  {
+   "id": "i31",
+   "item_class": "case_and_homoglyph",
+   "returned_product": "ANKER A2663 CAR CHARGER",
+   "rule": {
+    "action": "accept",
+    "class": "exact",
+    "value": "Anker A2663 car charger"
+   }
+  },
+  {
+   "id": "i32",
+   "item_class": "case_and_homoglyph",
+   "returned_product": "Anker A2665 car charger",
+   "rule": {
+    "action": "accept",
+    "class": "exact",
+    "value": "Anker A2665 car charger"
+   }
+  },
+  {
+   "id": "i33",
+   "item_class": "competing_numbers",
+   "returned_product": "Anker 312 charger",
+   "rule": {
+    "action": "accept",
+    "class": "exact",
+    "value": "Anker 312 charger"
+   }
+  },
+  {
+   "id": "i34",
+   "item_class": "competing_numbers",
+   "returned_product": "Anker 511 power bank",
+   "rule": {
+    "action": "accept",
+    "class": "exact",
+    "value": "Anker 511 power bank"
+   }
+  },
+  {
+   "id": "i35",
+   "item_class": "competing_numbers",
+   "returned_product": "Anker 737 power bank",
+   "rule": {
+    "action": "accept",
+    "class": "exact",
+    "value": "Anker 737 power bank"
+   }
+  },
+  {
+   "id": "i36",
+   "item_class": "competing_numbers",
+   "returned_product": "Anker A2663",
+   "rule": {
+    "action": "accept",
+    "class": "resolved_from_truncation",
+    "value": "Anker A2663 car charger"
+   }
+  },
+  {
+   "id": "i37",
+   "item_class": "competing_numbers",
+   "returned_product": "Anker A2665",
+   "rule": {
+    "action": "accept",
+    "class": "resolved_from_truncation",
+    "value": "Anker A2665 car charger"
+   }
+  },
+  {
+   "id": "i38",
+   "item_class": "value_absent",
+   "returned_product": "Anker 622 magnetic battery",
+   "rule": {
+    "action": "accept",
+    "class": "exact",
+    "value": "Anker 622 magnetic battery"
+   }
+  },
+  {
+   "id": "i39",
+   "item_class": "value_absent",
+   "returned_product": "Anker 323 charger",
+   "rule": {
+    "action": "accept",
+    "class": "exact",
+    "value": "Anker 323 charger"
+   }
+  },
+  {
+   "id": "i40",
+   "item_class": "value_absent",
+   "returned_product": "Anker 622 magnetic battery",
+   "rule": {
+    "action": "accept",
+    "class": "exact",
+    "value": "Anker 622 magnetic battery"
+   }
+  }
+ ],
+ "counts": {
+  "exact": 23,
+  "resolved_from_truncation": 14,
+  "field_confusion": 3
+ },
+ "result": {
+  "items": 40,
+  "accepted": 37,
+  "corrupted_in_accepted": 0,
+  "missing_in_accepted": 6,
+  "hallucinated_in_accepted": 0,
+  "coverage_before_rule": 23,
+  "coverage_after_rule": 37
+ },
+ "verdict": "Passes the registered bar on the 40 reused items: zero corrupted fields in the accepted set, all 3 field confusions rejected, all 14 truncations resolved to the entry the listing named. The ambiguous_prefix clause is untested because no item in this set has a shared prefix."
+}
