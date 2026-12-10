@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Can your catalog check a listing? · EDGE//AI</title>
+<meta name="theme-color" content="#F4F1EA">
+<meta name="description" content="Paste a catalog and a listing. This says whether the listing can be verified against the catalog at all, and names the reason when it cannot. No model involved.">
+<style>
+  :root{
+    --paper:#F4F1EA; --paper-2:#EDE8DD; --ink:#17140F; --muted:#6B6259;
+    --rule:#D5CEC0; --rust:#A8431E; --ok:#3F6B3A; --bad:#A8431E;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    --serif:ui-serif,"Iowan Old Style",Georgia,serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--paper); color:var(--ink);
+    font:400 16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased; padding:0 20px 70px; max-width:720px; margin:0 auto}
+  .brand{font:600 12px/1 var(--mono); letter-spacing:.18em; text-transform:uppercase; padding:28px 0 0; display:flex; align-items:baseline; gap:8px}
+  .brand .slash{color:var(--rust)}
+  .brand a{color:inherit; text-decoration:none}
+  .kicker{font:400 11px/1.4 var(--mono); letter-spacing:.2em; text-transform:uppercase; color:var(--muted); margin-top:12px}
+  h1{font:400 31px/1.16 var(--serif); letter-spacing:-.015em; margin:16px 0 0}
+  @media(min-width:520px){h1{font-size:41px}}
+  h2{font:400 22px/1.25 var(--serif); margin:34px 0 8px}
+  h3{font:600 12px/1.3 var(--mono); letter-spacing:.1em; text-transform:uppercase; margin:24px 0 8px; color:var(--muted)}
+  p{margin:0 0 13px}
+  .lede{color:#3A342C; font-size:16px}
+  label{display:block; font:600 11px/1.4 var(--mono); letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin:20px 0 6px}
+  textarea{width:100%; font:400 14px/1.5 var(--mono); color:var(--ink); background:#FBF9F4;
+    border:1px solid var(--rule); border-radius:4px; padding:11px 12px; resize:vertical}
+  textarea:focus{outline:2px solid var(--rust); outline-offset:1px}
+  .hint{font-size:12px; color:var(--muted); margin:6px 0 0}
+  button{font:600 13px/1 var(--mono); letter-spacing:.06em; text-transform:uppercase;
+    background:var(--ink); color:var(--paper); border:0; border-radius:4px; padding:14px 18px; margin-top:18px; cursor:pointer}
+  button:active{transform:translateY(1px)}
+  .verdict{margin-top:26px; border-left:3px solid var(--rule); padding:2px 0 2px 16px}
+  .verdict.ok{border-left-color:var(--ok)} .verdict.bad{border-left-color:var(--bad)} .verdict.mid{border-left-color:var(--rust)}
+  .verdict .label{font:600 11px/1.4 var(--mono); letter-spacing:.14em; text-transform:uppercase; color:var(--muted)}
+  .verdict .headline{font:400 22px/1.3 var(--serif); margin:4px 0 8px}
+  table{width:100%; border-collapse:collapse; margin:12px 0 6px; font-size:14px}
+  th{text-align:left; font:600 10px/1.3 var(--mono); letter-spacing:.12em; text-transform:uppercase; color:var(--muted); padding:0 8px 7px 0; border-bottom:1px solid var(--rule)}
+  td{padding:8px 8px 8px 0; border-bottom:1px solid var(--rule); vertical-align:top}
+  td.n{font-family:var(--mono); white-space:nowrap}
+  .mut{color:var(--muted)} .bad{color:var(--bad)} .ok{color:var(--ok)}
+  .note{background:var(--paper-2); border-left:2px solid var(--rule); padding:12px 14px; margin:16px 0; font-size:14px; color:#3A342C}
+  code{font-family:var(--mono); font-size:13px; background:var(--paper-2); padding:1px 5px; border-radius:3px}
+  hr{border:0; border-top:1px solid var(--rule); margin:34px 0 0}
+  a{color:var(--rust)}
+  .foot{font-size:13px; color:var(--muted); margin-top:26px}
+  .foot a{color:var(--muted)}
+</style>
+</head>
+<body>
+
+<div class="brand"><a href="../lab/">EDGE<span class="slash">//</span>AI</a> <span class="mut" style="font-weight:400">check</span></div>
+<div class="kicker">catalog check · no model involved</div>
+
+<h1>Can your catalog check a listing?</h1>
+
+<p class="lede">Paste a catalog and one listing. This tells you whether that listing can be verified against that catalog at all, which attribute does the verifying, and when the answer is no, the reason. It runs in your browser, sends nothing anywhere, and does not use a model. The rule it applies was measured against a small model first: <a href="../finding/">a catalog-only rule cannot verify a paraphrase</a>.</p>
+
+<label for="cat">Catalog, one entry per line</label>
+<textarea id="cat" rows="9" spellcheck="false"></textarea>
+<p class="hint">Product names only, exactly as your catalog holds them.</p>
+
+<label for="lst">Listing text</label>
+<textarea id="lst" rows="4" spellcheck="false"></textarea>
+<p class="hint">The text a model would be asked to read.</p>
+
+<button id="go">Check this listing</button>
+
+<div id="out"></div>
+
+<h2>How this decides</h2>
+<p>Three checks, in order, and the page reports the first one that settles it.</p>
+<ol>
+  <li><b>Name.</b> Does the listing contain any catalog entry verbatim, after lowercasing and collapsing whitespace? If exactly one does, the listing is checkable by name, and the check is a string match.</li>
+  <li><b>Numbers.</b> If no entry is named, take each catalog entry's model number and the other numbers in its name, and keep the entries whose numbers all appear in the listing. If exactly one survives and its number set is unique in the catalog, the listing is checkable by number.</li>
+  <li><b>Nothing.</b> Otherwise the listing is not checkable, and the page says which of the two reasons applies: several entries share the numbers it states, or it states no attribute the catalog holds.</li>
+</ol>
+<p>A catalog where many entries share a model number can only check the listings that name a product outright. That is the finding this tool exists to put in front of someone before they build a validation layer on top of it.</p>
+
+<hr>
+<p class="foot">Part of <a href="../lab/">EDGE//AI Benchmark Lab</a>. The measurement behind this page is at <a href="../finding/">/finding/</a>. Both are static pages with no dependencies.</p>
+
+<script>
+(function(){
+  var CATALOG_DEFAULT = [
+    'Anker 313 charger','Anker 313 power bank','Anker 313 car charger',
+    'Anker 737 power bank','Anker 737 charger','Anker 737 car charger','Anker 737 wall charger',
+    'Anker A2663 car charger','Anker A2663 wall charger','Anker A2663 car charger 30W',
+    'Anker 622 magnetic battery','Anker 622 magnetic charger','Anker 622 battery',
+    'Anker 511 power bank','Anker 323 charger','Anker 555 hub','Anker 655 dock',
+    'Anker 711 speaker','Anker 812 earbuds','Anker 321 power strip'
+  ].join('\n');
+  var LISTING_DEFAULT = 'Anker\'s 313-series adapter that fits a car\'s 12V socket and charges one device on the road. It sells for $18.99 and the model is 313.';
+
+  var $ = function(id){ return document.getElementById(id); };
+  function norm(s){ return String(s == null ? '' : s).toLowerCase().replace(/\s+/g,' ').trim(); }
+  function modelToken(name){
+    var m = String(name).match(/[A-Z]?\d{3,4}W?/);
+    return m ? m[0] : '';
+  }
+  function numericTokens(name){
+    var toks = String(name).match(/\d+W?/g) || [];
+    var mt = modelToken(name);
+    if (mt && !/\d/.test(mt)) { var inner = mt.match(/\d+/g) || []; toks = toks.concat(inner); }
+    var out = [];
+    for (var i=0;i<toks.length;i++){ var t = norm(toks[i]); if (out.indexOf(t) === -1) out.push(t); }
+    return out.sort();
+  }
+  function keyOf(name){ return numericTokens(name).join('|'); }
+
+  function analyse(catalog, listing){
+    var entries = catalog.filter(function(x){ return norm(x) !== ''; });
+    var groups = {};
+    entries.forEach(function(e){ var k = keyOf(e); (groups[k] = groups[k] || []).push(e); });
+    var unique = [], collide = [];
+    Object.keys(groups).forEach(function(k){
+      if (groups[k].length === 1) unique.push(groups[k][0]); else collide.push(groups[k]);
+    });
+    var t = norm(listing);
+    var named = entries.filter(function(e){ return t.indexOf(norm(e)) !== -1; });
+    var byNumber = entries.filter(function(e){
+      var mt = norm(modelToken(e));
+      if (!mt || t.indexOf(mt) === -1) return false;
+      var toks = numericTokens(e);
+      for (var i=0;i<toks.length;i++){ if (t.indexOf(toks[i]) === -1) return false; }
+      return true;
+    });
+    var verdict, headline, reason;
+    if (named.length === 1){
+      verdict = 'ok'; headline = 'Checkable by name';
+      reason = 'The listing names "' + named[0] + '" verbatim. The check is a string match, and it is as strong as the copy.';
+    } else if (named.length > 1){
+      verdict = 'mid'; headline = 'Not checkable: the listing names more than one entry';
+      reason = 'It contains ' + named.length + ' catalog names (' + named.join('; ') + '), so the text does not single one out.';
+    } else if (byNumber.length === 1 && groups[keyOf(byNumber[0])].length === 1){
+      verdict = 'ok'; headline = 'Checkable by number';
+      reason = 'No entry is named, but "' + byNumber[0] + '" is the only entry whose numbers (' + numericTokens(byNumber[0]).join(', ') + ') all appear in the listing, and that number set is unique in the catalog.';
+    } else if (byNumber.length > 1){
+      verdict = 'bad'; headline = 'Not checkable: the numbers match ' + byNumber.length + ' entries';
+      reason = 'These entries all match what the listing states: ' + byNumber.join('; ') + '. Any system that picked one of them would be guessing.';
+    } else if (byNumber.length === 1){
+      verdict = 'bad'; headline = 'Not checkable: the matching entry shares its numbers';
+      reason = '"' + byNumber[0] + '" matches, but it shares the number set ' + numericTokens(byNumber[0]).join(', ') + ' with ' + (groups[keyOf(byNumber[0])].length - 1) + ' other entry: ' + groups[keyOf(byNumber[0])].filter(function(x){ return x !== byNumber[0]; }).join('; ') + '.';
+    } else {
+      verdict = 'bad'; headline = 'Not checkable: nothing in the listing matches the catalog';
+      reason = 'The listing states no catalog name and no number that any entry in the catalog holds. A model reading it could still be right, but nothing in this catalog could confirm it.';
+    }
+    return { entries:entries, unique:unique, collide:collide, named:named, byNumber:byNumber, verdict:verdict, headline:headline, reason:reason };
+  }
+
+  function render(){
+    var catalog = $('cat').value.split('\n');
+    var listing = $('lst').value;
+    var r = analyse(catalog, listing);
+    var out = $('out');
+    out.textContent = '';
+    if (!r.entries.length){ out.innerHTML = '<p class="mut">Add at least one catalog entry.</p>'; return; }
+
+    var v = document.createElement('div');
+    v.className = 'verdict ' + r.verdict;
+    var lab = document.createElement('div'); lab.className = 'label'; lab.textContent = 'this listing';
+    var head = document.createElement('div'); head.className = 'headline'; head.textContent = r.headline;
+    var why = document.createElement('p'); why.textContent = r.reason; why.style.margin = '0';
+    v.append(lab, head, why);
+    out.appendChild(v);
+
+    var h = document.createElement('h3'); h.textContent = 'This catalog'; out.appendChild(h);
+    var tbl = document.createElement('table');
+    var rows = [
+      ['Entries', String(r.entries.length)],
+      ['Identifiable by number alone', String(r.unique.length)],
+      ['Sharing a number set with another entry', String(r.entries.length - r.unique.length)]
+    ];
+    rows.forEach(function(row){
+      var tr = document.createElement('tr');
+      var a = document.createElement('td'); a.textContent = row[0];
+      var b = document.createElement('td'); b.className = 'n'; b.textContent = row[1];
+      tr.append(a,b); tbl.appendChild(tr);
+    });
+    out.appendChild(tbl);
+
+    if (r.collide.length){
+      var h2 = document.createElement('h3'); h2.textContent = 'Entries no number rule can separate'; out.appendChild(h2);
+      var list = document.createElement('ul');
+      r.collide.forEach(function(g){
+        var li = document.createElement('li');
+        li.textContent = g.join('  ·  ');
+        list.appendChild(li);
+      });
+      out.appendChild(list);
+      var note = document.createElement('div'); note.className = 'note';
+      note.innerHTML = 'Any listing that does not name one of these entries outright cannot be verified against this catalog. That is a property of the catalog, not of any model.';
+      out.appendChild(note);
+    }
+  }
+
+  $('cat').value = CATALOG_DEFAULT;
+  $('lst').value = LISTING_DEFAULT;
+  $('go').addEventListener('click', render);
+  render();
+})();
+</script>
+</body>
+</html>

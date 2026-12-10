@@ -131,6 +131,18 @@
 
 <div class="note">The one thing this work does not say is that the model is bad. It named the right entry on 4 of 20 descriptions it was never given the name for, and 2 of the 8 that were answerable. It also returned bare model numbers on 14 of 20, which is extraction wearing the costume of identification. Both statements are true at once, and neither is a score.</div>
 
+<h2>What to build instead</h2>
+<p>The finding is a product position, not just a research note. If no rule of this shape can verify a description, then a validation layer that accepts whatever the model returns is worse than none, and a better rule is not the thing to build. The thing to build is a system that knows what it can check.</p>
+<p>Concretely, for every listing it should be able to answer three questions before it shows a product: does the catalog contain an entry this text can be checked against; if yes, which attribute does the checking and is that attribute unique in the catalog; and if no, why not. Then it should say so, in the place where the answer appears, rather than showing a confident field and hoping.</p>
+<ul>
+  <li><b>Checkable by name.</b> The listing names an entry. Verify the copy, show the entry, and say the name was found in the text.</li>
+  <li><b>Checkable by number.</b> The listing states a model number or a wattage that matches exactly one entry. Verify against that number and say which one did the work.</li>
+  <li><b>Not checkable.</b> Refuse, and name the reason: two entries share this model number, or the description carries no attribute the catalog holds. A refusal with a reason is a feature. A guess is not.</li>
+</ul>
+<p>The same rule applies to the catalog itself, before any listing arrives. A catalog where half the entries share a model number with another entry can verify half of what it sells, and that is a property of the data that a team can measure in an afternoon and fix by adding attributes, rather than a model limitation to be worked around.</p>
+<p>That tool exists now: <a href="../check/">Can your catalog check a listing?</a> Paste a catalog and one listing and it says whether the listing can be verified at all, which attribute does the verifying, and the reason when it cannot. No model, no network, runs in the browser.</p>
+<p>The number to put in front of a user is not an accuracy score. It is how many of their listings can be checked at all, and that number is a property of their catalog, not of the model they chose.</p>
+
 <h2>Method and provenance</h2>
 <p>Every round had a plan committed before the code: addenda 008 through 012, each with a sha256 pinned into the page, which refuses to run a round whose plan file does not match. Predictions were written in the plan file, in the words they would be scored in, and a contradicted prediction is reported as contradicted. Controls were run for every rule and were allowed to fail, which is how bench-010 died.</p>
 <ul>
