@@ -333,8 +333,18 @@ async function verifyPins(){
   $('stamp').innerHTML = 'plan <b>' + plan.plan_id + '</b> · frozen ' + plan.frozen_at.slice(0,10)
     + ' · sha256 <b class="m">' + preHash.slice(0,12) + '…</b>'
     + (plan.supersedes ? '<br>supersedes ' + plan.supersedes : '');
-  $('taskList').innerHTML = TASKS.map((t,i) =>
-    '<li><span>' + t.id + '</span><span>expects <span class="m">' + t.expect.replace(/</g,'&lt;') + '</span></span></li>').join('');
+  $('taskList').innerHTML = '';
+  for (const t of TASKS){
+    const li = document.createElement('li');
+    const id = document.createElement('span'); id.textContent = t.id;
+    const body = document.createElement('span');
+    body.textContent = t.prompt + ' ';
+    const exp = document.createElement('span');
+    exp.className = 'm'; exp.textContent = '→ ' + t.expect;
+    body.appendChild(exp);
+    li.append(id, body);
+    $('taskList').appendChild(li);
+  }
   $('wasmPin').textContent = 'wasm ' + ENGINE.wasmSha256.slice(0,10) + '…';
   $('mA').textContent = MODELS.A.name + ' · ' + (MODELS.A.bytes/1e9).toFixed(2) + ' GB · floor candidate';
   $('mB').textContent = MODELS.B.name + ' · ' + (MODELS.B.bytes/1e9).toFixed(2) + ' GB · ' + PLAN.roleB;
@@ -724,24 +734,42 @@ async function runSweep(){
     setRunState('Sweep done.');
   } catch (e){
     state.phase = 'error';
-    showError('The sweep stopped.', String(e && e.message ? e.message : e));
-    setRunState('Stopped.');
+    const msg = String(e && e.message ? e.message : e);
+    showError('The sweep stopped.', msg);
+    setRunState('Stopped at ' + (CFG ? CFG.label : 'a path') + ': ' + msg + ' Paths measured before that are in the table above.');
   } finally { btn.disabled = false; }
 }
 
 async function renderConclusion(){
+  const wrap = $('concl');
+  wrap.textContent = '';
+  const add = (label, text) => {
+    const l = document.createElement('span');
+    l.className = 'm';
+    l.style.cssText = 'display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px';
+    l.textContent = label;
+    const body = document.createElement('span');
+    body.style.display = 'block';
+    body.textContent = text;
+    wrap.appendChild(l);
+    wrap.appendChild(body);
+  };
   try {
-    const res = await fetch('results/bench-002-2026-12-10.json', { cache:'no-store' });
-    if (!res.ok) return;
-    const rec = await res.json();
-    const a = rec.results.A, b = rec.results.B, env = rec.env;
-    const secs = (ms) => (ms / 1000).toFixed(1);
-    const answer = Math.round(40 / b.decodeTokSMedian + b.ttftMsMedian / 1000);
-    $('concl').textContent = 'On ' + env.cores + ' cores, single-threaded WASM: ' + b.model + ' decodes at ' + b.decodeTokSMedian
-      + ' tok/s and waits ' + secs(b.ttftMsMedian) + ' s for its first token, and ' + a.model + ' decodes at ' + a.decodeTokSMedian
-      + ' tok/s and waits ' + secs(a.ttftMsMedian) + ' s. A 40-token answer on the faster of the two therefore takes about ' + answer
-      + ' s from press to finish. The conversational bar is under 3 s for that answer, so the single-thread path is about ' + (answer / 3).toFixed(1)
-      + 'x away from it: an order of magnitude, not a factor of two. That is this container on the single-thread path, not a phone; the threaded and WebGPU paths are what the next plan measures.';
+    const r3 = await (await fetch('results/bench-003-sweep-2026-12-10.json', { cache:'no-store' })).json();
+    const st = r3.paths.st, mt = r3.paths.mt;
+    add('bench-003 · ' + String(r3.finishedAt || '').slice(0, 10) + ' · execution paths · ' + r3.model,
+      'Single-thread WASM decodes at ' + st.decode_tok_s + ' tok/s and waits ' + (st.ttft_ms / 1000).toFixed(1)
+      + ' s for a first token. Threaded WASM on ' + (mt.threads || 2) + ' threads reaches ' + mt.decode_tok_s + ' tok/s ('
+      + (mt.decode_tok_s / st.decode_tok_s).toFixed(2) + 'x) and waits ' + (mt.ttft_ms / 1000).toFixed(1)
+      + ' s. A 40-token answer takes ' + st.answer_time_s + ' s single-threaded and ' + mt.answer_time_s
+      + ' s threaded, against a 3 s bar. WebGPU has no number: the adapter is present but device creation aborts inside the engine, so that threshold is unmet by absence of a measurement, not by a slow one.');
+  } catch (e) {}
+  try {
+    const r2 = await (await fetch('results/bench-002-2026-12-10.json', { cache:'no-store' })).json();
+    const a = r2.results.A, b = r2.results.B;
+    add('bench-002 · ' + String(r2.finishedAt || '').slice(0, 10) + ' · model comparison · single-thread',
+      a.model + ' scores ' + a.accuracy + '/5 at ' + a.decodeTokSMedian + ' tok/s; ' + b.model + ' scores ' + b.accuracy
+      + '/5 at ' + b.decodeTokSMedian + ' tok/s. The five tasks are basic: one arithmetic word problem, one capital city, one JSON extraction, one letter count, one one-step syllogism. Both models fail the arithmetic and the letter count, and the 0.6B answers "the" to the capital of Australia. At that size the proposition fails on quality before speed enters it.');
   } catch (e) {}
 }
 
@@ -790,10 +818,12 @@ $('saveBtn').addEventListener('click', () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 });
 
-$('runBtn').addEventListener('click', run);
+$('runBtn').addEventListener('click', () => { MODE === 'sweep' ? runSweep() : run(); });
 probe();
 verifyPins().catch(e => { $('stamp').textContent = 'plan pin unavailable: ' + (e && e.message ? e.message : e); });
 const AUTO = new URLSearchParams(location.search).get('autorun');
+const MODE = (AUTO === 'sweep' || new URLSearchParams(location.search).get('mode') === 'sweep') ? 'sweep' : 'compare';
+$('runBtn').textContent = MODE === 'sweep' ? 'Run sweep' : 'Run comparison';
 if (AUTO === 'sweep'){ runSweep(); } else if (AUTO === '1'){ run(); } else { restoreLastRun(); }
 </script>
 </body>

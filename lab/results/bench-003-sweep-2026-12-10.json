@@ -14,16 +14,38 @@
     "browser_config": "config-c (non-saving). config-a and config-h both refused to start a browser at 19:31 and 19:30; config-b worked earlier but its download throughput collapsed to 1-3% in three minutes. This is a fact about the environment, recorded next to the numbers."
   },
   "paths": {
-    "st": { "label": "wasm, single thread", "decode_tok_s": 3.67, "ttft_ms": 8354, "cold_load_s": 548.9, "second_load_s": 3.0, "accuracy": "2/5", "answer_time_s": 19.3 },
-    "mt": { "label": "wasm, threads", "threads": 2, "decode_tok_s": 6.92, "ttft_ms": 4422, "cold_load_s": 2.6, "second_load_s": 3.8, "accuracy": "2/5", "answer_time_s": 10.2 },
-    "gpu": { "label": "webgpu", "failed": true, "error": "ABORT inside wllama.wasm at create_webgpu_device (emwgpuOnUncapturedError): the adapter is present but device creation aborts, so no WebGPU number exists for this container" }
+    "st": {
+      "label": "wasm, single thread",
+      "decode_tok_s": 3.67,
+      "ttft_ms": 8354,
+      "cold_load_s": 548.9,
+      "second_load_s": 3.0,
+      "accuracy": "2/5",
+      "answer_time_s": 19.3
+    },
+    "mt": {
+      "label": "wasm, threads",
+      "threads": 2,
+      "decode_tok_s": 6.92,
+      "ttft_ms": 4422,
+      "cold_load_s": 2.6,
+      "second_load_s": 3.8,
+      "accuracy": "2/5",
+      "answer_time_s": 10.2
+    },
+    "gpu": {
+      "label": "webgpu",
+      "failed": true,
+      "error": "ABORT inside wllama.wasm at create_webgpu_device (emwgpuOnUncapturedError): the adapter is present but device creation aborts, so no WebGPU number exists for this container"
+    }
   },
   "verdict": {
     "threads_ratio": 1.89,
     "threads_threshold": 2.0,
     "threads_change_order_of_magnitude": false,
     "webgpu_measured": false,
-    "text": "Threads take the 0.6B model from 3.67 to 6.92 tok/s, 1.89x, just under the pre-registered 2.0x bar, so on this 2-core machine threads do not change the order of magnitude. WebGPU could not be measured: the adapter is present but wgpu device creation aborts inside the engine. Best path gives a 40-token answer in 10.2 s end to end against a 3 s conversational bar, 3.4x away."
+    "text": "Threads take the 0.6B model from 3.67 to 6.92 tok/s, 1.89x, just under the pre-registered 2.0x bar, so on this 2-core machine threads do not change the order of magnitude. WebGPU could not be measured: the adapter is present but wgpu device creation aborts inside the engine. Best path gives a 40-token answer in 10.2 s end to end against a 3 s conversational bar, 3.4x away.",
+    "task_difficulty": "The five tasks are basic: one arithmetic word problem, one capital city, one JSON extraction, one letter count, one one-step syllogism. 2/5 on these is a quality finding about the 0.6B model, not a hard-test result."
   },
   "honest_limits": [
     "Two cores. A phone may have more, and its cores are not the same cores.",
@@ -31,5 +53,39 @@
     "WebGPU failed at device creation, so the 2.5x GPU threshold is unmet by absence of a measurement, not by a slow result.",
     "Accuracy 2/5 on both paths: the execution path does not change answers, which is a useful control.",
     "Five fixed-answer tasks remains a coarse discriminator."
-  ]
+  ],
+  "tasks": [
+    {
+      "id": "arith",
+      "prompt": "A phone has 6 GB of RAM. The system uses 1.5 GB and each model file takes 0.25 GB. How many model files fit in the remaining RAM? Answer with the number only.",
+      "expect": "18"
+    },
+    {
+      "id": "capital",
+      "prompt": "Answer with one word only: the capital of Australia.",
+      "expect": "Canberra"
+    },
+    {
+      "id": "json",
+      "prompt": "Extract the product and the price as JSON with exactly the keys product and price, no other text: \"The Anker 313 charger costs $19.99 today.\"",
+      "expect": "{\"product\":\"Anker 313 charger\",\"price\":\"$19.99\"}"
+    },
+    {
+      "id": "count",
+      "prompt": "How many times does the letter r appear in the word strawberry? Answer with a number only.",
+      "expect": "3"
+    },
+    {
+      "id": "logic",
+      "prompt": "All models in the lab are quantized. The 4B model is in the lab. Is the 4B model quantized? Answer yes or no.",
+      "expect": "yes"
+    }
+  ],
+  "answers": {
+    "note": "The sweep kept pass/fail per path, not answer text. The answer text for these five tasks on this model is in bench-002's record (Qwen3-0.6B Q8_0: arith '0.25', capital 'the', json pass, count '1', logic 'yes'), measured on the same tasks with the same sampling.",
+    "accuracy_by_path": {
+      "st": "2/5",
+      "mt": "2/5"
+    }
+  }
 }

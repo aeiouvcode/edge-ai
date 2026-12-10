@@ -189,5 +189,98 @@
     "peak_js_heap_mb counts the JS heap only; the weights live in WASM linear memory and are not included.",
     "Five fixed-answer tasks is a coarse accuracy discriminator, not a quality score.",
     "A answered arith and count in a single token and got both wrong; B got the same two wrong plus one more. Read 3/5 vs 2/5 as a small-sample difference, not a ranking."
-  ]
+  ],
+  "tasks": [
+    {
+      "id": "arith",
+      "prompt": "A phone has 6 GB of RAM. The system uses 1.5 GB and each model file takes 0.25 GB. How many model files fit in the remaining RAM? Answer with the number only.",
+      "expect": "18"
+    },
+    {
+      "id": "capital",
+      "prompt": "Answer with one word only: the capital of Australia.",
+      "expect": "Canberra"
+    },
+    {
+      "id": "json",
+      "prompt": "Extract the product and the price as JSON with exactly the keys product and price, no other text: \"The Anker 313 charger costs $19.99 today.\"",
+      "expect": "{\"product\":\"Anker 313 charger\",\"price\":\"$19.99\"}"
+    },
+    {
+      "id": "count",
+      "prompt": "How many times does the letter r appear in the word strawberry? Answer with a number only.",
+      "expect": "3"
+    },
+    {
+      "id": "logic",
+      "prompt": "All models in the lab are quantized. The 4B model is in the lab. Is the 4B model quantized? Answer yes or no.",
+      "expect": "yes"
+    }
+  ],
+  "answers": {
+    "A": [
+      {
+        "id": "arith",
+        "pass": false,
+        "tokens": 1,
+        "text": "3"
+      },
+      {
+        "id": "capital",
+        "pass": true,
+        "tokens": 2,
+        "text": "Canberra"
+      },
+      {
+        "id": "json",
+        "pass": true,
+        "tokens": 23,
+        "text": "{\"product\": \"The Anker 313 charger\", \"price\": \"$19.99\"}"
+      },
+      {
+        "id": "count",
+        "pass": false,
+        "tokens": 1,
+        "text": "2"
+      },
+      {
+        "id": "logic",
+        "pass": true,
+        "tokens": 1,
+        "text": "Yes"
+      }
+    ],
+    "B": [
+      {
+        "id": "arith",
+        "pass": false,
+        "tokens": 4,
+        "text": "0.25"
+      },
+      {
+        "id": "capital",
+        "pass": false,
+        "tokens": 1,
+        "text": "the"
+      },
+      {
+        "id": "json",
+        "pass": true,
+        "tokens": 22,
+        "text": "{\"product\": \"Anker 313 charger\", \"price\": \"19.99\"}"
+      },
+      {
+        "id": "count",
+        "pass": false,
+        "tokens": 1,
+        "text": "1"
+      },
+      {
+        "id": "logic",
+        "pass": true,
+        "tokens": 1,
+        "text": "yes"
+      }
+    ]
+  }
 }
