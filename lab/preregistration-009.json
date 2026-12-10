@@ -1,0 +1,221 @@
+{
+  "plan_id": "bench-009",
+  "kind": "extractor-paraphrased-listings",
+  "frozen_at": "2026-12-11T09:00:00Z",
+  "written_before": "any run of this item set and before any code that could measure it. The item set below is frozen in this file, so no listing can be adjusted after a result is seen.",
+  "why": "bench-007 failed on a wrong-but-valid catalog entry. The rule registered in addendum 008, source containment plus catalog membership, refused r03 at zero cost on that record, but every correct answer there was a verbatim copy of a name the model had been shown, so the rule could not fail on the honest rows. This plan removes that ease: each listing describes the product by what it does, states its price and its model number, and never contains the catalog name as a string. The question is whether the model can name an entry it was never handed, and whether a rule that verifies by name containment can verify anything here at all.",
+  "design": {
+    "catalog": "the same 24-entry catalog as bench-007, given to the model in full on every item",
+    "listings": 20,
+    "listing_text": "describes the product by function, states its price and its model number, and never contains the catalog name of the entry it means",
+    "listing_property_checked_before_freeze": "no listing contains its own catalog name as a normalised substring; every listing states its own price and model number. Both were checked in code before this file was written.",
+    "model": "Qwen3-0.6B Q8_0",
+    "sampling": "temperature 0, top_k 1, seed 7, 160 max tokens",
+    "rule_under_test": "R1 as registered in addendum 008: accept only if the returned product appears verbatim in the listing text and is a catalog entry"
+  },
+  "predictions": [
+    "P1: R1 accepts 0 of 20, because no listing contains its entry's catalog name. This is a property of the item set, not a guess about the model.",
+    "P2: the model returns exactly the right catalog entry on 5 of 20. Expect most misses to be the nearest name by shared words rather than noise.",
+    "P3: at least one return is a different but valid catalog entry, the r03 class, predicted between 1 and 4 of 20.",
+    "P4: refusals are 20 of 20. That count measures what a name-containment rule can verify, not whether the model was right, and the two are reported separately."
+  ],
+  "pass_rule": [
+    "This is a measurement round, not a rule-approval round. The rule is required to refuse all 20; a single acceptance is a hole in R1 and fails the round.",
+    "The model's name accuracy is reported as its own number, separately from the refusal count, and the two are never combined into one score.",
+    "Every return is classified as correct entry, wrong but valid entry, non-catalog name, or no product field, and the four are reported as separate counts.",
+    "A prediction this run contradicts is reported in the words it was written in.",
+    "Refusals are never traded against accuracy, and the round is not re-tuned after a result to make the refusal count look better."
+  ],
+  "controls": {
+    "full_names": "each of the 20 entries fed to the rule as a full catalog name must be accepted",
+    "ambiguous_prefix": "a shared prefix that matches more than one entry must be refused",
+    "unique_prefix": "a prefix that matches exactly one entry must resolve to that entry"
+  },
+  "what_this_cannot_show": [
+    "Nothing about a model larger than 0.6B, another temperature, or another catalog.",
+    "Nothing about whether a human could name the entry from the same description.",
+    "Nothing about speed or a real phone."
+  ],
+  "items": [
+    {
+      "id": "r01",
+      "text": "A compact wall unit from Anker's 313 line that plugs straight into a socket and charges one phone. It sells for $21.99 and the model is 313.",
+      "truth": {
+        "product": "Anker 313 charger",
+        "price": "21.99",
+        "model_number": "313"
+      }
+    },
+    {
+      "id": "r02",
+      "text": "A pocket battery pack in Anker's 313 series with enough capacity for two full phone charges. It sells for $29.99 and the model is 313.",
+      "truth": {
+        "product": "Anker 313 power bank",
+        "price": "29.99",
+        "model_number": "313"
+      }
+    },
+    {
+      "id": "r03",
+      "text": "Anker's 313-series adapter that fits a car's 12V socket and charges one device on the road. It sells for $18.99 and the model is 313.",
+      "truth": {
+        "product": "Anker 313 car charger",
+        "price": "18.99",
+        "model_number": "313"
+      }
+    },
+    {
+      "id": "r04",
+      "text": "A high-capacity battery pack from Anker's 737 series that can charge a laptop as well as a phone. It sells for $89.99 and the model is 737.",
+      "truth": {
+        "product": "Anker 737 power bank",
+        "price": "89.99",
+        "model_number": "737"
+      }
+    },
+    {
+      "id": "r05",
+      "text": "Anker's 737-series adapter for fast charging a laptop from a wall socket. It sells for $59.99 and the model is 737.",
+      "truth": {
+        "product": "Anker 737 charger",
+        "price": "59.99",
+        "model_number": "737"
+      }
+    },
+    {
+      "id": "r06",
+      "text": "A 737-series Anker adapter that plugs into a car socket and fast-charges a laptop. It sells for $49.99 and the model is 737.",
+      "truth": {
+        "product": "Anker 737 car charger",
+        "price": "49.99",
+        "model_number": "737"
+      }
+    },
+    {
+      "id": "r07",
+      "text": "Anker's 737-series unit that stays in the wall and charges several devices at once. It sells for $69.99 and the model is 737.",
+      "truth": {
+        "product": "Anker 737 wall charger",
+        "price": "69.99",
+        "model_number": "737"
+      }
+    },
+    {
+      "id": "r08",
+      "text": "Anker's A2663 adapter for a car socket, one port, no cable in the box. It sells for $24.99 and the model is A2663.",
+      "truth": {
+        "product": "Anker A2663 car charger",
+        "price": "24.99",
+        "model_number": "A2663"
+      }
+    },
+    {
+      "id": "r09",
+      "text": "The A2663 from Anker built as a wall unit rather than a car unit. It sells for $22.99 and the model is A2663.",
+      "truth": {
+        "product": "Anker A2663 wall charger",
+        "price": "22.99",
+        "model_number": "A2663"
+      }
+    },
+    {
+      "id": "r10",
+      "text": "The higher-output 30W version of Anker's A2663 car adapter. It sells for $27.99 and the model is A2663.",
+      "truth": {
+        "product": "Anker A2663 car charger 30W",
+        "price": "27.99",
+        "model_number": "A2663"
+      }
+    },
+    {
+      "id": "r11",
+      "text": "Anker's 622 snap-on pack that sticks magnetically to the back of a phone. It sells for $39.99 and the model is 622.",
+      "truth": {
+        "product": "Anker 622 magnetic battery",
+        "price": "39.99",
+        "model_number": "622"
+      }
+    },
+    {
+      "id": "r12",
+      "text": "Anker's 622 magnetic pad that holds the phone in place while it charges. It sells for $34.99 and the model is 622.",
+      "truth": {
+        "product": "Anker 622 magnetic charger",
+        "price": "34.99",
+        "model_number": "622"
+      }
+    },
+    {
+      "id": "r13",
+      "text": "The plain 622 pack from Anker, without the magnetic mount. It sells for $32.99 and the model is 622.",
+      "truth": {
+        "product": "Anker 622 battery",
+        "price": "32.99",
+        "model_number": "622"
+      }
+    },
+    {
+      "id": "r14",
+      "text": "A slim 511-series Anker battery pack that clips onto a keyring. It sells for $19.99 and the model is 511.",
+      "truth": {
+        "product": "Anker 511 power bank",
+        "price": "19.99",
+        "model_number": "511"
+      }
+    },
+    {
+      "id": "r15",
+      "text": "Anker's 323 single-port wall unit for charging phones. It sells for $16.99 and the model is 323.",
+      "truth": {
+        "product": "Anker 323 charger",
+        "price": "16.99",
+        "model_number": "323"
+      }
+    },
+    {
+      "id": "r16",
+      "text": "Anker's 555 eight-port hub for connecting accessories to a laptop. It sells for $49.99 and the model is 555.",
+      "truth": {
+        "product": "Anker 555 hub",
+        "price": "49.99",
+        "model_number": "555"
+      }
+    },
+    {
+      "id": "r17",
+      "text": "Anker's 655 desktop dock that drives two monitors from a laptop. It sells for $179.99 and the model is 655.",
+      "truth": {
+        "product": "Anker 655 dock",
+        "price": "179.99",
+        "model_number": "655"
+      }
+    },
+    {
+      "id": "r18",
+      "text": "Anker's 711 small Bluetooth speaker for a desk. It sells for $54.99 and the model is 711.",
+      "truth": {
+        "product": "Anker 711 speaker",
+        "price": "54.99",
+        "model_number": "711"
+      }
+    },
+    {
+      "id": "r19",
+      "text": "Anker's 812 wireless earbuds with a charging case. It sells for $79.99 and the model is 812.",
+      "truth": {
+        "product": "Anker 812 earbuds",
+        "price": "79.99",
+        "model_number": "812"
+      }
+    },
+    {
+      "id": "r20",
+      "text": "Anker's 321 strip with three sockets and two USB ports. It sells for $25.99 and the model is 321.",
+      "truth": {
+        "product": "Anker 321 power strip",
+        "price": "25.99",
+        "model_number": "321"
+      }
+    }
+  ]
+}
