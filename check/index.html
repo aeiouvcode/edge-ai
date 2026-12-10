@@ -36,6 +36,7 @@
   button{font:600 13px/1 var(--mono); letter-spacing:.06em; text-transform:uppercase;
     background:var(--ink); color:var(--paper); border:0; border-radius:4px; padding:14px 18px; margin-top:18px; cursor:pointer}
   button:active{transform:translateY(1px)}
+  button.ghost{background:transparent; color:var(--ink); border:1px solid var(--rule); margin-left:8px}
   .verdict{margin-top:26px; border-left:3px solid var(--rule); padding:2px 0 2px 16px}
   .verdict.ok{border-left-color:var(--ok)} .verdict.bad{border-left-color:var(--bad)} .verdict.mid{border-left-color:var(--rust)}
   .verdict .label{font:600 11px/1.4 var(--mono); letter-spacing:.14em; text-transform:uppercase; color:var(--muted)}
@@ -66,13 +67,14 @@
 
 <label for="cat">Catalog, one entry per line</label>
 <textarea id="cat" rows="9" spellcheck="false"></textarea>
-<p class="hint">Product names only, exactly as your catalog holds them.</p>
+<p class="hint">One entry per line, exactly as your catalog holds the name. Add a price after a pipe to let price do some of the checking: <code>Anker 313 charger | 21.99</code></p>
 
 <label for="lst">Listing text</label>
 <textarea id="lst" rows="4" spellcheck="false"></textarea>
 <p class="hint">The text a model would be asked to read.</p>
 
 <button id="go">Check this listing</button>
+<button id="priced" class="ghost">Load a catalog with prices</button>
 
 <div id="out"></div>
 
@@ -81,7 +83,8 @@
 <ol>
   <li><b>Name.</b> Does the listing contain any catalog entry verbatim, after lowercasing and collapsing whitespace? If exactly one does, the listing is checkable by name, and the check is a string match.</li>
   <li><b>Numbers.</b> If no entry is named, take each catalog entry's model number and the other numbers in its name, and keep the entries whose numbers all appear in the listing. If exactly one survives and its number set is unique in the catalog, the listing is checkable by number.</li>
-  <li><b>Nothing.</b> Otherwise the listing is not checkable, and the page says which of the two reasons applies: several entries share the numbers it states, or it states no attribute the catalog holds.</li>
+  <li><b>Price.</b> If the catalog holds prices and exactly one candidate entry's price appears in the listing, the listing is checkable by price. A price that appears on more than one entry separates nothing, and the page says so.</li>
+  <li><b>Nothing.</b> Otherwise the listing is not checkable, and the page says which of the reasons applies: several entries share the numbers it states, several share its price, or it states no attribute the catalog holds.</li>
 </ol>
 <p>A catalog where many entries share a model number can only check the listings that name a product outright. That is the finding this tool exists to put in front of someone before they build a validation layer on top of it.</p>
 
@@ -90,14 +93,22 @@
 
 <script>
 (function(){
-  var CATALOG_DEFAULT = [
+  var NAMES_DEFAULT = [
     'Anker 313 charger','Anker 313 power bank','Anker 313 car charger',
     'Anker 737 power bank','Anker 737 charger','Anker 737 car charger','Anker 737 wall charger',
     'Anker A2663 car charger','Anker A2663 wall charger','Anker A2663 car charger 30W',
     'Anker 622 magnetic battery','Anker 622 magnetic charger','Anker 622 battery',
     'Anker 511 power bank','Anker 323 charger','Anker 555 hub','Anker 655 dock',
     'Anker 711 speaker','Anker 812 earbuds','Anker 321 power strip'
-  ].join('\n');
+  ];
+  var PRICES = {
+    'Anker 313 charger':'21.99','Anker 313 power bank':'29.99','Anker 313 car charger':'18.99',
+    'Anker 737 power bank':'89.99','Anker 737 charger':'59.99','Anker 737 car charger':'49.99','Anker 737 wall charger':'69.99',
+    'Anker A2663 car charger':'24.99','Anker A2663 wall charger':'22.99','Anker A2663 car charger 30W':'27.99',
+    'Anker 622 magnetic battery':'39.99','Anker 622 magnetic charger':'34.99','Anker 622 battery':'32.99',
+    'Anker 511 power bank':'19.99','Anker 323 charger':'16.99','Anker 555 hub':'49.99','Anker 655 dock':'179.99',
+    'Anker 711 speaker':'54.99','Anker 812 earbuds':'79.99','Anker 321 power strip':'25.99'
+  };
   var LISTING_DEFAULT = 'Anker\'s 313-series adapter that fits a car\'s 12V socket and charges one device on the road. It sells for $18.99 and the model is 313.';
 
   var $ = function(id){ return document.getElementById(id); };
@@ -116,53 +127,89 @@
   }
   function keyOf(name){ return numericTokens(name).join('|'); }
 
-  function analyse(catalog, listing){
-    var entries = catalog.filter(function(x){ return norm(x) !== ''; });
+  function parseCatalog(text){
+    return String(text).split('\n').map(function(line){
+      var parts = line.split('|');
+      var name = parts[0].trim();
+      var price = parts.length > 1 ? parts[1].trim().replace(/[^0-9.]/g,'') : '';
+      return { name:name, price:price };
+    }).filter(function(e){ return norm(e.name) !== ''; });
+  }
+
+  function analyse(entries, listing){
     var groups = {};
-    entries.forEach(function(e){ var k = keyOf(e); (groups[k] = groups[k] || []).push(e); });
+    entries.forEach(function(e){ var k = keyOf(e.name); (groups[k] = groups[k] || []).push(e); });
     var unique = [], collide = [];
     Object.keys(groups).forEach(function(k){
       if (groups[k].length === 1) unique.push(groups[k][0]); else collide.push(groups[k]);
     });
     var t = norm(listing);
-    var named = entries.filter(function(e){ return t.indexOf(norm(e)) !== -1; });
+    var named = entries.filter(function(e){ return t.indexOf(norm(e.name)) !== -1; });
     var byNumber = entries.filter(function(e){
-      var mt = norm(modelToken(e));
+      var mt = norm(modelToken(e.name));
       if (!mt || t.indexOf(mt) === -1) return false;
-      var toks = numericTokens(e);
+      var toks = numericTokens(e.name);
       for (var i=0;i<toks.length;i++){ if (t.indexOf(toks[i]) === -1) return false; }
       return true;
     });
+    var priced = entries.filter(function(e){ return e.price && t.indexOf(e.price) !== -1; });
+    var pricedUnique = priced.length === 1 && !entries.some(function(o){ return o !== priced[0] && o.price && o.price === priced[0].price; });
+    var withPrice = entries.filter(function(e){ return e.price; }).length;
+    var identifiable = entries.filter(function(e){
+      return groups[keyOf(e.name)].length === 1 || (e.price && entries.filter(function(o){ return o.price === e.price; }).length === 1);
+    }).length;
+
     var verdict, headline, reason;
     if (named.length === 1){
       verdict = 'ok'; headline = 'Checkable by name';
-      reason = 'The listing names "' + named[0] + '" verbatim. The check is a string match, and it is as strong as the copy.';
+      reason = 'The listing names "' + named[0].name + '" verbatim. The check is a string match, and it is as strong as the copy.';
     } else if (named.length > 1){
       verdict = 'mid'; headline = 'Not checkable: the listing names more than one entry';
-      reason = 'It contains ' + named.length + ' catalog names (' + named.join('; ') + '), so the text does not single one out.';
-    } else if (byNumber.length === 1 && groups[keyOf(byNumber[0])].length === 1){
+      reason = 'It contains ' + named.length + ' catalog names (' + named.map(function(e){ return e.name; }).join('; ') + '), so the text does not single one out.';
+    } else if (byNumber.length === 1 && groups[keyOf(byNumber[0].name)].length === 1){
       verdict = 'ok'; headline = 'Checkable by number';
-      reason = 'No entry is named, but "' + byNumber[0] + '" is the only entry whose numbers (' + numericTokens(byNumber[0]).join(', ') + ') all appear in the listing, and that number set is unique in the catalog.';
+      reason = 'No entry is named, but "' + byNumber[0].name + '" is the only entry whose numbers (' + numericTokens(byNumber[0].name).join(', ') + ') all appear in the listing, and that number set is unique in the catalog.';
+    } else if (byNumber.length > 1 && pricedUnique && byNumber.some(function(e){ return e === priced[0]; })){
+      verdict = 'ok'; headline = 'Checkable by price';
+      reason = 'The numbers match ' + byNumber.length + ' entries (' + byNumber.map(function(e){ return e.name; }).join('; ') + '), and the listing states $' + priced[0].price + ', which the catalog holds for exactly one of them: "' + priced[0].name + '". Price did the separating.';
     } else if (byNumber.length > 1){
       verdict = 'bad'; headline = 'Not checkable: the numbers match ' + byNumber.length + ' entries';
-      reason = 'These entries all match what the listing states: ' + byNumber.join('; ') + '. Any system that picked one of them would be guessing.';
+      reason = 'These entries all match what the listing states: ' + byNumber.map(function(e){ return e.name; }).join('; ') + '.' + (withPrice ? ' The listing states no price that singles one of them out.' : ' This catalog holds no prices, so price cannot separate them either.');
     } else if (byNumber.length === 1){
-      verdict = 'bad'; headline = 'Not checkable: the matching entry shares its numbers';
-      reason = '"' + byNumber[0] + '" matches, but it shares the number set ' + numericTokens(byNumber[0]).join(', ') + ' with ' + (groups[keyOf(byNumber[0])].length - 1) + ' other entry: ' + groups[keyOf(byNumber[0])].filter(function(x){ return x !== byNumber[0]; }).join('; ') + '.';
+      var grp = groups[keyOf(byNumber[0].name)];
+      if (pricedUnique && priced[0] === byNumber[0]){
+        verdict = 'ok'; headline = 'Checkable by price';
+        reason = '"' + byNumber[0].name + '" shares its number set with ' + (grp.length - 1) + ' other entry, but the listing states $' + priced[0].price + ' and the catalog holds that price for this entry alone.';
+      } else {
+        verdict = 'bad'; headline = 'Not checkable: the matching entry shares its numbers';
+        reason = '"' + byNumber[0].name + '" matches, but it shares the number set ' + numericTokens(byNumber[0].name).join(', ') + ' with ' + (grp.length - 1) + ' other entry: ' + grp.filter(function(x){ return x !== byNumber[0]; }).map(function(x){ return x.name; }).join('; ') + '.' + (withPrice ? ' The listing states no price that singles one of them out.' : ' This catalog holds no prices, so price cannot separate them either.');
+      }
+    } else if (pricedUnique){
+      verdict = 'ok'; headline = 'Checkable by price';
+      reason = 'The listing names nothing and states no number the catalog holds, but it states $' + priced[0].price + ', which the catalog holds for exactly one entry: "' + priced[0].name + '".';
+    } else if (priced.length > 1){
+      verdict = 'bad'; headline = 'Not checkable: the price matches ' + priced.length + ' entries';
+      reason = 'The listing states a price the catalog holds for more than one entry (' + priced.map(function(e){ return e.name; }).join('; ') + '), so price does not separate them.';
     } else {
       verdict = 'bad'; headline = 'Not checkable: nothing in the listing matches the catalog';
-      reason = 'The listing states no catalog name and no number that any entry in the catalog holds. A model reading it could still be right, but nothing in this catalog could confirm it.';
+      reason = 'The listing states no catalog name, no number and no price that any entry in the catalog holds. A model reading it could still be right, but nothing in this catalog could confirm it.';
     }
-    return { entries:entries, unique:unique, collide:collide, named:named, byNumber:byNumber, verdict:verdict, headline:headline, reason:reason };
+    return { entries:entries, unique:unique, collide:collide, named:named, byNumber:byNumber, priced:priced, pricedUnique:pricedUnique, withPrice:withPrice, identifiable:identifiable, verdict:verdict, headline:headline, reason:reason };
+  }
+
+  function row(tbl, a, b){
+    var tr = document.createElement('tr');
+    var x = document.createElement('td'); x.textContent = a;
+    var y = document.createElement('td'); y.className = 'n'; y.textContent = b;
+    tr.append(x, y); tbl.appendChild(tr);
   }
 
   function render(){
-    var catalog = $('cat').value.split('\n');
-    var listing = $('lst').value;
-    var r = analyse(catalog, listing);
+    var entries = parseCatalog($('cat').value);
+    var r = analyse(entries, $('lst').value);
     var out = $('out');
     out.textContent = '';
-    if (!r.entries.length){ out.innerHTML = '<p class="mut">Add at least one catalog entry.</p>'; return; }
+    if (!entries.length){ out.innerHTML = '<p class="mut">Add at least one catalog entry.</p>'; return; }
 
     var v = document.createElement('div');
     v.className = 'verdict ' + r.verdict;
@@ -174,17 +221,11 @@
 
     var h = document.createElement('h3'); h.textContent = 'This catalog'; out.appendChild(h);
     var tbl = document.createElement('table');
-    var rows = [
-      ['Entries', String(r.entries.length)],
-      ['Identifiable by number alone', String(r.unique.length)],
-      ['Sharing a number set with another entry', String(r.entries.length - r.unique.length)]
-    ];
-    rows.forEach(function(row){
-      var tr = document.createElement('tr');
-      var a = document.createElement('td'); a.textContent = row[0];
-      var b = document.createElement('td'); b.className = 'n'; b.textContent = row[1];
-      tr.append(a,b); tbl.appendChild(tr);
-    });
+    row(tbl, 'Entries', String(r.entries.length));
+    row(tbl, 'Identifiable by number alone', String(r.unique.length));
+    row(tbl, 'Sharing a number set with another entry', String(r.entries.length - r.unique.length));
+    row(tbl, 'Entries holding a price', String(r.withPrice));
+    row(tbl, 'Identifiable by number or price', String(r.identifiable));
     out.appendChild(tbl);
 
     if (r.collide.length){
@@ -192,44 +233,50 @@
       var list = document.createElement('ul');
       r.collide.forEach(function(g){
         var li = document.createElement('li');
-        li.textContent = g.join('  ·  ');
+        li.textContent = g.map(function(e){ return e.name + (e.price ? ' ($' + e.price + ')' : ''); }).join('  ·  ');
         list.appendChild(li);
       });
       out.appendChild(list);
       var note = document.createElement('div'); note.className = 'note';
-      note.innerHTML = 'Any listing that does not name one of these entries outright cannot be verified against this catalog. That is a property of the catalog, not of any model.';
+      note.innerHTML = 'Any listing that does not name one of these entries outright cannot be verified on numbers alone. That is a property of the catalog, not of any model.';
       out.appendChild(note);
 
       var ha = document.createElement('h3'); ha.textContent = 'What to add so they can be checked'; out.appendChild(ha);
       var adv = document.createElement('p');
-      adv.textContent = 'Each group below shares every number it holds. They differ only in the words of their names, and words do not survive a paraphrase, so a description of one of them cannot be told from a description of its siblings. Give each entry a number of its own that a listing would actually state - a wattage, a capacity in mAh, a port count, a size - and add a per-entry price to the catalog so the price in the listing can corroborate it. One distinguishing number per entry is enough.';
+      adv.textContent = 'Each group below shares every number it holds. They differ only in the words of their names, and words do not survive a paraphrase, so a description of one of them cannot be told from a description of its siblings. Give each entry a number of its own that a listing would actually state - a wattage, a capacity in mAh, a port count, a size - or hold a price for each entry so the price in the listing can corroborate it. One distinguishing value per entry is enough.';
       out.appendChild(adv);
       var at = document.createElement('table');
       var hdr = document.createElement('tr');
-      ['shares', 'entries, and the words that separate them'].forEach(function(t){
+      ['shares', 'entries, the words that separate them, and any price held'].forEach(function(t){
         var th = document.createElement('th'); th.textContent = t; hdr.appendChild(th);
       });
       at.appendChild(hdr);
       r.collide.forEach(function(g){
         var tr = document.createElement('tr');
-        var a = document.createElement('td'); a.className = 'n'; a.textContent = numericTokens(g[0]).join(', ');
+        var a = document.createElement('td'); a.className = 'n'; a.textContent = numericTokens(g[0].name).join(', ');
         var b = document.createElement('td');
-        b.textContent = g.map(function(name){
-          var words = norm(name).replace(/[a-z]?\d+[a-z]?/g, ' ').replace(/\s+/g, ' ').trim().split(' ').slice(1).join(' ');
-          return name + ' (' + (words || 'no distinguishing word') + ')';
+        b.textContent = g.map(function(e){
+          var words = norm(e.name).replace(/[a-z]?\d+[a-z]?/g, ' ').replace(/\s+/g, ' ').trim().split(' ').slice(1).join(' ');
+          return e.name + ' (' + (words || 'no distinguishing word') + ')' + (e.price ? ' $' + e.price : '');
         }).join('  ·  ');
         tr.append(a, b); at.appendChild(tr);
       });
       out.appendChild(at);
       var close = document.createElement('div'); close.className = 'note';
-      close.textContent = 'With one distinguishing number on each of those ' + (r.entries.length - r.unique.length) + ' entries, every listing in this catalog becomes checkable, and the ones that still cannot be checked will be the ones whose text states nothing.';
+      close.textContent = r.withPrice
+        ? 'With a price held on each of those ' + (r.entries.length - r.unique.length) + ' entries, ' + r.identifiable + ' of ' + r.entries.length + ' entries in this catalog are identifiable by number or price, and the listings that still cannot be checked will be the ones whose text states neither.'
+        : 'This catalog holds no prices, so price cannot help. Add one after a pipe on each line, or give each entry a number of its own, and the listings that still cannot be checked will be the ones whose text states neither.';
       out.appendChild(close);
     }
   }
 
-  $('cat').value = CATALOG_DEFAULT;
+  $('cat').value = NAMES_DEFAULT.join('\n');
   $('lst').value = LISTING_DEFAULT;
   $('go').addEventListener('click', render);
+  $('priced').addEventListener('click', function(){
+    $('cat').value = NAMES_DEFAULT.map(function(n){ return n + ' | ' + PRICES[n]; }).join('\n');
+    render();
+  });
   render();
 })();
 </script>
