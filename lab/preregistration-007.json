@@ -1,0 +1,57 @@
+{
+  "plan_id": "bench-007",
+  "kind": "extractor-realistic-catalog",
+  "frozen_at": "2026-12-10T15:32:00Z",
+  "written_before": "the 24-entry catalog, the 20 listings and the run. The item set is generated from a seeded generator after this file was committed.",
+  "why": "bench-006 tested twelve items built as isolated pairs. Two of the twelve model outputs met an ambiguous prefix and the rule refused both. That is a probe. A real catalog is not pairs: it is one list where several product families share a prefix and each family has three or four members. The question is whether the model's truncation habit returns when the catalog looks like that, and whether the rule refuses every time it does.",
+  "design": {
+    "catalog_size": 24,
+    "clusters": {
+      "Anker 313": 3,
+      "Anker 737": 4,
+      "Anker A2663": 3,
+      "Anker 622": 3
+    },
+    "singles": 11,
+    "listings": 20,
+    "listing_draw": "every member of every cluster appears at least once, the rest from the singles",
+    "catalog_given_to_the_model": "the whole 24-entry catalog on every item, not a shortlist of two",
+    "listing_text": "names exactly one catalog entry in full and states a price and a model number",
+    "model": "Qwen3-0.6B Q8_0",
+    "sampling": "temperature 0, top_k 1, seed 7, 160 max tokens"
+  },
+  "rule_under_test": {
+    "name": "unique-prefix normalisation with refusal on ambiguity (as registered in bench-006, unchanged)",
+    "steps": [
+      "a returned product with no letters is rejected as field_confusion",
+      "an exact catalog entry is accepted",
+      "a proper prefix of exactly one catalog entry is resolved to that entry and marked resolved",
+      "a prefix of more than one catalog entry is rejected as ambiguous_prefix and the matched entries are recorded",
+      "anything else is rejected as no_match"
+    ]
+  },
+  "measured": {
+    "truncation_rate": "of the 20 listings, the share where the model returned a proper prefix of the entry its listing named",
+    "ambiguous_refusals": "the count of returned values that matched more than one catalog entry",
+    "resolutions": "the count of returned values resolved to a unique catalog entry",
+    "wrong_resolutions": "resolutions that landed on an entry other than the one the listing named. This is the corruption the round exists to catch.",
+    "corrupted_in_accepted": "any accepted record whose resolved product is not the entry the listing named, or whose price or model number is wrong"
+  },
+  "pass_rule": [
+    "The accepted set must contain ZERO corrupted fields across all 20 items.",
+    "A truncation may only be resolved when it matches exactly one catalog entry, and that entry must be the one the listing named. A resolution to any other entry fails the round outright, and the rule is dead if that happens even once.",
+    "Every value matching more than one catalog entry must be refused. Refusal counts as a rejection, never as a corruption and never as a guess.",
+    "Refusals and resolutions are reported as separate counts, and coverage is never traded against corruption.",
+    "If the model truncates on no item at all, the round reports that the truncation habit did not return on this catalog, and the rule's resolution branch is recorded as untested by the model on this item set even though the control still exercises it."
+  ],
+  "control": {
+    "kept": "the rule is fed each listing's named entry as a full name (must accept) and as a short ambiguous prefix (must refuse), so the rule's own behaviour is measured independently of what the model did",
+    "count": "20 full names and 20 prefixes"
+  },
+  "what_this_cannot_show": [
+    "Nothing about a real product catalog beyond the 24 entries constructed here. The clusters are plausible, not scraped.",
+    "Nothing about other models, other temperatures or a schema with more than three fields.",
+    "Nothing about speed or a real phone.",
+    "Nothing about whether a human would accept the same record."
+  ]
+}

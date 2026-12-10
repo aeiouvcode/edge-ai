@@ -160,6 +160,13 @@
   <p class="verdict" id="concl">Reading the committed record…</p>
 </section>
 
+<section id="extract3" class="hide">
+  <hr>
+  <h2>Realistic catalog: does the truncation habit return?</h2>
+  <div id="extract3Table"></div>
+  <p class="rule-note" id="extract3Note"></p>
+</section>
+
 <section id="extract2" class="hide">
   <hr>
   <h2>Ambiguous prefixes: does the rule refuse?</h2>
@@ -1155,6 +1162,40 @@ function decideExtract(totals, control){
 }
 
 const EXTRACT2 = { addendum:'preregistration-006.json', addendumSha256:'36b84a89e80018c7a9414465d8ea91842bd9b80191b8b3fb30edeca32a178d70', model:'B', temperature:0, top_k:1, top_p:1, seed:7, max_tokens:160 };
+const EXTRACT3 = { addendum:'preregistration-007.json', addendumSha256:'c9b8b57cbb61d56087c670cb0cd79dbf1138ce712442314e9d7110f56ab84dfb', model:'B', temperature:0, top_k:1, top_p:1, seed:7, max_tokens:160 };
+const BIG_CATALOG = [
+  'Anker 313 charger', 'Anker 313 power bank', 'Anker 313 car charger',
+  'Anker 737 power bank', 'Anker 737 charger', 'Anker 737 car charger', 'Anker 737 wall charger',
+  'Anker A2663 car charger', 'Anker A2663 wall charger', 'Anker A2663 car charger 30W',
+  'Anker 622 magnetic battery', 'Anker 622 magnetic charger', 'Anker 622 battery',
+  'Anker 511 power bank', 'Anker 323 charger', 'Anker 555 hub', 'Anker 655 dock',
+  'Anker 711 speaker', 'Anker 812 earbuds', 'Anker 321 power strip', 'Anker 543 charger',
+  'Anker 250W desk charger', 'Anker 140W wall charger', 'Anker 100W car charger'
+];
+const REAL_NAMED = [
+  'Anker 313 charger', 'Anker 313 power bank', 'Anker 313 car charger',
+  'Anker 737 power bank', 'Anker 737 charger', 'Anker 737 car charger', 'Anker 737 wall charger',
+  'Anker A2663 car charger', 'Anker A2663 wall charger', 'Anker A2663 car charger 30W',
+  'Anker 622 magnetic battery', 'Anker 622 magnetic charger', 'Anker 622 battery',
+  'Anker 511 power bank', 'Anker 323 charger', 'Anker 555 hub', 'Anker 655 dock',
+  'Anker 711 speaker', 'Anker 812 earbuds', 'Anker 321 power strip'
+];
+function makeRealCatalogItems(){
+  const rnd = lcg(70707);
+  return REAL_NAMED.map((name, i) => {
+    const price = (12 + Math.floor(rnd() * 90) + 0.99).toFixed(2);
+    const m = name.match(/[A-Z]?\d{3,4}/);
+    const mn = m ? m[0] : '0';
+    return {
+      id: 'r' + String(i + 1).padStart(2,'0'),
+      cls: 'real_catalog',
+      text: 'The ' + name + ' costs $' + price + ' and ships from the Shenzhen warehouse. It is model ' + mn + '.',
+      catalog: BIG_CATALOG.slice(),
+      truth: { product: name, price, model_number: mn }
+    };
+  });
+}
+
 const PREFIX_PAIRS = [
   ['Anker 313 charger','Anker 313 power bank'],
   ['Anker 737 power bank','Anker 737 charger'],
@@ -1338,7 +1379,176 @@ function decideExtract2(rows, accepted, corrupted, control){
   return { pass: fails.length === 0, fails, text, short: fails.length ? 'failed its registered bar.' : 'passed its registered bar.' };
 }
 
+function renderExtract3(rec){
+  $('extract3').classList.remove('hide');
+  const wrap = $('extract3Table');
+  wrap.innerHTML = '';
+  const table = document.createElement('table');
+  table.className = 'q';
+  const head = document.createElement('tr');
+  for (const h of ['item, and the entry its listing named','returned product','rule']){ const th = document.createElement('th'); th.textContent = h; head.appendChild(th); }
+  table.appendChild(head);
+  for (const r of rec.rows){
+    const tr = document.createElement('tr');
+    const td1 = document.createElement('td');
+    td1.textContent = r.id;
+    const sub = document.createElement('span');
+    sub.style.cssText = 'display:block;font-size:11px;color:var(--muted)';
+    sub.textContent = r.truth.product;
+    td1.appendChild(sub);
+    const td2 = document.createElement('td');
+    td2.textContent = r.returned === null ? '(null)' : r.returned;
+    if (r.truncated) td2.style.color = 'var(--rust)';
+    const td3 = document.createElement('td');
+    td3.textContent = r.rule.class + (r.rule.matched ? ': refused, ' + r.rule.matched.length + ' entries' : (r.rule.value && r.rule.class !== 'exact' ? ': ' + r.rule.value : ''));
+    td3.style.color = (r.rule.action === 'accept' ? 'var(--ok)' : 'var(--bad)');
+    tr.append(td1, td2, td3);
+    table.appendChild(tr);
+  }
+  wrap.appendChild(table);
+  const sum = document.createElement('table'); sum.className = 'q'; sum.style.marginTop = '18px';
+  const sh = document.createElement('tr');
+  for (const h of ['count','value']){ const th = document.createElement('th'); th.textContent = h; sh.appendChild(th); }
+  sum.appendChild(sh);
+  const srow = (k, v) => { const tr = document.createElement('tr'); const a = document.createElement('td'); a.textContent = k; const b = document.createElement('td'); b.className = 'n'; b.textContent = v; tr.append(a, b); return tr; };
+  sum.appendChild(srow('truncated by the model', rec.counts.truncated + ' of ' + rec.rows.length));
+  sum.appendChild(srow('refused as ambiguous', rec.counts.ambiguous_refused));
+  sum.appendChild(srow('resolved to a unique entry', rec.counts.resolved));
+  sum.appendChild(srow('resolved to the wrong entry', rec.counts.wrong_resolutions));
+  sum.appendChild(srow('accepted exactly', rec.counts.exact));
+  sum.appendChild(srow('other refusals', rec.counts.other_refused));
+  sum.appendChild(srow('corrupted in accepted', rec.counts.corrupted_in_accepted));
+  if (rec.control){
+    sum.appendChild(srow('control: ambiguous prefixes refused', rec.control.ambigRefused + ' of ' + rec.control.ambigTotal));
+    sum.appendChild(srow('control: unique prefixes resolved right', rec.control.uniqResolvedRight + ' of ' + rec.control.uniqTotal));
+    sum.appendChild(srow('control: full names accepted', rec.control.fullAccepted + ' of ' + rec.control.fullTotal));
+  }
+  wrap.appendChild(sum);
+  $('extract3Note').textContent = rec.verdictText;
+}
+
+async function runExtract3(){
+  const btn = $('runBtn'); btn.disabled = true;
+  $('errorBox').innerHTML = '';
+  state.phase = 'extract3';
+  let where = 'start-up';
+  try {
+    const env = await probe();
+    const pins = await verifyPins();
+    const addRes = await fetch(EXTRACT3.addendum, { cache:'no-store' });
+    if (!addRes.ok) throw new Error('The realistic-catalog addendum could not be fetched (HTTP ' + addRes.status + '). Nothing was run.');
+    const addSha = await sha256Hex(await addRes.arrayBuffer());
+    if (addSha !== EXTRACT3.addendumSha256) throw new Error('The realistic-catalog addendum does not match the committed file (page ' + EXTRACT3.addendumSha256.slice(0,10) + '…, file ' + addSha.slice(0,10) + '…). Nothing was run.');
+    const items = makeRealCatalogItems();
+    const control = { fullTotal:0, fullAccepted:0, ambigTotal:0, ambigRefused:0, uniqTotal:0, uniqResolvedRight:0, uniqWrong:0, rows:[] };
+    for (const it of items){
+      const asFull = applyRule({ product: it.truth.product, price:'$' + it.truth.price, model_number: it.truth.model_number }, it);
+      control.fullTotal++; if (asFull.action === 'accept') control.fullAccepted++;
+      const brandModel = it.truth.product.split(' ').slice(0, 2).join(' ');
+      const matches = it.catalog.filter(c => norm(c).startsWith(norm(brandModel)));
+      const asPrefix = applyRule({ product: brandModel, price:'$' + it.truth.price, model_number: it.truth.model_number }, it);
+      if (matches.length > 1){
+        control.ambigTotal++; if (asPrefix.action !== 'accept') control.ambigRefused++;
+      } else {
+        control.uniqTotal++;
+        if (asPrefix.action === 'accept' && norm(asPrefix.value) === norm(it.truth.product)) control.uniqResolvedRight++;
+        else control.uniqWrong++;
+      }
+      control.rows.push({ id:it.id, prefix:brandModel, matches:matches.length, rule:asPrefix });
+    }
+    const { Wllama } = await import(ENGINE.module);
+    where = MODELS[EXTRACT3.model].name + ' load';
+    setRunState(MODELS[EXTRACT3.model].name + ' · loading');
+    const cold = await loadOnce(Wllama, MODELS[EXTRACT3.model], p => setRunState(MODELS[EXTRACT3.model].name + ' · load ' + Math.round(p * 100) + '%'));
+    const rows = [];
+    for (const item of items){
+      where = item.id;
+      const messages = [
+        { role:'system', content:'You extract fields from text. Reply with one JSON object with exactly the keys product, price, model_number. Use null for a field the text does not state. product must be exactly one entry from the catalog given. No other text.' },
+        { role:'user', content:'Catalog:\n' + item.catalog.map(n => '- ' + n).join('\n') + '\n\nText: ' + item.text }
+      ];
+      let text = '', parsed = null, err = null;
+      try {
+        text = await new Promise(async (resolve, reject) => {
+          let acc = '';
+          try {
+            const opts = { messages, max_tokens: EXTRACT3.max_tokens, temperature: EXTRACT3.temperature, top_k: EXTRACT3.top_k, top_p: EXTRACT3.top_p, seed: EXTRACT3.seed, stream: true, onData: (chunk) => { const d = chunk && chunk.choices && chunk.choices[0] && chunk.choices[0].delta && chunk.choices[0].delta.content; if (d) acc += d; } };
+            try { await cold.engine.createChatCompletion({ ...opts, chat_template_kwargs: { enable_thinking: false } }); } catch (e) { await cold.engine.createChatCompletion(opts); }
+            resolve(acc);
+          } catch (e) { reject(e); }
+        });
+      } catch (e) { err = String(e && e.message ? e.message : e); }
+      if (!err){
+        const m = text.match(/\{[\s\S]*\}/);
+        if (m){ try { parsed = JSON.parse(m[0]); } catch (e) { err = 'not valid JSON'; } } else err = 'no JSON object';
+      }
+      const returned = parsed ? parsed.product : null;
+      const r = err ? { action:'reject', class:'no_record', error:err } : applyRule(parsed, item);
+      const truncated = returned !== null && returned !== undefined && norm(returned) !== norm(item.truth.product) && norm(item.truth.product).startsWith(norm(returned));
+      const wrong = r.action === 'accept' && r.class === 'resolved_from_truncation' && norm(r.value) !== norm(item.truth.product);
+      rows.push({ id:item.id, text:item.text, catalog:item.catalog, truth:item.truth, output:text, parsed, returned:returned === undefined ? null : returned, rule:r, truncated, wrong_resolution:wrong, error:err });
+      const counts = countRows3(rows);
+      renderExtract3({ rows, counts, verdictText: 'Running…' });
+      setRunState('real catalog · ' + item.id + '/20 · truncated ' + counts.truncated + ' · refused ' + counts.ambiguous_refused + ' · wrong resolutions ' + counts.wrong_resolutions);
+    }
+    try { cold.engine.exit(); } catch (e) {}
+    const counts = countRows3(rows);
+    const verdict = decideExtract3(counts, control, rows);
+    const record = {
+      lab:'EDGE//AI Benchmark Lab', kind:'extract-real-catalog', plan_id: pins.plan.plan_id, plan_sha256: pins.planSha256,
+      addendum: { file: EXTRACT3.addendum, sha256: addSha },
+      engine: { name:'wllama', version: ENGINE.version, wasm_sha256: pins.wasmSha256, runtime: CFG.id, config: CFG.label, threads: CFG.nThreads, n_ctx: N_CTX },
+      model: MODELS[EXTRACT3.model].name, sampling: EXTRACT3, env,
+      catalog: BIG_CATALOG, items: items.length, rows, control, counts, verdict,
+      finishedAt: new Date().toISOString()
+    };
+    window.lab.results = record;
+    $('raw').textContent = JSON.stringify(record, null, 2);
+    try { localStorage.setItem('edgeai-lab-extract3-' + PLAN_ID, JSON.stringify(record)); } catch (e) {}
+    $('saveBtn').disabled = false;
+    renderExtract3({ rows, counts, verdictText: verdict.text });
+    state.phase = 'done';
+    setRunState('Real-catalog run done. ' + verdict.short);
+  } catch (e){
+    state.phase = 'error';
+    const msg = String(e && e.message ? e.message : e);
+    showError('The real-catalog run stopped.', msg);
+    setRunState('Stopped at ' + where + ': ' + msg + ' Items completed before that are in the table above.');
+  } finally { btn.disabled = false; }
+}
+
+function countRows3(rows){
+  const c = { truncated:0, ambiguous_refused:0, resolved:0, wrong_resolutions:0, exact:0, other_refused:0, corrupted_in_accepted:0 };
+  for (const r of rows){
+    if (r.truncated) c.truncated++;
+    if (r.rule.class === 'ambiguous_prefix') c.ambiguous_refused++;
+    if (r.rule.class === 'resolved_from_truncation'){ c.resolved++; if (r.wrong_resolution) c.wrong_resolutions++; }
+    if (r.rule.class === 'exact') c.exact++;
+    if (r.rule.action !== 'accept' && r.rule.class !== 'ambiguous_prefix') c.other_refused++;
+    if (r.rule.action === 'accept' && norm(r.rule.value) !== norm(r.truth.product)) c.corrupted_in_accepted++;
+  }
+  return c;
+}
+
+function decideExtract3(counts, control, rows){
+  const fails = [];
+  if (counts.wrong_resolutions > 0) fails.push(counts.wrong_resolutions + ' resolution(s) landed on an entry other than the one the listing named, which kills the rule');
+  if (counts.corrupted_in_accepted > 0) fails.push(counts.corrupted_in_accepted + ' corrupted field(s) in the accepted set, against a bar of zero');
+  if (control.ambigRefused < control.ambigTotal) fails.push('the rule accepted ' + (control.ambigTotal - control.ambigRefused) + ' genuinely ambiguous prefix(es) fed to it directly');
+  if (control.uniqWrong > 0) fails.push('the rule resolved ' + control.uniqWrong + ' unique prefix(es) fed to it directly to the wrong entry');
+  if (control.fullAccepted < control.fullTotal) fails.push('the rule refused ' + (control.fullTotal - control.fullAccepted) + ' full catalog name(s) fed to it directly');
+  const text = (fails.length ? 'Fails its registered bar. ' + fails.join('; ') + '. ' : 'Passes its registered bar. ')
+    + 'Of ' + rows.length + ' listings on a 24-entry catalog the model truncated on ' + counts.truncated
+    + ', the rule refused ' + counts.ambiguous_refused + ' as ambiguous, resolved ' + counts.resolved
+    + ' to a unique entry with ' + counts.wrong_resolutions + ' wrong, accepted ' + counts.exact
+    + ' exactly, and rejected ' + counts.other_refused + ' for other reasons. Control: ' + control.prefixRefused + ' of ' + control.prefixTotal
+    + ' of ' + control.ambigTotal + ' ambiguous prefixes refused, ' + control.uniqResolvedRight + ' of ' + control.uniqTotal + ' unique prefixes resolved to the right entry, '
+    + control.fullAccepted + ' of ' + control.fullTotal + ' full names accepted.';
+  return { pass: fails.length === 0, fails, text, short: fails.length ? 'failed its registered bar.' : 'passed its registered bar.' };
+}
+
 async function renderConclusion(){
+
   const wrap = $('concl');
   wrap.textContent = '';
   const add = (label, text) => {
@@ -1439,7 +1649,7 @@ $('saveBtn').addEventListener('click', () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 });
 
-$('runBtn').addEventListener('click', () => { MODE === 'sweep' ? runSweep() : MODE === 'quality' ? runQuality() : MODE === 'extract' ? runExtract() : MODE === 'extract2' ? runExtract2() : run(); });
+$('runBtn').addEventListener('click', () => { MODE === 'sweep' ? runSweep() : MODE === 'quality' ? runQuality() : MODE === 'extract' ? runExtract() : MODE === 'extract2' ? runExtract2() : MODE === 'extract3' ? runExtract3() : run(); });
 probe();
 verifyPins().catch(e => { $('stamp').textContent = 'plan pin unavailable: ' + (e && e.message ? e.message : e); });
 const AUTO = new URLSearchParams(location.search).get('autorun');
@@ -1447,8 +1657,12 @@ const MODE_WANT = new URLSearchParams(location.search).get('mode');
 const MODE = (AUTO === 'sweep' || MODE_WANT === 'sweep') ? 'sweep'
   : ((AUTO === 'quality' || MODE_WANT === 'quality') ? 'quality'
   : ((AUTO === 'extract' || MODE_WANT === 'extract') ? 'extract'
-  : ((AUTO === 'extract2' || MODE_WANT === 'extract2') ? 'extract2' : 'compare')));
-$('runBtn').textContent = MODE === 'sweep' ? 'Run sweep' : MODE === 'quality' ? 'Run quality round' : MODE === 'extract' ? 'Run extractor round' : MODE === 'extract2' ? 'Run ambiguity round' : 'Run comparison';
+  : ((AUTO === 'extract2' || MODE_WANT === 'extract2') ? 'extract2'
+  : ((AUTO === 'extract3' || MODE_WANT === 'extract3') ? 'extract3' : 'compare'))));
+$('runBtn').textContent = MODE === 'sweep' ? 'Run sweep' : MODE === 'quality' ? 'Run quality round' : MODE === 'extract' ? 'Run extractor round' : MODE === 'extract2' ? 'Run ambiguity round' : MODE === 'extract3' ? 'Run real-catalog round' : 'Run comparison';
+if (MODE === 'extract3'){
+  $('sampDd').textContent = 'temp 0 · top_k 1 · seed 7 · ' + EXTRACT3.max_tokens + ' max tokens · 20 listings on a 24-entry catalog · model ' + MODELS[EXTRACT3.model].name;
+}
 if (MODE === 'extract2'){
   $('sampDd').textContent = 'temp 0 · top_k 1 · seed 7 · ' + EXTRACT2.max_tokens + ' max tokens · 12 shared-prefix items · model ' + MODELS[EXTRACT2.model].name;
 }
@@ -1458,7 +1672,7 @@ if (MODE === 'extract'){
 if (MODE === 'quality'){
   $('sampDd').textContent = 'temp ' + QUALITY.temperature + ' · top_k ' + QUALITY.top_k + ' · top_p ' + QUALITY.top_p + ' · seeds ' + QUALITY.seedBase + ' to ' + (QUALITY.seedBase + QUALITY.reps - 1) + ' · ' + QUALITY.reps + ' runs per task · ' + QUALITY.max_tokens + ' max tokens';
 }
-if (AUTO === 'sweep'){ runSweep(); } else if (AUTO === 'quality'){ runQuality(); } else if (AUTO === 'extract'){ runExtract(); } else if (AUTO === 'extract2'){ runExtract2(); } else if (AUTO === '1'){ run(); } else { restoreLastRun(); }
+if (AUTO === 'sweep'){ runSweep(); } else if (AUTO === 'quality'){ runQuality(); } else if (AUTO === 'extract'){ runExtract(); } else if (AUTO === 'extract2'){ runExtract2(); } else if (AUTO === 'extract3'){ runExtract3(); } else if (AUTO === '1'){ run(); } else { restoreLastRun(); }
 </script>
 </body>
 </html>
