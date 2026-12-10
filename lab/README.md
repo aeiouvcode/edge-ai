@@ -32,3 +32,23 @@ downloads the weights. `?models=A` or `?models=B` runs one model only.
   single-thread configuration. Multi-thread WASM needs a cross-origin isolated
   origin.
 - Five tasks is a coarse accuracy discriminator, not a quality score.
+
+## Plans
+
+- `?plan=002` runs the current plan, `bench-002`: Qwen3-1.7B Q8_0 against
+  Qwen3-0.6B Q8_0. It exists because `bench-001` paired 1.7B with 4B Q4_K_M and
+  the 2.50 GB file crashed the renderer on a container reporting 4 GB of device
+  memory, so that run produced a measurement for one model and no comparison.
+  `preregistration-002.json` states the pair and the reason, and was committed
+  before any 0.6B number existed.
+- The default (`?plan=001`) is kept as the record of that first run.
+- Every run is kept in `localStorage` in the browser that ran it and can be
+  committed under `results/`.
+
+## History
+
+This lab is a fresh build written on 2026-12-10, not a continuation of the
+November EDGE//AI tree: the build sandbox that held that tree was reset, so
+nothing here inherits its code, its measurements or its assumptions. The root
+app at https://aeiouvcode.github.io/edge-ai/ is the earlier build and is
+untouched by anything in `lab/`.

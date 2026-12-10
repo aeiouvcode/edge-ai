@@ -138,12 +138,30 @@ const ENGINE = {
   wasm: 'https://cdn.jsdelivr.net/npm/@wllama/wllama@3.13.0/esm/wasm/wllama.wasm',
   wasmSha256: '79ac5be917b71d50571a4f584436a9f6baf6b6e57719d094ed8bd950e9a65780'
 };
-const PREREG_SHA256 = '58774b395fb53f372cb79dddd4006d974fdf8b32eaf6c830c68290e65a117132';
-
-const MODELS = {
-  A: { id:'A', name:'Qwen3-1.7B Q8_0', url:'https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q8_0.gguf', bytes:1834426016 },
-  B: { id:'B', name:'Qwen3-4B Q4_K_M',  url:'https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q4_K_M.gguf', bytes:2497280256 }
+const PLANS = {
+  '001': {
+    file: 'preregistration.json',
+    pin: '58774b395fb53f372cb79dddd4006d974fdf8b32eaf6c830c68290e65a117132',
+    roleB: 'quality candidate',
+    models: {
+      A: { id:'A', name:'Qwen3-1.7B Q8_0', url:'https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q8_0.gguf', bytes:1834426016 },
+      B: { id:'B', name:'Qwen3-4B Q4_K_M',  url:'https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q4_K_M.gguf', bytes:2497280256 }
+    }
+  },
+  '002': {
+    file: 'preregistration-002.json',
+    pin: 'e5ccbebf0ba224d5d35bfec0b4295563d2a5c3edf92057ca0555120c65e1c2c0',
+    roleB: 'smallest Qwen3 that fits with room to spare',
+    models: {
+      A: { id:'A', name:'Qwen3-1.7B Q8_0', url:'https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q8_0.gguf', bytes:1834426016 },
+      B: { id:'B', name:'Qwen3-0.6B Q8_0', url:'https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q8_0.gguf', bytes:639446688 }
+    }
+  }
 };
+const PLAN_ID = new URLSearchParams(location.search).get('plan') === '002' ? '002' : '001';
+const PLAN = PLANS[PLAN_ID];
+const MODELS = PLAN.models;
+const PREREG_SHA256 = PLAN.pin;
 
 const SAMPLING = { temperature:0, top_k:1, top_p:1, seed:7, max_tokens:96 };
 const N_CTX = 512, N_BATCH = 256;
@@ -237,7 +255,7 @@ async function probe(){
 }
 
 async function verifyPins(){
-  const pre = await fetch('preregistration.json', { cache:'no-store' });
+  const pre = await fetch(PLAN.file, { cache:'no-store' });
   if (!pre.ok) throw new Error('The frozen plan could not be loaded (HTTP ' + pre.status + '). Nothing was run.');
   const preBuf = await pre.arrayBuffer();
   const preHash = await sha256Hex(preBuf);
@@ -250,6 +268,8 @@ async function verifyPins(){
   $('taskList').innerHTML = TASKS.map((t,i) =>
     '<li><span>' + t.id + '</span><span>expects <span class="m">' + t.expect.replace(/</g,'&lt;') + '</span></span></li>').join('');
   $('wasmPin').textContent = 'wasm ' + ENGINE.wasmSha256.slice(0,10) + '…';
+  $('mA').textContent = MODELS.A.name + ' · ' + (MODELS.A.bytes/1e9).toFixed(2) + ' GB · floor candidate';
+  $('mB').textContent = MODELS.B.name + ' · ' + (MODELS.B.bytes/1e9).toFixed(2) + ' GB · ' + PLAN.roleB;
 
   setRunState('Checking engine integrity…');
   const wasmRes = await fetch(ENGINE.wasm, { cache:'force-cache' });
@@ -356,7 +376,7 @@ const ROWS = [
   ['Decode tok/s', 'decodeTokSMedian', r => r.decodeTokSMedian === null ? '—' : r.decodeTokSMedian.toFixed(2), r => r.decodeTokSMedian],
   ['First token ms', 'ttftMsMedian', r => r.ttftMsMedian === null ? '—' : r.ttftMsMedian, r => r.ttftMsMedian === null ? null : -r.ttftMsMedian],
   ['Cold load s', 'coldLoadMs', r => (r.coldLoadMs/1000).toFixed(1), r => -r.coldLoadMs],
-  ['Warm load s', 'warmLoadMs', r => (r.warmLoadMs/1000).toFixed(1), r => -r.warmLoadMs],
+  ['2nd load s', 'warmLoadMs', r => (r.warmLoadMs/1000).toFixed(1) + (r.warmCacheHit ? '' : '*'), r => -r.warmLoadMs],
   ['Peak heap MB', 'peakHeapMB', r => r.peakHeapMB === null ? '—' : r.peakHeapMB, r => r.peakHeapMB === null ? null : -r.peakHeapMB]
 ];
 
@@ -406,6 +426,15 @@ function renderTable(results){
   }
   grid.classList.remove('hide');
   $('resultSection').classList.remove('hide');
+  const oldNote = document.getElementById('cacheNote');
+  if (oldNote) oldNote.remove();
+  const misses = ['A','B'].filter(id => results[id] && results[id].warmCacheHit === false);
+  if (misses.length){
+    const p = document.createElement('p');
+    p.id = 'cacheNote'; p.className = 'rule-note'; p.style.marginTop = '14px';
+    p.textContent = 'Marked * : the second load re-downloaded instead of reading from cache, so it is a second cold load and is not counted as a warm load.';
+    $('resultSection').appendChild(p);
+  }
 }
 
 function decide(results){
@@ -474,6 +503,7 @@ async function run(){
     };
     window.lab.results = record;
     $('raw').textContent = JSON.stringify(record, null, 2);
+    try { localStorage.setItem('edgeai-lab-last-run', JSON.stringify(record)); } catch (e) {}
     if (verdict){
       $('verdict').innerHTML = '';
       const line = document.createElement('span');
@@ -496,10 +526,32 @@ async function run(){
   }
 }
 
+function restoreLastRun(){
+  try {
+    const s = localStorage.getItem('edgeai-lab-last-run');
+    if (!s) return;
+    const rec = JSON.parse(s);
+    if (!rec || !rec.results) return;
+    window.lab.results = rec;
+    renderTable(rec.results);
+    $('raw').textContent = JSON.stringify(rec, null, 2);
+    if (rec.verdict && rec.verdict.text){
+      $('verdict').innerHTML = '';
+      const line = document.createElement('span'); line.textContent = rec.verdict.text;
+      $('verdict').appendChild(line);
+      const why = document.createElement('span'); why.className = 'why';
+      why.textContent = 'Restored from the last run in this browser (' + String(rec.finishedAt || '').slice(0,16) + 'Z). The same record is committed under lab/results/.';
+      $('verdict').appendChild(why);
+      $('verdictSection').classList.remove('hide');
+    }
+    setRunState('Showing the last run in this browser. Press Run to measure again.');
+  } catch (e) {}
+}
+
 $('runBtn').addEventListener('click', run);
 probe();
 verifyPins().catch(e => { $('stamp').textContent = 'plan pin unavailable: ' + (e && e.message ? e.message : e); });
-if (new URLSearchParams(location.search).get('autorun') === '1'){ run(); }
+if (new URLSearchParams(location.search).get('autorun') === '1'){ run(); } else { restoreLastRun(); }
 </script>
 </body>
 </html>
