@@ -104,7 +104,7 @@
 <section id="resultSection">
   <h2>Measured</h2>
   <p class="rule-note" id="notRun" style="margin:0 0 14px">Not run yet. This plan is pre-registered and committed; it has no numbers until someone presses Run on this plan.</p>
-  <div class="cols" id="cols">
+  <div class="cols hide" id="cols">
     <div class="h"></div><div class="h a">A</div><div class="h b">B</div>
   </div>
   <div class="grid hide" id="taskGrid"></div>
@@ -429,6 +429,7 @@ function renderTable(results){
     grid.append(t, ca, cb);
   }
   grid.classList.remove('hide');
+  $('cols').classList.remove('hide');
   $('resultSection').classList.remove('hide');
   const notRunEl = document.getElementById('notRun');
   if (notRunEl) notRunEl.classList.add('hide');
