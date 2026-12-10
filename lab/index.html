@@ -903,6 +903,17 @@ async function renderConclusion(){
     wrap.appendChild(body);
   };
   try {
+    const r4 = await (await fetch('results/bench-004-quality-2026-12-10.json', { cache:'no-store' })).json();
+    const a4 = r4.per.A, b4 = r4.per.B;
+    const rate = (c) => c ? c.passes + '/' + c.reps : '–';
+    add('bench-004 · ' + String(r4.finishedAt || '').slice(0, 10) + ' · quality round · ten runs per task, temperature ' + r4.sampling.temperature,
+      'Chat at this size failed its registered bar and the bar was not moved. Over ten runs per task the 1.7B scored recall ' + rate(a4.capital)
+      + ', extraction ' + rate(a4.json) + ', the syllogism ' + rate(a4.logic) + ' and arithmetic ' + rate(a4.arith)
+      + '; the 0.6B scored recall ' + rate(b4.capital) + ', extraction ' + rate(b4.json) + ', the syllogism ' + rate(b4.logic)
+      + ' and arithmetic ' + rate(b4.arith) + '. The registered rule needed 16 of 20 on recall plus inference and 5 of 10 on arithmetic, so neither model qualified and the recorded direction is on-device constrained extraction rather than conversation. Extraction held at the smallest size while free-form recall collapsed on the same model, and the one extraction miss was a corrupted field, a well-formed record with a wrong product name. The letter-count probe (' + rate(a4.count) + ' and ' + rate(b4.count)
+      + ') is a tokenisation result and is not scored into that verdict. The syllogism is a yes-or-no question answered yes on all twenty runs, so it does not discriminate; that flaw is recorded rather than corrected after the fact. The next plan, bench-005, sets a bar for an extractor with a validation layer before that layer is built: zero corrupted fields in the accepted set.');
+  } catch (e) {}
+  try {
     const r3 = await (await fetch('results/bench-003-sweep-2026-12-10.json', { cache:'no-store' })).json();
     const st = r3.paths.st, mt = r3.paths.mt;
     add('bench-003 · ' + String(r3.finishedAt || '').slice(0, 10) + ' · execution paths · ' + r3.model,

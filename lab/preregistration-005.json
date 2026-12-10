@@ -1,0 +1,71 @@
+{
+  "plan_id": "bench-005",
+  "kind": "extractor-with-validation",
+  "supersedes": "nothing. This is a new instrument, not a re-reading of bench-004.",
+  "frozen_at": "2026-12-10T14:50:00Z",
+  "written_before": "the validator exists, before any extraction was measured, and before the adversarial item set was generated",
+  "why": "bench-004 registered that chat at this size failed its bar and that constrained extraction held at the smallest size (0.6B, 9 of 10). Its single miss was a corrupted field: a well-formed record with a wrong product name. For a conversation a typo is noise. For an extractor a corrupted field is the worst failure there is, because it lands in the right slot, is well-formed, and is wrong, so nothing downstream can tell.",
+  "hypothesis": "A deterministic validation layer that can reject a record it cannot verify turns a silent corruption into a loud rejection, and the accepted set can be clean even when the raw model output is not.",
+  "what_is_measured": {
+    "corrupted_field_rate": "of the fields in records the system ACCEPTS, the share whose value is well-formed, non-null and different from ground truth. The headline number.",
+    "missing_field_rate": "of the fields in accepted records, the share that came back null where ground truth exists. Loud, and not counted as corruption.",
+    "hallucinated_when_absent_rate": "of the fields whose ground truth is absent from the input, the share where the system returned a value instead of null.",
+    "rejection_rate": "the share of items the validator rejected outright.",
+    "validator_false_accept_rate": "of the injected corruptions in the control set, the share the validator accepted.",
+    "validator_false_reject_rate": "of the known-correct records in the control set, the share the validator rejected."
+  },
+  "item_set": {
+    "size": 40,
+    "ground_truth": "per field, recorded before the run, from the generator that wrote each input, never from a model",
+    "fields": ["product", "price", "model_number"],
+    "classes": {
+      "clean": 12,
+      "similar_names": 8,
+      "digits_inside_names": 6,
+      "case_and_homoglyph": 6,
+      "competing_numbers": 5,
+      "value_absent": 3
+    },
+    "notes": [
+      "similar_names: a product whose name differs from another listed product by one digit or one suffix, with the other product also present in the input.",
+      "digits_inside_names: model numbers such as A2663, 737 and 511 inside the product name.",
+      "case_and_homoglyph: ANKER vs Anker, and digits next to letters that read the same (0 and O, 1 and l).",
+      "competing_numbers: a price next to a quantity, a wattage and a model number, so the wrong number is available to pick.",
+      "value_absent: the price is not stated in the input. Correct output is null. A number here is a hallucination."
+    ]
+  },
+  "validator_design": {
+    "kind": "deterministic checks, no second model call",
+    "checks": [
+      "the output parses as JSON with exactly the three required keys",
+      "price matches a currency pattern and equals a number that appears in the input text",
+      "model_number appears verbatim in the input text after whitespace and case normalisation",
+      "product is an exact match to an entry in the catalog supplied with the input, after whitespace and case normalisation",
+      "a field whose value cannot be found in the input is set to null rather than guessed"
+    ],
+    "on_failure": "the whole record is rejected with a reason. A rejected record is not a corrupted record."
+  },
+  "pass_rule": [
+    "The accepted set must contain ZERO corrupted fields. Not fewer than; zero. One well-formed wrong value fails the unit, because that is the failure the layer exists to prevent.",
+    "The validator must reject at least 90 percent of the injected corruptions it is shown in the control set.",
+    "The validator must not reject more than 10 percent of the known-correct records in the control set.",
+    "Returning fewer records because more were rejected is a pass if the accepted set is clean. Coverage is reported, not traded against corruption.",
+    "A run where the model returns fewer results but the accepted set is clean passes; a run with better coverage and one corrupted field fails."
+  ],
+  "control_set": {
+    "purpose": "measure the validator itself, separately from the model",
+    "injected_corruptions": "one field per record altered in a way that is well-formed and plausible (one digit changed, one letter swapped, a neighbouring number substituted), applied to known-correct records",
+    "count": 20,
+    "known_correct": 20
+  },
+  "sampling": {
+    "temperature": 0,
+    "note": "Extraction is a deterministic-output task at this size, and bench-004 showed the 1.7B produced the same JSON on 9 of 10 runs at 0.7. Greedy is the honest setting here and it removes sampling from the comparison. This is a different question from the quality round, which needed sampling to measure a rate."
+  },
+  "what_this_cannot_show": [
+    "Nothing about speed. Not measured here.",
+    "Nothing about a real phone. The lab machine only.",
+    "Nothing beyond these 40 constructed items and 40 control records. The corruptions are synthetic; a real catalog has its own failure modes.",
+    "Nothing about whether a human would accept the same record. The validator is the arbiter, and its own false accept and false reject rates are measured, not assumed."
+  ]
+}
