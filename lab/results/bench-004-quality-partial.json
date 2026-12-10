@@ -1,0 +1,703 @@
+{
+ "addendum": {
+  "file": "preregistration-004.json",
+  "sha256": "7c27ce7d404b3fd542c1cf6650423eb485995e3981fa241476ada456475714c2"
+ },
+ "engine": {
+  "config": "wasm, threads",
+  "n_batch": 256,
+  "n_ctx": 512,
+  "n_gpu_layers": 0,
+  "name": "wllama",
+  "runtime": "mt",
+  "threads": 2,
+  "version": "3.13.0",
+  "wasm_bytes": 10244628,
+  "wasm_sha256": "79ac5be917b71d50571a4f584436a9f6baf6b6e57719d094ed8bd950e9a65780"
+ },
+ "env": {
+  "at": "2026-12-10T14:30:40.280Z",
+  "cores": 2,
+  "crossOriginIsolated": true,
+  "deviceMemoryGB": 8,
+  "sharedArrayBuffer": true,
+  "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "viewport": "1280x720",
+  "webgpu": "adapter present"
+ },
+ "kind": "quality",
+ "lab": "EDGE//AI Benchmark Lab",
+ "per": {
+  "A": {
+   "arith": {
+    "answers": [
+     "3",
+     "3",
+     "3",
+     "3",
+     "3",
+     "3",
+     "3",
+     "1.5 + 0.25  x = 6  \n0.25  x = 6 - 1.5  \n0.25  x = 4.5  \nx = 4.5 / 0.25  \nx = 18",
+     "20",
+     "3"
+    ],
+    "errors": 0,
+    "marks": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     true,
+     false,
+     false
+    ],
+    "passes": 1,
+    "reps": 10
+   },
+   "capital": {
+    "answers": [
+     "Canberra",
+     "Canberra",
+     "Canberra",
+     "Canberra",
+     "Canberra",
+     "Canberra",
+     "Canberra",
+     "Canberra",
+     "Canberra",
+     "Canberra"
+    ],
+    "errors": 0,
+    "marks": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "passes": 10,
+    "reps": 10
+   },
+   "coldLoadMs": 223481,
+   "count": {
+    "answers": [
+     "2",
+     "2",
+     "2",
+     "2",
+     "2",
+     "2",
+     "2",
+     "3",
+     "3",
+     "2"
+    ],
+    "errors": 0,
+    "marks": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     false,
+     true,
+     true,
+     false
+    ],
+    "passes": 2,
+    "reps": 10
+   },
+   "json": {
+    "answers": [
+     "{\"product\": \"The Anker 313 charger\", \"price\": \"$19.99\"}",
+     "{\"product\": \"The Anker 313 charger\", \"price\": \"$19.99\"}",
+     "{\"product\": \"The Anker 313 charger\", \"price\": \"$19.99\"}",
+     "{\"product\": \"The Anker 313 charger\", \"price\": \"$19.99\"}",
+     "{\"product\": \"The Anker 313 charger\", \"price\": \"$19.99\"}",
+     "{\"product\": \"The Anker 313 charger\", \"price\": \"$19.99\"}",
+     "{\"product\": \"The Anker 313 charger\", \"price\": \"$19.99\"}",
+     "{\"product\": \"The Anker 313 charger\", \"price\": \"$19.99\"}",
+     "{\"product\": \"The Anker 313 charger\", \"price\": \"$19.99\"}",
+     "{\"product\":\"Anker 313 charger\",\"price\":19.99}"
+    ],
+    "errors": 0,
+    "marks": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "passes": 10,
+    "reps": 10
+   },
+   "logic": {
+    "answers": [
+     "Yes",
+     "Yes",
+     "Yes",
+     "Yes",
+     "Yes",
+     "Yes",
+     "Yes",
+     "Yes",
+     "Yes",
+     "Yes"
+    ],
+    "errors": 0,
+    "marks": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "passes": 10,
+    "reps": 10
+   }
+  }
+ },
+ "plan_id": "bench-003",
+ "plan_sha256": "b1f3a19e34635a6c8a7bd3a6d9fb439f6fbd7eac9e52f26576b2c06be13ac8d2",
+ "raw": [
+  {
+   "model": "A",
+   "pass": false,
+   "rep": 0,
+   "seed": 1000,
+   "task": "arith",
+   "text": "3",
+   "tokens": 1,
+   "ttftMs": 24480.234999999404
+  },
+  {
+   "model": "A",
+   "pass": true,
+   "rep": 0,
+   "seed": 1000,
+   "task": "capital",
+   "text": "Canberra",
+   "tokens": 2,
+   "ttftMs": 6900.644999995828
+  },
+  {
+   "model": "A",
+   "pass": true,
+   "rep": 0,
+   "seed": 1000,
+   "task": "json",
+   "text": "{\"product\": \"The Anker 313 charger\", \"price\": \"$19.99\"}",
+   "tokens": 23,
+   "ttftMs": 16386.630000010133
+  },
+  {
+   "model": "A",
+   "pass": false,
+   "rep": 0,
+   "seed": 1000,
+   "task": "count",
+   "text": "2",
+   "tokens": 1,
+   "ttftMs": 9673.560000002384
+  },
+  {
+   "model": "A",
+   "pass": true,
+   "rep": 0,
+   "seed": 1000,
+   "task": "logic",
+   "text": "Yes",
+   "tokens": 1,
+   "ttftMs": 14231.109999999404
+  },
+  {
+   "model": "A",
+   "pass": false,
+   "rep": 1,
+   "seed": 1001,
+   "task": "arith",
+   "text": "3",
+   "tokens": 1,
+   "ttftMs": 883.8499999940395
+  },
+  {
+   "model": "A",
+   "pass": true,
+   "rep": 1,
+   "seed": 1001,
+   "task": "capital",
+   "text": "Canberra",
+   "tokens": 2,
+   "ttftMs": 845.4699999988079
+  },
+  {
+   "model": "A",
+   "pass": true,
+   "rep": 1,
+   "seed": 1001,
+   "task": "json",
+   "text": "{\"product\": \"The Anker 313 charger\", \"price\": \"$19.99\"}",
+   "tokens": 23,
+   "ttftMs": 836.3449999988079
+  },
+  {
+   "model": "A",
+   "pass": false,
+   "rep": 1,
+   "seed": 1001,
+   "task": "count",
+   "text": "2",
+   "tokens": 1,
+   "ttftMs": 855.7199999988079
+  },
+  {
+   "model": "A",
+   "pass": true,
+   "rep": 1,
+   "seed": 1001,
+   "task": "logic",
+   "text": "Yes",
+   "tokens": 1,
+   "ttftMs": 839.2250000089407
+  },
+  {
+   "model": "A",
+   "pass": false,
+   "rep": 2,
+   "seed": 1002,
+   "task": "arith",
+   "text": "3",
+   "tokens": 1,
+   "ttftMs": 850.809999987483
+  },
+  {
+   "model": "A",
+   "pass": true,
+   "rep": 2,
+   "seed": 1002,
+   "task": "capital",
+   "text": "Canberra",
+   "tokens": 2,
+   "ttftMs": 883.2550000101328
+  },
+  {
+   "model": "A",
+   "pass": true,
+   "rep": 2,
+   "seed": 1002,
+   "task": "json",
+   "text": "{\"product\": \"The Anker 313 charger\", \"price\": \"$19.99\"}",
+   "tokens": 23,
+   "ttftMs": 857.3199999928474
+  },
+  {
+   "model": "A",
+   "pass": false,
+   "rep": 2,
+   "seed": 1002,
+   "task": "count",
+   "text": "2",
+   "tokens": 1,
+   "ttftMs": 851.3950000107288
+  },
+  {
+   "model": "A",
+   "pass": true,
+   "rep": 2,
+   "seed": 1002,
+   "task": "logic",
+   "text": "Yes",
+   "tokens": 1,
+   "ttftMs": 842.2199999988079
+  },
+  {
+   "model": "A",
+   "pass": false,
+   "rep": 3,
+   "seed": 1003,
+   "task": "arith",
+   "text": "3",
+   "tokens": 1,
+   "ttftMs": 847.6899999976158
+  },
+  {
+   "model": "A",
+   "pass": true,
+   "rep": 3,
+   "seed": 1003,
+   "task": "capital",
+   "text": "Canberra",
+   "tokens": 2,
+   "ttftMs": 814.3299999982119
+  },
+  {
+   "model": "A",
+   "pass": true,
+   "rep": 3,
+   "seed": 1003,
+   "task": "json",
+   "text": "{\"product\": \"The Anker 313 charger\", \"price\": \"$19.99\"}",
+   "tokens": 23,
+   "ttftMs": 842.3200000077486
+  },
+  {
+   "model": "A",
+   "pass": false,
+   "rep": 3,
+   "seed": 1003,
+   "task": "count",
+   "text": "2",
+   "tokens": 1,
+   "ttftMs": 843.4149999916553
+  },
+  {
+   "model": "A",
+   "pass": true,
+   "rep": 3,
+   "seed": 1003,
+   "task": "logic",
+   "text": "Yes",
+   "tokens": 1,
+   "ttftMs": 922
+  },
+  {
+   "model": "A",
+   "pass": false,
+   "rep": 4,
+   "seed": 1004,
+   "task": "arith",
+   "text": "3",
+   "tokens": 1,
+   "ttftMs": 912.875
+  },
+  {
+   "model": "A",
+   "pass": true,
+   "rep": 4,
+   "seed": 1004,
+   "task": "capital",
+   "text": "Canberra",
+   "tokens": 2,
+   "ttftMs": 872.6850000023842
+  },
+  {
+   "model": "A",
+   "pass": true,
+   "rep": 4,
+   "seed": 1004,
+   "task": "json",
+   "text": "{\"product\": \"The Anker 313 charger\", \"price\": \"$19.99\"}",
+   "tokens": 23,
+   "ttftMs": 836.75
+  },
+  {
+   "model": "A",
+   "pass": false,
+   "rep": 4,
+   "seed": 1004,
+   "task": "count",
+   "text": "2",
+   "tokens": 1,
+   "ttftMs": 832.6050000041723
+  },
+  {
+   "model": "A",
+   "pass": true,
+   "rep": 4,
+   "seed": 1004,
+   "task": "logic",
+   "text": "Yes",
+   "tokens": 1,
+   "ttftMs": 856.6949999928474
+  },
+  {
+   "model": "A",
+   "pass": false,
+   "rep": 5,
+   "seed": 1005,
+   "task": "arith",
+   "text": "3",
+   "tokens": 1,
+   "ttftMs": 865.3449999988079
+  },
+  {
+   "model": "A",
+   "pass": true,
+   "rep": 5,
+   "seed": 1005,
+   "task": "capital",
+   "text": "Canberra",
+   "tokens": 2,
+   "ttftMs": 931.1000000089407
+  },
+  {
+   "model": "A",
+   "pass": true,
+   "rep": 5,
+   "seed": 1005,
+   "task": "json",
+   "text": "{\"product\": \"The Anker 313 charger\", \"price\": \"$19.99\"}",
+   "tokens": 23,
+   "ttftMs": 880.25
+  },
+  {
+   "model": "A",
+   "pass": false,
+   "rep": 5,
+   "seed": 1005,
+   "task": "count",
+   "text": "2",
+   "tokens": 1,
+   "ttftMs": 911.455000013113
+  },
+  {
+   "model": "A",
+   "pass": true,
+   "rep": 5,
+   "seed": 1005,
+   "task": "logic",
+   "text": "Yes",
+   "tokens": 1,
+   "ttftMs": 870.6950000077486
+  },
+  {
+   "model": "A",
+   "pass": false,
+   "rep": 6,
+   "seed": 1006,
+   "task": "arith",
+   "text": "3",
+   "tokens": 1,
+   "ttftMs": 891.9399999976158
+  },
+  {
+   "model": "A",
+   "pass": true,
+   "rep": 6,
+   "seed": 1006,
+   "task": "capital",
+   "text": "Canberra",
+   "tokens": 2,
+   "ttftMs": 860.4899999946356
+  },
+  {
+   "model": "A",
+   "pass": true,
+   "rep": 6,
+   "seed": 1006,
+   "task": "json",
+   "text": "{\"product\": \"The Anker 313 charger\", \"price\": \"$19.99\"}",
+   "tokens": 23,
+   "ttftMs": 910.2999999970198
+  },
+  {
+   "model": "A",
+   "pass": false,
+   "rep": 6,
+   "seed": 1006,
+   "task": "count",
+   "text": "2",
+   "tokens": 1,
+   "ttftMs": 852.9099999964237
+  },
+  {
+   "model": "A",
+   "pass": true,
+   "rep": 6,
+   "seed": 1006,
+   "task": "logic",
+   "text": "Yes",
+   "tokens": 1,
+   "ttftMs": 863.3400000035763
+  },
+  {
+   "model": "A",
+   "pass": true,
+   "rep": 7,
+   "seed": 1007,
+   "task": "arith",
+   "text": "1.5 + 0.25  x = 6  \n0.25  x = 6 - 1.5  \n0.25  x = 4.5  \nx = 4.5 / 0.25  \nx = 18",
+   "tokens": 60,
+   "ttftMs": 865.75
+  },
+  {
+   "model": "A",
+   "pass": true,
+   "rep": 7,
+   "seed": 1007,
+   "task": "capital",
+   "text": "Canberra",
+   "tokens": 2,
+   "ttftMs": 852.1500000059605
+  },
+  {
+   "model": "A",
+   "pass": true,
+   "rep": 7,
+   "seed": 1007,
+   "task": "json",
+   "text": "{\"product\": \"The Anker 313 charger\", \"price\": \"$19.99\"}",
+   "tokens": 23,
+   "ttftMs": 917.1749999970198
+  },
+  {
+   "model": "A",
+   "pass": true,
+   "rep": 7,
+   "seed": 1007,
+   "task": "count",
+   "text": "3",
+   "tokens": 1,
+   "ttftMs": 809.0349999964237
+  },
+  {
+   "model": "A",
+   "pass": true,
+   "rep": 7,
+   "seed": 1007,
+   "task": "logic",
+   "text": "Yes",
+   "tokens": 1,
+   "ttftMs": 837.8949999958277
+  },
+  {
+   "model": "A",
+   "pass": false,
+   "rep": 8,
+   "seed": 1008,
+   "task": "arith",
+   "text": "20",
+   "tokens": 2,
+   "ttftMs": 841.1599999964237
+  },
+  {
+   "model": "A",
+   "pass": true,
+   "rep": 8,
+   "seed": 1008,
+   "task": "capital",
+   "text": "Canberra",
+   "tokens": 2,
+   "ttftMs": 858.9150000065565
+  },
+  {
+   "model": "A",
+   "pass": true,
+   "rep": 8,
+   "seed": 1008,
+   "task": "json",
+   "text": "{\"product\": \"The Anker 313 charger\", \"price\": \"$19.99\"}",
+   "tokens": 23,
+   "ttftMs": 886.4899999946356
+  },
+  {
+   "model": "A",
+   "pass": true,
+   "rep": 8,
+   "seed": 1008,
+   "task": "count",
+   "text": "3",
+   "tokens": 1,
+   "ttftMs": 836.7950000017881
+  },
+  {
+   "model": "A",
+   "pass": true,
+   "rep": 8,
+   "seed": 1008,
+   "task": "logic",
+   "text": "Yes",
+   "tokens": 1,
+   "ttftMs": 826.015000000596
+  },
+  {
+   "model": "A",
+   "pass": false,
+   "rep": 9,
+   "seed": 1009,
+   "task": "arith",
+   "text": "3",
+   "tokens": 1,
+   "ttftMs": 866.1049999892712
+  },
+  {
+   "model": "A",
+   "pass": true,
+   "rep": 9,
+   "seed": 1009,
+   "task": "capital",
+   "text": "Canberra",
+   "tokens": 2,
+   "ttftMs": 849.565000012517
+  },
+  {
+   "model": "A",
+   "pass": true,
+   "rep": 9,
+   "seed": 1009,
+   "task": "json",
+   "text": "{\"product\":\"Anker 313 charger\",\"price\":19.99}",
+   "tokens": 19,
+   "ttftMs": 859.6000000089407
+  },
+  {
+   "model": "A",
+   "pass": false,
+   "rep": 9,
+   "seed": 1009,
+   "task": "count",
+   "text": "2",
+   "tokens": 1,
+   "ttftMs": 874.1150000095367
+  },
+  {
+   "model": "A",
+   "pass": true,
+   "rep": 9,
+   "seed": 1009,
+   "task": "logic",
+   "text": "Yes",
+   "tokens": 1,
+   "ttftMs": 859.6199999898672
+  }
+ ],
+ "sampling": {
+  "addendum": "preregistration-004.json",
+  "addendumSha256": "7c27ce7d404b3fd542c1cf6650423eb485995e3981fa241476ada456475714c2",
+  "max_tokens": 96,
+  "reps": 10,
+  "seedBase": 1000,
+  "temperature": 0.7,
+  "top_k": 40,
+  "top_p": 0.95
+ },
+ "task_kinds": {
+  "arith": "multi-step arithmetic",
+  "capital": "recall",
+  "count": "tokenisation probe",
+  "json": "constrained extraction",
+  "logic": "one-step inference"
+ },
+ "dumpedAt": 1796913517364,
+ "stateText": "Qwen3-0.6B Q8_0 \u00b7 load 14%"
+}
