@@ -67,6 +67,23 @@ that can hold a conversation.
 Progress is written to `localStorage` after every generation, so a run that is
 interrupted keeps the generations it completed.
 
+## Extractor round (`?plan=003&mode=extract`)
+
+`preregistration-005.json` sets the bar before the validator existed: the
+accepted set must contain zero corrupted fields (a well-formed value that is
+wrong), the validator must reject at least 90 percent of injected corruptions,
+and it must not reject more than 10 percent of known-correct records. Coverage
+is reported, not traded against corruption.
+
+The run uses 40 constructed listings in six registered classes (clean, similar
+names, digits inside names, case and homoglyph, competing numbers, value
+absent) with per-field ground truth from the generator that wrote each input.
+A deterministic validator checks the key set, the price against the
+currency-marked number in the input, the model number against the input text,
+and the product against the supplied catalog. A record that fails is rejected
+with a reason; a rejected record is not a corrupted one. The validator's own
+false accept and false reject rates are measured on a 40-record control set.
+
 ## History
 
 This lab is a fresh build written on 2026-12-10, not a continuation of the

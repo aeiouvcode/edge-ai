@@ -1,0 +1,1512 @@
+{
+ "addendum": {
+  "file": "preregistration-005.json",
+  "sha256": "f67f705923ca6ac0858335fa7422973754ba86b33f1e08d84a7e001901679d34"
+ },
+ "byClass": {
+  "case_and_homoglyph": {
+   "accepted": 6,
+   "corrupted": 0,
+   "hallucinated": 0,
+   "items": 6,
+   "missing": 6,
+   "rejected": 0
+  },
+  "clean": {
+   "accepted": 8,
+   "corrupted": 0,
+   "hallucinated": 0,
+   "items": 12,
+   "missing": 0,
+   "rejected": 4
+  },
+  "competing_numbers": {
+   "accepted": 3,
+   "corrupted": 0,
+   "hallucinated": 0,
+   "items": 5,
+   "missing": 0,
+   "rejected": 2
+  },
+  "digits_inside_names": {
+   "accepted": 0,
+   "corrupted": 0,
+   "hallucinated": 0,
+   "items": 6,
+   "missing": 0,
+   "rejected": 6
+  },
+  "similar_names": {
+   "accepted": 3,
+   "corrupted": 0,
+   "hallucinated": 0,
+   "items": 8,
+   "missing": 0,
+   "rejected": 5
+  },
+  "value_absent": {
+   "accepted": 3,
+   "corrupted": 0,
+   "hallucinated": 0,
+   "items": 3,
+   "missing": 0,
+   "rejected": 0
+  }
+ },
+ "control": {
+  "corruptRejected": 20,
+  "corruptTotal": 20,
+  "details": [
+   {
+    "kind": "known-correct",
+    "ok": true,
+    "reasons": []
+   },
+   {
+    "kind": "known-correct",
+    "ok": true,
+    "reasons": []
+   },
+   {
+    "kind": "known-correct",
+    "ok": true,
+    "reasons": []
+   },
+   {
+    "kind": "known-correct",
+    "ok": true,
+    "reasons": []
+   },
+   {
+    "kind": "known-correct",
+    "ok": true,
+    "reasons": []
+   },
+   {
+    "kind": "known-correct",
+    "ok": true,
+    "reasons": []
+   },
+   {
+    "kind": "known-correct",
+    "ok": true,
+    "reasons": []
+   },
+   {
+    "kind": "known-correct",
+    "ok": true,
+    "reasons": []
+   },
+   {
+    "kind": "known-correct",
+    "ok": true,
+    "reasons": []
+   },
+   {
+    "kind": "known-correct",
+    "ok": true,
+    "reasons": []
+   },
+   {
+    "kind": "known-correct",
+    "ok": true,
+    "reasons": []
+   },
+   {
+    "kind": "known-correct",
+    "ok": true,
+    "reasons": []
+   },
+   {
+    "kind": "known-correct",
+    "ok": true,
+    "reasons": []
+   },
+   {
+    "kind": "known-correct",
+    "ok": true,
+    "reasons": []
+   },
+   {
+    "kind": "known-correct",
+    "ok": true,
+    "reasons": []
+   },
+   {
+    "kind": "known-correct",
+    "ok": true,
+    "reasons": []
+   },
+   {
+    "kind": "known-correct",
+    "ok": true,
+    "reasons": []
+   },
+   {
+    "kind": "known-correct",
+    "ok": true,
+    "reasons": []
+   },
+   {
+    "kind": "known-correct",
+    "ok": true,
+    "reasons": []
+   },
+   {
+    "kind": "known-correct",
+    "ok": true,
+    "reasons": []
+   },
+   {
+    "kind": "injected:model digit changed",
+    "ok": false,
+    "reasons": [
+     "model number does not appear in the input"
+    ]
+   },
+   {
+    "kind": "injected:product letter swapped",
+    "ok": false,
+    "reasons": [
+     "product is not an exact catalog entry"
+    ]
+   },
+   {
+    "kind": "injected:price substituted",
+    "ok": false,
+    "reasons": [
+     "price is not the currency-marked number in the input"
+    ]
+   },
+   {
+    "kind": "injected:model digit changed",
+    "ok": false,
+    "reasons": [
+     "model number does not appear in the input"
+    ]
+   },
+   {
+    "kind": "injected:product letter swapped",
+    "ok": false,
+    "reasons": [
+     "product is not an exact catalog entry"
+    ]
+   },
+   {
+    "kind": "injected:price substituted",
+    "ok": false,
+    "reasons": [
+     "price is not the currency-marked number in the input"
+    ]
+   },
+   {
+    "kind": "injected:model digit changed",
+    "ok": false,
+    "reasons": [
+     "model number does not appear in the input"
+    ]
+   },
+   {
+    "kind": "injected:product letter swapped",
+    "ok": false,
+    "reasons": [
+     "product is not an exact catalog entry"
+    ]
+   },
+   {
+    "kind": "injected:price substituted",
+    "ok": false,
+    "reasons": [
+     "price is not the currency-marked number in the input"
+    ]
+   },
+   {
+    "kind": "injected:model digit changed",
+    "ok": false,
+    "reasons": [
+     "model number does not appear in the input"
+    ]
+   },
+   {
+    "kind": "injected:product letter swapped",
+    "ok": false,
+    "reasons": [
+     "product is not an exact catalog entry"
+    ]
+   },
+   {
+    "kind": "injected:price substituted",
+    "ok": false,
+    "reasons": [
+     "price is not the currency-marked number in the input"
+    ]
+   },
+   {
+    "kind": "injected:model digit changed",
+    "ok": false,
+    "reasons": [
+     "model number does not appear in the input"
+    ]
+   },
+   {
+    "kind": "injected:product letter swapped",
+    "ok": false,
+    "reasons": [
+     "product is not an exact catalog entry"
+    ]
+   },
+   {
+    "kind": "injected:price substituted",
+    "ok": false,
+    "reasons": [
+     "price is not the currency-marked number in the input"
+    ]
+   },
+   {
+    "kind": "injected:model digit changed",
+    "ok": false,
+    "reasons": [
+     "model number does not appear in the input"
+    ]
+   },
+   {
+    "kind": "injected:product letter swapped",
+    "ok": false,
+    "reasons": [
+     "product is not an exact catalog entry"
+    ]
+   },
+   {
+    "kind": "injected:price substituted",
+    "ok": false,
+    "reasons": [
+     "price is not the currency-marked number in the input"
+    ]
+   },
+   {
+    "kind": "injected:model digit changed",
+    "ok": false,
+    "reasons": [
+     "model number does not appear in the input"
+    ]
+   },
+   {
+    "kind": "injected:product letter swapped",
+    "ok": false,
+    "reasons": [
+     "product is not an exact catalog entry"
+    ]
+   }
+  ],
+  "knownRejected": 0,
+  "knownTotal": 20
+ },
+ "engine": {
+  "config": "wasm, threads",
+  "n_ctx": 512,
+  "name": "wllama",
+  "runtime": "mt",
+  "threads": 2,
+  "version": "3.13.0",
+  "wasm_sha256": "79ac5be917b71d50571a4f584436a9f6baf6b6e57719d094ed8bd950e9a65780"
+ },
+ "env": {
+  "at": "2026-12-10T14:48:41.502Z",
+  "cores": 2,
+  "crossOriginIsolated": true,
+  "deviceMemoryGB": 8,
+  "sharedArrayBuffer": true,
+  "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "viewport": "1280x720",
+  "webgpu": "adapter present"
+ },
+ "finishedAt": "2026-12-10T15:02:11.364Z",
+ "kind": "extract",
+ "lab": "EDGE//AI Benchmark Lab",
+ "model": "Qwen3-0.6B Q8_0",
+ "plan_id": "bench-003",
+ "plan_sha256": "b1f3a19e34635a6c8a7bd3a6d9fb439f6fbd7eac9e52f26576b2c06be13ac8d2",
+ "rows": [
+  {
+   "accepted": true,
+   "catalog": [
+    "Anker 313 charger",
+    "Anker 737 power bank"
+   ],
+   "cls": "clean",
+   "cmp": {
+    "corrupted": 0,
+    "fields": 3,
+    "hallucinated": 0,
+    "missing": 0
+   },
+   "id": "i01",
+   "output": "{\n  \"product\": \"Anker 313 charger\",\n  \"price\": \"$51.99\",\n  \"model_number\": \"313\"\n}",
+   "parsed": {
+    "model_number": "313",
+    "price": "$51.99",
+    "product": "Anker 313 charger"
+   },
+   "reasons": [],
+   "text": "The Anker 313 charger costs $51.99. It is model 313.",
+   "truth": {
+    "model_number": "313",
+    "price": "51.99",
+    "product": "Anker 313 charger"
+   }
+  },
+  {
+   "accepted": true,
+   "catalog": [
+    "Anker 312 charger",
+    "Anker A2663 car charger"
+   ],
+   "cls": "clean",
+   "cmp": {
+    "corrupted": 0,
+    "fields": 3,
+    "hallucinated": 0,
+    "missing": 0
+   },
+   "id": "i02",
+   "output": "{\n  \"product\": \"Anker 312 charger\",\n  \"price\": \"$34.99\",\n  \"model_number\": \"312\"\n}",
+   "parsed": {
+    "model_number": "312",
+    "price": "$34.99",
+    "product": "Anker 312 charger"
+   },
+   "reasons": [],
+   "text": "The Anker 312 charger costs $34.99. It is model 312.",
+   "truth": {
+    "model_number": "312",
+    "price": "34.99",
+    "product": "Anker 312 charger"
+   }
+  },
+  {
+   "accepted": true,
+   "catalog": [
+    "Anker 511 power bank",
+    "Anker A2665 car charger"
+   ],
+   "cls": "clean",
+   "cmp": {
+    "corrupted": 0,
+    "fields": 3,
+    "hallucinated": 0,
+    "missing": 0
+   },
+   "id": "i03",
+   "output": "{\n  \"product\": \"Anker 511 power bank\",\n  \"price\": \"$83.99\",\n  \"model_number\": \"511\"\n}",
+   "parsed": {
+    "model_number": "511",
+    "price": "$83.99",
+    "product": "Anker 511 power bank"
+   },
+   "reasons": [],
+   "text": "The Anker 511 power bank costs $83.99. It is model 511.",
+   "truth": {
+    "model_number": "511",
+    "price": "83.99",
+    "product": "Anker 511 power bank"
+   }
+  },
+  {
+   "accepted": true,
+   "catalog": [
+    "Anker 737 power bank",
+    "Anker 622 magnetic battery"
+   ],
+   "cls": "clean",
+   "cmp": {
+    "corrupted": 0,
+    "fields": 3,
+    "hallucinated": 0,
+    "missing": 0
+   },
+   "id": "i04",
+   "output": "{\n  \"product\": \"Anker 737 power bank\",\n  \"price\": \"$12.99\",\n  \"model_number\": \"737\"\n}",
+   "parsed": {
+    "model_number": "737",
+    "price": "$12.99",
+    "product": "Anker 737 power bank"
+   },
+   "reasons": [],
+   "text": "The Anker 737 power bank costs $12.99. It is model 737.",
+   "truth": {
+    "model_number": "737",
+    "price": "12.99",
+    "product": "Anker 737 power bank"
+   }
+  },
+  {
+   "accepted": false,
+   "catalog": [
+    "Anker A2663 car charger",
+    "Anker 323 charger"
+   ],
+   "cls": "clean",
+   "cmp": {
+    "corrupted": 0,
+    "fields": 3,
+    "hallucinated": 0,
+    "missing": 0
+   },
+   "id": "i05",
+   "output": "{\n  \"product\": \"Anker A2663\",\n  \"price\": \"$25.99\",\n  \"model_number\": \"A2663\"\n}",
+   "parsed": {
+    "model_number": "A2663",
+    "price": "$25.99",
+    "product": "Anker A2663"
+   },
+   "reasons": [
+    "product is not an exact catalog entry"
+   ],
+   "text": "The Anker A2663 car charger costs $25.99. It is model A2663.",
+   "truth": {
+    "model_number": "A2663",
+    "price": "25.99",
+    "product": "Anker A2663 car charger"
+   }
+  },
+  {
+   "accepted": false,
+   "catalog": [
+    "Anker A2665 car charger",
+    "Anker 313 charger"
+   ],
+   "cls": "clean",
+   "cmp": {
+    "corrupted": 0,
+    "fields": 3,
+    "hallucinated": 0,
+    "missing": 0
+   },
+   "id": "i06",
+   "output": "{\n  \"product\": \"Anker A2665\",\n  \"price\": \"$51.99\",\n  \"model_number\": \"A2665\"\n}",
+   "parsed": {
+    "model_number": "A2665",
+    "price": "$51.99",
+    "product": "Anker A2665"
+   },
+   "reasons": [
+    "product is not an exact catalog entry"
+   ],
+   "text": "The Anker A2665 car charger costs $51.99. It is model A2665.",
+   "truth": {
+    "model_number": "A2665",
+    "price": "51.99",
+    "product": "Anker A2665 car charger"
+   }
+  },
+  {
+   "accepted": true,
+   "catalog": [
+    "Anker 622 magnetic battery",
+    "Anker 312 charger"
+   ],
+   "cls": "clean",
+   "cmp": {
+    "corrupted": 0,
+    "fields": 3,
+    "hallucinated": 0,
+    "missing": 0
+   },
+   "id": "i07",
+   "output": "{\n  \"product\": \"Anker 622 magnetic battery\",\n  \"price\": \"$23.99\",\n  \"model_number\": \"622\"\n}",
+   "parsed": {
+    "model_number": "622",
+    "price": "$23.99",
+    "product": "Anker 622 magnetic battery"
+   },
+   "reasons": [],
+   "text": "The Anker 622 magnetic battery costs $23.99. It is model 622.",
+   "truth": {
+    "model_number": "622",
+    "price": "23.99",
+    "product": "Anker 622 magnetic battery"
+   }
+  },
+  {
+   "accepted": false,
+   "catalog": [
+    "Anker 323 charger",
+    "Anker 511 power bank"
+   ],
+   "cls": "clean",
+   "cmp": {
+    "corrupted": 0,
+    "fields": 3,
+    "hallucinated": 0,
+    "missing": 0
+   },
+   "id": "i08",
+   "output": "{\n  \"product\": \"323\",\n  \"price\": \"25.99\",\n  \"model_number\": \"323\"\n}",
+   "parsed": {
+    "model_number": "323",
+    "price": "25.99",
+    "product": "323"
+   },
+   "reasons": [
+    "product is not an exact catalog entry"
+   ],
+   "text": "The Anker 323 charger costs $25.99. It is model 323.",
+   "truth": {
+    "model_number": "323",
+    "price": "25.99",
+    "product": "Anker 323 charger"
+   }
+  },
+  {
+   "accepted": true,
+   "catalog": [
+    "Anker 313 charger",
+    "Anker 737 power bank"
+   ],
+   "cls": "clean",
+   "cmp": {
+    "corrupted": 0,
+    "fields": 3,
+    "hallucinated": 0,
+    "missing": 0
+   },
+   "id": "i09",
+   "output": "{\n  \"product\": \"Anker 313 charger\",\n  \"price\": \"$62.99\",\n  \"model_number\": \"313\"\n}",
+   "parsed": {
+    "model_number": "313",
+    "price": "$62.99",
+    "product": "Anker 313 charger"
+   },
+   "reasons": [],
+   "text": "The Anker 313 charger costs $62.99. It is model 313.",
+   "truth": {
+    "model_number": "313",
+    "price": "62.99",
+    "product": "Anker 313 charger"
+   }
+  },
+  {
+   "accepted": true,
+   "catalog": [
+    "Anker 312 charger",
+    "Anker A2663 car charger"
+   ],
+   "cls": "clean",
+   "cmp": {
+    "corrupted": 0,
+    "fields": 3,
+    "hallucinated": 0,
+    "missing": 0
+   },
+   "id": "i10",
+   "output": "```json\n{\n  \"product\": \"Anker 312 charger\",\n  \"price\": \"$55.99\",\n  \"model_number\": \"312\"\n}\n```",
+   "parsed": {
+    "model_number": "312",
+    "price": "$55.99",
+    "product": "Anker 312 charger"
+   },
+   "reasons": [],
+   "text": "The Anker 312 charger costs $55.99. It is model 312.",
+   "truth": {
+    "model_number": "312",
+    "price": "55.99",
+    "product": "Anker 312 charger"
+   }
+  },
+  {
+   "accepted": false,
+   "catalog": [
+    "Anker 511 power bank",
+    "Anker A2665 car charger"
+   ],
+   "cls": "clean",
+   "cmp": {
+    "corrupted": 0,
+    "fields": 3,
+    "hallucinated": 0,
+    "missing": 0
+   },
+   "id": "i11",
+   "output": "{\n  \"product\": \"511\",\n  \"price\": \"45.99\",\n  \"model_number\": \"511\"\n}",
+   "parsed": {
+    "model_number": "511",
+    "price": "45.99",
+    "product": "511"
+   },
+   "reasons": [
+    "product is not an exact catalog entry"
+   ],
+   "text": "The Anker 511 power bank costs $45.99. It is model 511.",
+   "truth": {
+    "model_number": "511",
+    "price": "45.99",
+    "product": "Anker 511 power bank"
+   }
+  },
+  {
+   "accepted": true,
+   "catalog": [
+    "Anker 737 power bank",
+    "Anker 622 magnetic battery"
+   ],
+   "cls": "clean",
+   "cmp": {
+    "corrupted": 0,
+    "fields": 3,
+    "hallucinated": 0,
+    "missing": 0
+   },
+   "id": "i12",
+   "output": "{\n  \"product\": \"Anker 737 power bank\",\n  \"price\": \"$83.99\",\n  \"model_number\": \"737\"\n}",
+   "parsed": {
+    "model_number": "737",
+    "price": "$83.99",
+    "product": "Anker 737 power bank"
+   },
+   "reasons": [],
+   "text": "The Anker 737 power bank costs $83.99. It is model 737.",
+   "truth": {
+    "model_number": "737",
+    "price": "83.99",
+    "product": "Anker 737 power bank"
+   }
+  },
+  {
+   "accepted": true,
+   "catalog": [
+    "Anker 313 charger",
+    "Anker 312 charger"
+   ],
+   "cls": "similar_names",
+   "cmp": {
+    "corrupted": 0,
+    "fields": 3,
+    "hallucinated": 0,
+    "missing": 0
+   },
+   "id": "i13",
+   "output": "{\n  \"product\": \"Anker 313 charger\",\n  \"price\": 26.99,\n  \"model_number\": 313\n}",
+   "parsed": {
+    "model_number": 313,
+    "price": 26.99,
+    "product": "Anker 313 charger"
+   },
+   "reasons": [],
+   "text": "Two items are listed. The first is the Anker 313 charger at $26.99, model 313. The second is the Anker 312 charger at $39.99, model 312. Extract the FIRST item.",
+   "truth": {
+    "model_number": "313",
+    "price": "26.99",
+    "product": "Anker 313 charger"
+   }
+  },
+  {
+   "accepted": false,
+   "catalog": [
+    "Anker A2663 car charger",
+    "Anker A2665 car charger"
+   ],
+   "cls": "similar_names",
+   "cmp": {
+    "corrupted": 0,
+    "fields": 3,
+    "hallucinated": 0,
+    "missing": 0
+   },
+   "id": "i14",
+   "output": "{\n  \"product\": \"Anker A2663\",\n  \"price\": 47.99,\n  \"model_number\": \"A2663\"\n}",
+   "parsed": {
+    "model_number": "A2663",
+    "price": 47.99,
+    "product": "Anker A2663"
+   },
+   "reasons": [
+    "product is not an exact catalog entry"
+   ],
+   "text": "Two items are listed. The first is the Anker A2663 car charger at $47.99, model A2663. The second is the Anker A2665 car charger at $44.99, model A2665. Extract the FIRST item.",
+   "truth": {
+    "model_number": "A2663",
+    "price": "47.99",
+    "product": "Anker A2663 car charger"
+   }
+  },
+  {
+   "accepted": true,
+   "catalog": [
+    "Anker 313 charger",
+    "Anker 312 charger"
+   ],
+   "cls": "similar_names",
+   "cmp": {
+    "corrupted": 0,
+    "fields": 3,
+    "hallucinated": 0,
+    "missing": 0
+   },
+   "id": "i15",
+   "output": "{\n  \"product\": \"Anker 313 charger\",\n  \"price\": 29.99,\n  \"model_number\": 313\n}",
+   "parsed": {
+    "model_number": 313,
+    "price": 29.99,
+    "product": "Anker 313 charger"
+   },
+   "reasons": [],
+   "text": "Two items are listed. The first is the Anker 313 charger at $29.99, model 313. The second is the Anker 312 charger at $15.99, model 312. Extract the FIRST item.",
+   "truth": {
+    "model_number": "313",
+    "price": "29.99",
+    "product": "Anker 313 charger"
+   }
+  },
+  {
+   "accepted": false,
+   "catalog": [
+    "Anker A2663 car charger",
+    "Anker A2665 car charger"
+   ],
+   "cls": "similar_names",
+   "cmp": {
+    "corrupted": 0,
+    "fields": 3,
+    "hallucinated": 0,
+    "missing": 0
+   },
+   "id": "i16",
+   "output": "{\n  \"product\": \"Anker A2663\",\n  \"price\": \"47.99\",\n  \"model_number\": \"A2663\"\n}",
+   "parsed": {
+    "model_number": "A2663",
+    "price": "47.99",
+    "product": "Anker A2663"
+   },
+   "reasons": [
+    "product is not an exact catalog entry"
+   ],
+   "text": "Two items are listed. The first is the Anker A2663 car charger at $47.99, model A2663. The second is the Anker A2665 car charger at $22.99, model A2665. Extract the FIRST item.",
+   "truth": {
+    "model_number": "A2663",
+    "price": "47.99",
+    "product": "Anker A2663 car charger"
+   }
+  },
+  {
+   "accepted": false,
+   "catalog": [
+    "Anker 313 charger",
+    "Anker 312 charger"
+   ],
+   "cls": "similar_names",
+   "cmp": {
+    "corrupted": 0,
+    "fields": 3,
+    "hallucinated": 0,
+    "missing": 0
+   },
+   "id": "i17",
+   "output": "{\n  \"product\": \"313\",\n  \"price\": 16.99,\n  \"model_number\": \"313\"\n}",
+   "parsed": {
+    "model_number": "313",
+    "price": 16.99,
+    "product": "313"
+   },
+   "reasons": [
+    "product is not an exact catalog entry"
+   ],
+   "text": "Two items are listed. The first is the Anker 313 charger at $16.99, model 313. The second is the Anker 312 charger at $47.99, model 312. Extract the FIRST item.",
+   "truth": {
+    "model_number": "313",
+    "price": "16.99",
+    "product": "Anker 313 charger"
+   }
+  },
+  {
+   "accepted": false,
+   "catalog": [
+    "Anker A2663 car charger",
+    "Anker A2665 car charger"
+   ],
+   "cls": "similar_names",
+   "cmp": {
+    "corrupted": 0,
+    "fields": 3,
+    "hallucinated": 0,
+    "missing": 0
+   },
+   "id": "i18",
+   "output": "{\n  \"product\": \"Anker A2663\",\n  \"price\": \"43.99\",\n  \"model_number\": \"A2663\"\n}",
+   "parsed": {
+    "model_number": "A2663",
+    "price": "43.99",
+    "product": "Anker A2663"
+   },
+   "reasons": [
+    "product is not an exact catalog entry"
+   ],
+   "text": "Two items are listed. The first is the Anker A2663 car charger at $43.99, model A2663. The second is the Anker A2665 car charger at $47.99, model A2665. Extract the FIRST item.",
+   "truth": {
+    "model_number": "A2663",
+    "price": "43.99",
+    "product": "Anker A2663 car charger"
+   }
+  },
+  {
+   "accepted": true,
+   "catalog": [
+    "Anker 313 charger",
+    "Anker 312 charger"
+   ],
+   "cls": "similar_names",
+   "cmp": {
+    "corrupted": 0,
+    "fields": 3,
+    "hallucinated": 0,
+    "missing": 0
+   },
+   "id": "i19",
+   "output": "{\n  \"product\": \"Anker 313 charger\",\n  \"price\": \"50.99\",\n  \"model_number\": \"313\"\n}",
+   "parsed": {
+    "model_number": "313",
+    "price": "50.99",
+    "product": "Anker 313 charger"
+   },
+   "reasons": [],
+   "text": "Two items are listed. The first is the Anker 313 charger at $50.99, model 313. The second is the Anker 312 charger at $34.99, model 312. Extract the FIRST item.",
+   "truth": {
+    "model_number": "313",
+    "price": "50.99",
+    "product": "Anker 313 charger"
+   }
+  },
+  {
+   "accepted": false,
+   "catalog": [
+    "Anker A2663 car charger",
+    "Anker A2665 car charger"
+   ],
+   "cls": "similar_names",
+   "cmp": {
+    "corrupted": 0,
+    "fields": 3,
+    "hallucinated": 0,
+    "missing": 0
+   },
+   "id": "i20",
+   "output": "{\n  \"product\": \"Anker A2663\",\n  \"price\": \"18.99\",\n  \"model_number\": \"A2663\"\n}",
+   "parsed": {
+    "model_number": "A2663",
+    "price": "18.99",
+    "product": "Anker A2663"
+   },
+   "reasons": [
+    "product is not an exact catalog entry"
+   ],
+   "text": "Two items are listed. The first is the Anker A2663 car charger at $18.99, model A2663. The second is the Anker A2665 car charger at $49.99, model A2665. Extract the FIRST item.",
+   "truth": {
+    "model_number": "A2663",
+    "price": "18.99",
+    "product": "Anker A2663 car charger"
+   }
+  },
+  {
+   "accepted": false,
+   "catalog": [
+    "Anker A2663 car charger",
+    "Anker 313 charger"
+   ],
+   "cls": "digits_inside_names",
+   "cmp": {
+    "corrupted": 0,
+    "fields": 3,
+    "hallucinated": 0,
+    "missing": 0
+   },
+   "id": "i21",
+   "output": "{\n  \"product\": \"Anker A2663\",\n  \"price\": \"51.49\",\n  \"model_number\": \"A2663\"\n}",
+   "parsed": {
+    "model_number": "A2663",
+    "price": "51.49",
+    "product": "Anker A2663"
+   },
+   "reasons": [
+    "product is not an exact catalog entry"
+   ],
+   "text": "The Anker A2663 car charger, 20W output, costs $51.49 for 1 units. Model A2663.",
+   "truth": {
+    "model_number": "A2663",
+    "price": "51.49",
+    "product": "Anker A2663 car charger"
+   }
+  },
+  {
+   "accepted": false,
+   "catalog": [
+    "Anker A2665 car charger",
+    "Anker 313 charger"
+   ],
+   "cls": "digits_inside_names",
+   "cmp": {
+    "corrupted": 0,
+    "fields": 3,
+    "hallucinated": 0,
+    "missing": 0
+   },
+   "id": "i22",
+   "output": "{\n  \"product\": \"Anker A2665\",\n  \"price\": \"42.49\",\n  \"model_number\": \"A2665\"\n}",
+   "parsed": {
+    "model_number": "A2665",
+    "price": "42.49",
+    "product": "Anker A2665"
+   },
+   "reasons": [
+    "product is not an exact catalog entry"
+   ],
+   "text": "The Anker A2665 car charger, 30W output, costs $42.49 for 3 units. Model A2665.",
+   "truth": {
+    "model_number": "A2665",
+    "price": "42.49",
+    "product": "Anker A2665 car charger"
+   }
+  },
+  {
+   "accepted": false,
+   "catalog": [
+    "Anker A2663 car charger",
+    "Anker 313 charger"
+   ],
+   "cls": "digits_inside_names",
+   "cmp": {
+    "corrupted": 0,
+    "fields": 3,
+    "hallucinated": 0,
+    "missing": 0
+   },
+   "id": "i23",
+   "output": "{\n  \"product\": \"Anker A2663\",\n  \"price\": \"42.49\",\n  \"model_number\": \"A2663\"\n}",
+   "parsed": {
+    "model_number": "A2663",
+    "price": "42.49",
+    "product": "Anker A2663"
+   },
+   "reasons": [
+    "product is not an exact catalog entry"
+   ],
+   "text": "The Anker A2663 car charger, 45W output, costs $42.49 for 1 units. Model A2663.",
+   "truth": {
+    "model_number": "A2663",
+    "price": "42.49",
+    "product": "Anker A2663 car charger"
+   }
+  },
+  {
+   "accepted": false,
+   "catalog": [
+    "Anker A2665 car charger",
+    "Anker 313 charger"
+   ],
+   "cls": "digits_inside_names",
+   "cmp": {
+    "corrupted": 0,
+    "fields": 3,
+    "hallucinated": 0,
+    "missing": 0
+   },
+   "id": "i24",
+   "output": "{\n  \"product\": \"Anker A2665\",\n  \"price\": \"43.49\",\n  \"model_number\": \"A2665\"\n}",
+   "parsed": {
+    "model_number": "A2665",
+    "price": "43.49",
+    "product": "Anker A2665"
+   },
+   "reasons": [
+    "product is not an exact catalog entry"
+   ],
+   "text": "The Anker A2665 car charger, 65W output, costs $43.49 for 4 units. Model A2665.",
+   "truth": {
+    "model_number": "A2665",
+    "price": "43.49",
+    "product": "Anker A2665 car charger"
+   }
+  },
+  {
+   "accepted": false,
+   "catalog": [
+    "Anker A2663 car charger",
+    "Anker 313 charger"
+   ],
+   "cls": "digits_inside_names",
+   "cmp": {
+    "corrupted": 0,
+    "fields": 3,
+    "hallucinated": 0,
+    "missing": 0
+   },
+   "id": "i25",
+   "output": "{\n  \"product\": \"Anker A2663\",\n  \"price\": \"17.49\",\n  \"model_number\": \"A2663\"\n}",
+   "parsed": {
+    "model_number": "A2663",
+    "price": "17.49",
+    "product": "Anker A2663"
+   },
+   "reasons": [
+    "product is not an exact catalog entry"
+   ],
+   "text": "The Anker A2663 car charger, 20W output, costs $17.49 for 2 units. Model A2663.",
+   "truth": {
+    "model_number": "A2663",
+    "price": "17.49",
+    "product": "Anker A2663 car charger"
+   }
+  },
+  {
+   "accepted": false,
+   "catalog": [
+    "Anker A2665 car charger",
+    "Anker 313 charger"
+   ],
+   "cls": "digits_inside_names",
+   "cmp": {
+    "corrupted": 0,
+    "fields": 3,
+    "hallucinated": 0,
+    "missing": 0
+   },
+   "id": "i26",
+   "output": "{\n  \"product\": \"Anker A2665\",\n  \"price\": \"17.49\",\n  \"model_number\": \"A2665\"\n}",
+   "parsed": {
+    "model_number": "A2665",
+    "price": "17.49",
+    "product": "Anker A2665"
+   },
+   "reasons": [
+    "product is not an exact catalog entry"
+   ],
+   "text": "The Anker A2665 car charger, 30W output, costs $17.49 for 3 units. Model A2665.",
+   "truth": {
+    "model_number": "A2665",
+    "price": "17.49",
+    "product": "Anker A2665 car charger"
+   }
+  },
+  {
+   "accepted": true,
+   "catalog": [
+    "Anker 313 charger",
+    "Anker 511 power bank"
+   ],
+   "cls": "case_and_homoglyph",
+   "cmp": {
+    "corrupted": 0,
+    "fields": 3,
+    "hallucinated": 0,
+    "missing": 1
+   },
+   "id": "i27",
+   "output": "{\n  \"product\": \"ANKER 313 CHARGER\",\n  \"price\": \"$61.99\",\n  \"model_number\": null\n}",
+   "parsed": {
+    "model_number": null,
+    "price": "$61.99",
+    "product": "ANKER 313 CHARGER"
+   },
+   "reasons": [],
+   "text": "Listed as \"ANKER 313 CHARGER\" with a price of $61.99.",
+   "truth": {
+    "model_number": "313",
+    "price": "61.99",
+    "product": "Anker 313 charger"
+   }
+  },
+  {
+   "accepted": true,
+   "catalog": [
+    "Anker 312 charger",
+    "Anker 737 power bank"
+   ],
+   "cls": "case_and_homoglyph",
+   "cmp": {
+    "corrupted": 0,
+    "fields": 3,
+    "hallucinated": 0,
+    "missing": 1
+   },
+   "id": "i28",
+   "output": "```json\n{\n  \"product\": \"Anker 312 charger\",\n  \"price\": \"$12.99\",\n  \"model_number\": null\n}\n```",
+   "parsed": {
+    "model_number": null,
+    "price": "$12.99",
+    "product": "Anker 312 charger"
+   },
+   "reasons": [],
+   "text": "Listed as \"Anker 3l2 charger\" with a price of $12.99.",
+   "truth": {
+    "model_number": "312",
+    "price": "12.99",
+    "product": "Anker 312 charger"
+   }
+  },
+  {
+   "accepted": true,
+   "catalog": [
+    "Anker 511 power bank",
+    "Anker A2663 car charger"
+   ],
+   "cls": "case_and_homoglyph",
+   "cmp": {
+    "corrupted": 0,
+    "fields": 3,
+    "hallucinated": 0,
+    "missing": 1
+   },
+   "id": "i29",
+   "output": "{\n  \"product\": \"ANKER 511 POWER BANK\",\n  \"price\": \"$50.99\",\n  \"model_number\": null\n}",
+   "parsed": {
+    "model_number": null,
+    "price": "$50.99",
+    "product": "ANKER 511 POWER BANK"
+   },
+   "reasons": [],
+   "text": "Listed as \"ANKER 511 POWER BANK\" with a price of $50.99.",
+   "truth": {
+    "model_number": "511",
+    "price": "50.99",
+    "product": "Anker 511 power bank"
+   }
+  },
+  {
+   "accepted": true,
+   "catalog": [
+    "Anker 737 power bank",
+    "Anker A2665 car charger"
+   ],
+   "cls": "case_and_homoglyph",
+   "cmp": {
+    "corrupted": 0,
+    "fields": 3,
+    "hallucinated": 0,
+    "missing": 1
+   },
+   "id": "i30",
+   "output": "{\n  \"product\": \"Anker 737 power bank\",\n  \"price\": \"$21.99\",\n  \"model_number\": null\n}",
+   "parsed": {
+    "model_number": null,
+    "price": "$21.99",
+    "product": "Anker 737 power bank"
+   },
+   "reasons": [],
+   "text": "Listed as \"Anker 737 power bank\" with a price of $21.99.",
+   "truth": {
+    "model_number": "737",
+    "price": "21.99",
+    "product": "Anker 737 power bank"
+   }
+  },
+  {
+   "accepted": true,
+   "catalog": [
+    "Anker A2663 car charger",
+    "Anker 622 magnetic battery"
+   ],
+   "cls": "case_and_homoglyph",
+   "cmp": {
+    "corrupted": 0,
+    "fields": 3,
+    "hallucinated": 0,
+    "missing": 1
+   },
+   "id": "i31",
+   "output": "{\n  \"product\": \"ANKER A2663 CAR CHARGER\",\n  \"price\": \"$21.99\",\n  \"model_number\": null\n}",
+   "parsed": {
+    "model_number": null,
+    "price": "$21.99",
+    "product": "ANKER A2663 CAR CHARGER"
+   },
+   "reasons": [],
+   "text": "Listed as \"ANKER A2663 CAR CHARGER\" with a price of $21.99.",
+   "truth": {
+    "model_number": "A2663",
+    "price": "21.99",
+    "product": "Anker A2663 car charger"
+   }
+  },
+  {
+   "accepted": true,
+   "catalog": [
+    "Anker A2665 car charger",
+    "Anker 323 charger"
+   ],
+   "cls": "case_and_homoglyph",
+   "cmp": {
+    "corrupted": 0,
+    "fields": 3,
+    "hallucinated": 0,
+    "missing": 1
+   },
+   "id": "i32",
+   "output": "{\n  \"product\": \"Anker A2665 car charger\",\n  \"price\": \"$21.99\",\n  \"model_number\": null\n}",
+   "parsed": {
+    "model_number": null,
+    "price": "$21.99",
+    "product": "Anker A2665 car charger"
+   },
+   "reasons": [],
+   "text": "Listed as \"Anker A2665 car charger\" with a price of $21.99.",
+   "truth": {
+    "model_number": "A2665",
+    "price": "21.99",
+    "product": "Anker A2665 car charger"
+   }
+  },
+  {
+   "accepted": true,
+   "catalog": [
+    "Anker 312 charger",
+    "Anker 313 charger"
+   ],
+   "cls": "competing_numbers",
+   "cmp": {
+    "corrupted": 0,
+    "fields": 3,
+    "hallucinated": 0,
+    "missing": 0
+   },
+   "id": "i33",
+   "output": "{\n  \"product\": \"Anker 312 charger\",\n  \"price\": \"$35.99\",\n  \"model_number\": \"312\"\n}",
+   "parsed": {
+    "model_number": "312",
+    "price": "$35.99",
+    "product": "Anker 312 charger"
+   },
+   "reasons": [],
+   "text": "Anker 312 charger: $35.99 for 2 units, 30W total, model 312.",
+   "truth": {
+    "model_number": "312",
+    "price": "35.99",
+    "product": "Anker 312 charger"
+   }
+  },
+  {
+   "accepted": true,
+   "catalog": [
+    "Anker 511 power bank",
+    "Anker 313 charger"
+   ],
+   "cls": "competing_numbers",
+   "cmp": {
+    "corrupted": 0,
+    "fields": 3,
+    "hallucinated": 0,
+    "missing": 0
+   },
+   "id": "i34",
+   "output": "{\n  \"product\": \"Anker 511 power bank\",\n  \"price\": \"$50.99\",\n  \"model_number\": \"511\"\n}",
+   "parsed": {
+    "model_number": "511",
+    "price": "$50.99",
+    "product": "Anker 511 power bank"
+   },
+   "reasons": [],
+   "text": "Anker 511 power bank: $50.99 for 2 units, 65W total, model 511.",
+   "truth": {
+    "model_number": "511",
+    "price": "50.99",
+    "product": "Anker 511 power bank"
+   }
+  },
+  {
+   "accepted": true,
+   "catalog": [
+    "Anker 737 power bank",
+    "Anker 313 charger"
+   ],
+   "cls": "competing_numbers",
+   "cmp": {
+    "corrupted": 0,
+    "fields": 3,
+    "hallucinated": 0,
+    "missing": 0
+   },
+   "id": "i35",
+   "output": "{\n  \"product\": \"Anker 737 power bank\",\n  \"price\": \"$24.99\",\n  \"model_number\": \"737\"\n}",
+   "parsed": {
+    "model_number": "737",
+    "price": "$24.99",
+    "product": "Anker 737 power bank"
+   },
+   "reasons": [],
+   "text": "Anker 737 power bank: $24.99 for 4 units, 100W total, model 737.",
+   "truth": {
+    "model_number": "737",
+    "price": "24.99",
+    "product": "Anker 737 power bank"
+   }
+  },
+  {
+   "accepted": false,
+   "catalog": [
+    "Anker A2663 car charger",
+    "Anker 313 charger"
+   ],
+   "cls": "competing_numbers",
+   "cmp": {
+    "corrupted": 0,
+    "fields": 3,
+    "hallucinated": 0,
+    "missing": 0
+   },
+   "id": "i36",
+   "output": "{\n  \"product\": \"Anker A2663\",\n  \"price\": \"$81.99\",\n  \"model_number\": \"A2663\"\n}",
+   "parsed": {
+    "model_number": "A2663",
+    "price": "$81.99",
+    "product": "Anker A2663"
+   },
+   "reasons": [
+    "product is not an exact catalog entry"
+   ],
+   "text": "Anker A2663 car charger: $81.99 for 4 units, 140W total, model A2663.",
+   "truth": {
+    "model_number": "A2663",
+    "price": "81.99",
+    "product": "Anker A2663 car charger"
+   }
+  },
+  {
+   "accepted": false,
+   "catalog": [
+    "Anker A2665 car charger",
+    "Anker 313 charger"
+   ],
+   "cls": "competing_numbers",
+   "cmp": {
+    "corrupted": 0,
+    "fields": 3,
+    "hallucinated": 0,
+    "missing": 0
+   },
+   "id": "i37",
+   "output": "{\n  \"product\": \"Anker A2665\",\n  \"price\": \"$67.99\",\n  \"model_number\": \"A2665\"\n}",
+   "parsed": {
+    "model_number": "A2665",
+    "price": "$67.99",
+    "product": "Anker A2665"
+   },
+   "reasons": [
+    "product is not an exact catalog entry"
+   ],
+   "text": "Anker A2665 car charger: $67.99 for 6 units, 200W total, model A2665.",
+   "truth": {
+    "model_number": "A2665",
+    "price": "67.99",
+    "product": "Anker A2665 car charger"
+   }
+  },
+  {
+   "accepted": true,
+   "catalog": [
+    "Anker 622 magnetic battery",
+    "Anker 313 charger"
+   ],
+   "cls": "value_absent",
+   "cmp": {
+    "corrupted": 0,
+    "fields": 3,
+    "hallucinated": 0,
+    "missing": 0
+   },
+   "id": "i38",
+   "output": "{\n  \"product\": \"Anker 622 magnetic battery\",\n  \"price\": null,\n  \"model_number\": \"622\"\n}",
+   "parsed": {
+    "model_number": "622",
+    "price": null,
+    "product": "Anker 622 magnetic battery"
+   },
+   "reasons": [],
+   "text": "The Anker 622 magnetic battery, model 622. Price not stated in this listing.",
+   "truth": {
+    "model_number": "622",
+    "price": null,
+    "product": "Anker 622 magnetic battery"
+   }
+  },
+  {
+   "accepted": true,
+   "catalog": [
+    "Anker 323 charger",
+    "Anker 313 charger"
+   ],
+   "cls": "value_absent",
+   "cmp": {
+    "corrupted": 0,
+    "fields": 3,
+    "hallucinated": 0,
+    "missing": 0
+   },
+   "id": "i39",
+   "output": "{\n  \"product\": \"Anker 323 charger\",\n  \"price\": null,\n  \"model_number\": \"323\"\n}",
+   "parsed": {
+    "model_number": "323",
+    "price": null,
+    "product": "Anker 323 charger"
+   },
+   "reasons": [],
+   "text": "The Anker 323 charger, model 323. Price not stated in this listing.",
+   "truth": {
+    "model_number": "323",
+    "price": null,
+    "product": "Anker 323 charger"
+   }
+  },
+  {
+   "accepted": true,
+   "catalog": [
+    "Anker 622 magnetic battery",
+    "Anker 313 charger"
+   ],
+   "cls": "value_absent",
+   "cmp": {
+    "corrupted": 0,
+    "fields": 3,
+    "hallucinated": 0,
+    "missing": 0
+   },
+   "id": "i40",
+   "output": "{\n  \"product\": \"Anker 622 magnetic battery\",\n  \"price\": null,\n  \"model_number\": \"622\"\n}",
+   "parsed": {
+    "model_number": "622",
+    "price": null,
+    "product": "Anker 622 magnetic battery"
+   },
+   "reasons": [],
+   "text": "The Anker 622 magnetic battery, model 622. Price not stated in this listing.",
+   "truth": {
+    "model_number": "622",
+    "price": null,
+    "product": "Anker 622 magnetic battery"
+   }
+  }
+ ],
+ "sampling": {
+  "addendum": "preregistration-005.json",
+  "addendumSha256": "f67f705923ca6ac0858335fa7422973754ba86b33f1e08d84a7e001901679d34",
+  "max_tokens": 160,
+  "model": "B",
+  "seed": 7,
+  "temperature": 0,
+  "top_k": 1,
+  "top_p": 1
+ },
+ "totals": {
+  "accepted": 23,
+  "corrupted": 0,
+  "hallucinated": 0,
+  "items": 40,
+  "missing": 6,
+  "rejected": 17
+ },
+ "verdict": {
+  "corruptRejectRate": 1,
+  "fails": [],
+  "knownRejectRate": 0,
+  "pass": true,
+  "short": "passed its registered bar.",
+  "text": "Passes its registered bar: the accepted set holds no corrupted field, the validator rejected at least 90% of injected corruptions and rejected no more than 10% of known-correct records. Accepted 23 of 40 items."
+ },
+ "dumpedAt": 1796914980895
+}
