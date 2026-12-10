@@ -1,0 +1,98 @@
+{
+  "lab": "EDGE//AI Benchmark Lab",
+  "plan_id": "bench-001",
+  "frozen_at": "2026-12-10T18:55:00+05:30",
+  "frozen_by": "agent (EDGE//AI task), committed before the first run",
+  "question": "For a low-end phone floor, is the accuracy gain of a 4B Q4_K_M model worth its speed cost over a 1.7B Q8_0 model, on the same machine, same engine, same inputs?",
+  "hypotheses": [
+    "H1: B (Qwen3-4B Q4_K_M) scores strictly higher accuracy than A (Qwen3-1.7B Q8_0) on the 5-task suite.",
+    "H2: A (Qwen3-1.7B Q8_0) decodes faster in tokens/second than B (Qwen3-4B Q4_K_M)."
+  ],
+  "models": {
+    "A": {
+      "name": "Qwen3-1.7B Q8_0",
+      "repo": "Qwen/Qwen3-1.7B-GGUF",
+      "file": "Qwen3-1.7B-Q8_0.gguf",
+      "url": "https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q8_0.gguf",
+      "bytes": 1834426016
+    },
+    "B": {
+      "name": "Qwen3-4B Q4_K_M",
+      "repo": "Qwen/Qwen3-4B-GGUF",
+      "file": "Qwen3-4B-Q4_K_M.gguf",
+      "url": "https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q4_K_M.gguf",
+      "bytes": 2497280256
+    }
+  },
+  "engine": {
+    "name": "wllama",
+    "version": "3.13.0",
+    "module": "https://cdn.jsdelivr.net/npm/@wllama/wllama@3.13.0/esm/index.js",
+    "wasm": "https://cdn.jsdelivr.net/npm/@wllama/wllama@3.13.0/esm/wasm/wllama.wasm",
+    "wasm_sha256": "79ac5be917b71d50571a4f584436a9f6baf6b6e57719d094ed8bd950e9a65780",
+    "runtime": "WASM only (n_gpu_layers = 0). No WebGPU path in this plan.",
+    "n_ctx": 512,
+    "n_batch": 256,
+    "n_threads": "navigator.hardwareConcurrency",
+    "sampling": {
+      "temperature": 0,
+      "top_k": 1,
+      "top_p": 1,
+      "seed": 7,
+      "max_tokens": 96
+    }
+  },
+  "tasks": [
+    {
+      "id": "arith",
+      "prompt": "A phone has 6 GB of RAM. The system uses 1.5 GB and each model file takes 0.25 GB. How many model files fit in the remaining RAM? Answer with the number only.",
+      "accept": "the integer 18 appears as a standalone number",
+      "expect": "18"
+    },
+    {
+      "id": "capital",
+      "prompt": "Answer with one word only: the capital of Australia.",
+      "accept": "normalized answer equals canberra",
+      "expect": "Canberra"
+    },
+    {
+      "id": "json",
+      "prompt": "Extract the product and the price as JSON with exactly the keys product and price, no other text: \"The Anker 313 charger costs $19.99 today.\"",
+      "accept": "parses as JSON; product contains anker 313; price contains 19.99",
+      "expect": "{\"product\":\"Anker 313 charger\",\"price\":\"$19.99\"}"
+    },
+    {
+      "id": "count",
+      "prompt": "How many times does the letter r appear in the word strawberry? Answer with a number only.",
+      "accept": "the integer 3 appears as a standalone number",
+      "expect": "3"
+    },
+    {
+      "id": "logic",
+      "prompt": "All models in the lab are quantized. The 4B model is in the lab. Is the 4B model quantized? Answer yes or no.",
+      "accept": "normalized answer equals yes",
+      "expect": "yes"
+    }
+  ],
+  "normalization": "Strip any  thinking...</think> block, lowercase, strip markdown emphasis, strip trailing punctuation and surrounding whitespace, then apply the task's accept test.",
+  "metrics": {
+    "accuracy": "tasks passed / 5",
+    "cold_load_ms": "wall clock from loadModelFromUrl start to resolve, first load of that model in this browser profile (bytes actually downloaded > 0)",
+    "warm_load_ms": "same, immediately after exit(), model served from Cache Storage (bytes downloaded == 0)",
+    "ttft_ms": "median over 5 tasks of time from request start to first content token",
+    "decode_tok_s": "median over 5 tasks of (content tokens - 1) / (last token time - first token time)",
+    "peak_heap_mb": "max performance.memory.usedJSHeapSize sampled every 250 ms during that model's run"
+  },
+  "decision_rule": [
+    "If both models tie on accuracy, the faster one is the phone-floor default.",
+    "If B wins accuracy and B decodes at >= 3.0 tok/s, B is the phone-floor default.",
+    "If B wins accuracy but decodes below 3.0 tok/s while A holds >= 3.0 tok/s, A is the phone-floor default and B becomes the quality tier.",
+    "If neither model reaches 3.0 tok/s on this machine, no phone-floor call is made from this run: the run records that this machine is not a phone proxy and the call waits for a real-device run.",
+    "The 3.0 tok/s floor is set now, before the run, and is not adjusted afterwards."
+  ],
+  "known_limits": [
+    "This run measures on cloud Chrome with no WebGPU adapter, so it is a WASM desktop-class measurement, not a phone measurement.",
+    "Two models on one machine cannot settle how either behaves on a specific phone; it settles which model is worth putting on the phone first.",
+    "Accuracy is 5 fixed-answer tasks. It is a coarse discriminator, not a model quality score."
+  ]
+}

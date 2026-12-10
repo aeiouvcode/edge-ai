@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>EDGE//AI — Benchmark Lab</title>
+<meta name="theme-color" content="#F4F1EA">
+<style>
+  :root{
+    --paper:#F4F1EA; --paper-2:#EDE8DD; --ink:#17140F; --muted:#6B6259;
+    --rule:#D5CEC0; --rust:#A8431E; --ok:#3F6B3A; --bad:#A8431E;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    --serif:ui-serif,"Iowan Old Style",Georgia,serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--paper); color:var(--ink);
+    font:400 16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+    padding:0 20px calc(96px + env(safe-area-inset-bottom));
+    max-width:720px; margin:0 auto;
+  }
+  .brand{font:600 12px/1 var(--mono); letter-spacing:.18em; text-transform:uppercase; padding:28px 0 0; display:flex; align-items:baseline; gap:8px}
+  .brand .slash{color:var(--rust)}
+  .kicker{font:400 11px/1 var(--mono); letter-spacing:.22em; text-transform:uppercase; color:var(--muted); margin-top:10px}
+  h1{font:400 34px/1.12 var(--serif); letter-spacing:-.015em; margin:18px 0 0}
+  @media(min-width:520px){h1{font-size:44px}}
+  .lede{color:var(--muted); margin:14px 0 0; max-width:46ch; font-size:15px}
+  .stamp{font:400 11px/1.6 var(--mono); color:var(--muted); margin-top:18px; letter-spacing:.02em}
+  .stamp b{color:var(--ink); font-weight:500}
+  hr{border:0; border-top:1px solid var(--rule); margin:26px 0}
+  h2{font:500 11px/1 var(--mono); letter-spacing:.2em; text-transform:uppercase; color:var(--muted); margin:0 0 14px}
+  .plan dl{margin:0; display:grid; grid-template-columns:92px 1fr; gap:10px 14px; font-size:14px}
+  .plan dt{font:400 11px/1.6 var(--mono); letter-spacing:.1em; text-transform:uppercase; color:var(--muted); padding-top:2px}
+  .plan dd{margin:0}
+  .plan dd em{font-style:normal; color:var(--muted)}
+  .m{font-family:var(--mono); font-variant-numeric:tabular-nums}
+  .tasks{margin:14px 0 0; padding:0; list-style:none; font-size:13px; color:var(--muted)}
+  .tasks li{padding:7px 0; border-top:1px solid var(--rule); display:flex; gap:10px}
+  .tasks li span:first-child{font-family:var(--mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink); min-width:64px}
+  .rule-note{font-size:13px; color:var(--muted); margin:14px 0 0; padding-left:12px; border-left:2px solid var(--rust)}
+  .runbar{position:fixed; left:0; right:0; bottom:0; background:rgba(244,241,234,.94); backdrop-filter:blur(10px); border-top:1px solid var(--rule); padding:12px 20px calc(12px + env(safe-area-inset-bottom)); z-index:20}
+  .runbar .inner{max-width:720px; margin:0 auto; display:flex; align-items:center; gap:14px}
+  button{font:500 13px/1 var(--mono); letter-spacing:.1em; text-transform:uppercase; border:1px solid var(--ink); background:var(--ink); color:var(--paper); padding:14px 20px; cursor:pointer; border-radius:0}
+  button:active{transform:translateY(1px)}
+  button[disabled]{opacity:.4; cursor:default}
+  button.ghost{background:transparent; color:var(--ink)}
+  .runstate{font:400 12px/1.4 var(--mono); color:var(--muted); flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .cols{display:grid; grid-template-columns:1fr auto auto; gap:0 14px; font-size:14px}
+  .cols .h{font:400 11px/1 var(--mono); letter-spacing:.1em; text-transform:uppercase; color:var(--muted); padding-bottom:10px}
+  .cols .h.a,.cols .h.b{text-align:right}
+  .cols .row{display:contents}
+  .cols .k{padding:9px 0; border-top:1px solid var(--rule); color:var(--muted); font-size:13px}
+  .cols .va,.cols .vb{padding:9px 0; border-top:1px solid var(--rule); text-align:right; font-family:var(--mono); font-variant-numeric:tabular-nums; font-size:15px}
+  .cols .pending{color:var(--rule)}
+  .cols .win{color:var(--ok)}
+  .grid{display:grid; grid-template-columns:64px 1fr 1fr; gap:6px 12px; margin-top:16px; font:400 11px/1.6 var(--mono); color:var(--muted)}
+  .grid .t{text-transform:uppercase; letter-spacing:.08em}
+  .cell{display:flex; gap:4px}
+  .dot{width:10px; height:10px; margin-top:4px; border:1px solid var(--rule); background:transparent}
+  .dot.pass{background:var(--ok); border-color:var(--ok)}
+  .dot.fail{background:var(--bad); border-color:var(--bad)}
+  .verdict{font:400 18px/1.45 var(--serif); margin:0}
+  .verdict b{font-weight:600}
+  .verdict .why{display:block; font:400 13px/1.6 -apple-system,sans-serif; color:var(--muted); margin-top:10px}
+  details{border-top:1px solid var(--rule); padding:14px 0 0; margin-top:26px}
+  summary{font:400 11px/1 var(--mono); letter-spacing:.16em; text-transform:uppercase; color:var(--muted); cursor:pointer; list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary:after{content:" +"; color:var(--rust)}
+  details[open] summary:after{content:" −"}
+  pre{font:400 11px/1.6 var(--mono); background:var(--paper-2); padding:14px; overflow:auto; max-height:340px; margin:14px 0 0; white-space:pre-wrap; word-break:break-word}
+  .err{border-left:2px solid var(--bad); padding:12px 0 12px 14px; color:var(--ink); font-size:14px; margin-top:18px}
+  .err b{font-weight:600}
+  footer{font:400 11px/1.7 var(--mono); color:var(--muted); margin-top:34px; padding-top:16px; border-top:1px solid var(--rule); letter-spacing:.02em}
+  .hide{display:none !important}
+</style>
+</head>
+<body>
+
+<div class="brand">EDGE<span class="slash">//</span>AI</div>
+<div class="kicker">Benchmark Lab</div>
+<h1>One comparison.<br>Two models.<br>Five fixed tasks.</h1>
+<p class="lede">The plan underneath was written and committed before the first run. The numbers land under it, not the other way round.</p>
+<div class="stamp" id="stamp">plan bench-001 · checking pin…</div>
+
+<hr>
+
+<section class="plan">
+  <h2>The plan, frozen</h2>
+  <dl>
+    <dt>Model A</dt><dd id="mA">Qwen3-1.7B Q8_0 <em>· 1.83 GB · phone floor candidate</em></dd>
+    <dt>Model B</dt><dd id="mB">Qwen3-4B Q4_K_M <em>· 2.50 GB · quality candidate</em></dd>
+    <dt>Engine</dt><dd>wllama 3.13.0, WASM only, <span class="m" id="wasmPin">wasm pinned</span></dd>
+    <dt>Sampling</dt><dd>temp 0 · top_k 1 · seed 7 · 96 max tokens</dd>
+    <dt>Metrics</dt><dd>accuracy /5 · cold load · warm load · time to first token · decode tok/s · peak heap</dd>
+  </dl>
+  <ul class="tasks" id="taskList"></ul>
+  <p class="rule-note">Decision rule, fixed before the run: if B wins accuracy and holds ≥ 3.0 tok/s it is the phone-floor default; if B wins but drops under 3.0 tok/s while A holds it, A is the floor and B the quality tier; if neither reaches 3.0 tok/s, this run makes no phone-floor call.</p>
+</section>
+
+<hr>
+
+<section id="resultSection">
+  <h2>Measured</h2>
+  <div class="cols" id="cols">
+    <div class="h"></div><div class="h a">A</div><div class="h b">B</div>
+  </div>
+  <div class="grid hide" id="taskGrid"></div>
+</section>
+
+<section id="verdictSection" class="hide">
+  <hr>
+  <h2>Verdict</h2>
+  <p class="verdict" id="verdict"></p>
+</section>
+
+<div id="errorBox"></div>
+
+<details id="rawWrap">
+  <summary>Raw run record</summary>
+  <pre id="raw">Not run yet.</pre>
+</details>
+
+<footer id="env">Environment not probed yet.</footer>
+
+<div class="runbar">
+  <div class="inner">
+    <button id="runBtn">Run comparison</button>
+    <div class="runstate" id="runState">Idle. Two downloads, about 4.3 GB the first time.</div>
+  </div>
+</div>
+
+<script type="module">
+const ENGINE = {
+  version: '3.13.0',
+  module: 'https://cdn.jsdelivr.net/npm/@wllama/wllama@3.13.0/esm/index.js',
+  wasm: 'https://cdn.jsdelivr.net/npm/@wllama/wllama@3.13.0/esm/wasm/wllama.wasm',
+  wasmSha256: '79ac5be917b71d50571a4f584436a9f6baf6b6e57719d094ed8bd950e9a65780'
+};
+const PREREG_SHA256 = '58774b395fb53f372cb79dddd4006d974fdf8b32eaf6c830c68290e65a117132';
+
+const MODELS = {
+  A: { id:'A', name:'Qwen3-1.7B Q8_0', url:'https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q8_0.gguf', bytes:1834426016 },
+  B: { id:'B', name:'Qwen3-4B Q4_K_M',  url:'https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q4_K_M.gguf', bytes:2497280256 }
+};
+
+const SAMPLING = { temperature:0, top_k:1, top_p:1, seed:7, max_tokens:96 };
+const N_CTX = 512, N_BATCH = 256;
+
+const TASKS = [
+  { id:'arith',   prompt:'A phone has 6 GB of RAM. The system uses 1.5 GB and each model file takes 0.25 GB. How many model files fit in the remaining RAM? Answer with the number only.', expect:'18' },
+  { id:'capital', prompt:'Answer with one word only: the capital of Australia.', expect:'Canberra' },
+  { id:'json',    prompt:'Extract the product and the price as JSON with exactly the keys product and price, no other text: "The Anker 313 charger costs $19.99 today."', expect:'{"product":"Anker 313 charger","price":"$19.99"}' },
+  { id:'count',   prompt:'How many times does the letter r appear in the word strawberry? Answer with a number only.', expect:'3' },
+  { id:'logic',   prompt:'All models in the lab are quantized. The 4B model is in the lab. Is the 4B model quantized? Answer yes or no.', expect:'yes' }
+];
+
+const $ = (id) => document.getElementById(id);
+const state = { phase:'idle', model:null, pct:0, task:0, results:null, error:null };
+window.lab = { state, run, results:null };
+
+function clean(text){
+  return String(text || '')
+    .replace(/<think[\s\S]*?<\/think>/gi, '')
+    .replace(/```[a-z]*\n?/gi, '')
+    .replace(/[*_`]/g, '')
+    .trim();
+}
+function norm(text){ return clean(text).toLowerCase().replace(/[.!?,;:"']+$/,'').trim(); }
+function hasNumber(text, n){
+  return new RegExp('(^|[^0-9])' + n + '([^0-9]|$)').test(clean(text));
+}
+function score(task, raw){
+  const t = clean(raw);
+  if (task.id === 'arith') return hasNumber(t, 18);
+  if (task.id === 'capital') return norm(t).replace(/[^a-z ]/g,'').trim() === 'canberra';
+  if (task.id === 'count') return hasNumber(t, 3);
+  if (task.id === 'logic') return /^(yes|yep|yeah)\b/.test(norm(t));
+  if (task.id === 'json'){
+    const m = t.match(/\{[\s\S]*\}/);
+    if (!m) return false;
+    try {
+      const o = JSON.parse(m[0]);
+      const p = String(o.product ?? '').toLowerCase();
+      const v = String(o.price ?? '');
+      return p.includes('anker') && p.includes('313') && v.includes('19.99');
+    } catch { return false; }
+  }
+  return false;
+}
+function median(a){
+  if (!a.length) return null;
+  const s = [...a].sort((x,y)=>x-y), m = s.length >> 1;
+  return s.length % 2 ? s[m] : (s[m-1] + s[m]) / 2;
+}
+async function sha256Hex(buf){
+  const d = await crypto.subtle.digest('SHA-256', buf);
+  return [...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+function setRunState(text){ $('runState').textContent = text; state.note = text; }
+function showError(title, detail){
+  const box = $('errorBox');
+  const el = document.createElement('div');
+  el.className = 'err';
+  const b = document.createElement('b'); b.textContent = title + ' ';
+  el.appendChild(b);
+  el.appendChild(document.createTextNode(detail || ''));
+  box.appendChild(el);
+  state.error = { title, detail };
+}
+
+async function probe(){
+  let gpu = 'no adapter';
+  try {
+    if (navigator.gpu){
+      const a = await navigator.gpu.requestAdapter();
+      gpu = a ? 'adapter present' : 'no adapter';
+    } else gpu = 'no navigator.gpu';
+  } catch { gpu = 'adapter check failed'; }
+  const env = {
+    ua: navigator.userAgent,
+    cores: navigator.hardwareConcurrency || null,
+    deviceMemoryGB: navigator.deviceMemory ?? null,
+    webgpu: gpu,
+    crossOriginIsolated: !!self.crossOriginIsolated,
+    sharedArrayBuffer: typeof SharedArrayBuffer !== 'undefined',
+    viewport: window.innerWidth + 'x' + window.innerHeight,
+    at: new Date().toISOString()
+  };
+  $('env').textContent = 'Env · ' + (navigator.userAgent.match(/Chrome\/[\d.]+/) || ['browser ?'])[0]
+    + ' · cores ' + (env.cores ?? '?')
+    + ' · webgpu ' + env.webgpu
+    + ' · crossOriginIsolated ' + env.crossOriginIsolated
+    + ' · ' + env.viewport;
+  return env;
+}
+
+async function verifyPins(){
+  const pre = await fetch('preregistration.json', { cache:'no-store' });
+  if (!pre.ok) throw new Error('The frozen plan could not be loaded (HTTP ' + pre.status + '). Nothing was run.');
+  const preHash = await sha256Hex(await pre.arrayBuffer());
+  if (PREREG_SHA256 && PREREG_SHA256.length === 64 && preHash !== PREREG_SHA256){
+    throw new Error('The plan on the page does not match the committed plan (page ' + PREREG_SHA256.slice(0,10) + '…, file ' + preHash.slice(0,10) + '…). Nothing was run.');
+  }
+  const plan = await pre.json();
+  $('stamp').innerHTML = 'plan <b>' + plan.plan_id + '</b> · frozen ' + plan.frozen_at.slice(0,10)
+    + ' · sha256 <b class="m">' + preHash.slice(0,12) + '…</b>';
+  $('taskList').innerHTML = TASKS.map((t,i) =>
+    '<li><span>' + t.id + '</span><span>expects <span class="m">' + t.expect.replace(/</g,'&lt;') + '</span></span></li>').join('');
+  $('wasmPin').textContent = 'wasm ' + ENGINE.wasmSha256.slice(0,10) + '…';
+
+  setRunState('Checking engine integrity…');
+  const wasmRes = await fetch(ENGINE.wasm, { cache:'force-cache' });
+  if (!wasmRes.ok) throw new Error('The engine binary could not be fetched (HTTP ' + wasmRes.status + '). Nothing was run.');
+  const wasmBuf = await wasmRes.arrayBuffer();
+  const wasmHash = await sha256Hex(wasmBuf);
+  if (wasmHash !== ENGINE.wasmSha256){
+    throw new Error('Engine integrity check failed: expected ' + ENGINE.wasmSha256.slice(0,12) + '…, got ' + wasmHash.slice(0,12) + '…. Nothing was run.');
+  }
+  return { plan, planSha256: preHash, wasmSha256: wasmHash, wasmBytes: wasmBuf.byteLength };
+}
+
+async function loadOnce(Wllama, model, onPct){
+  const engine = new Wllama({ default: ENGINE.wasm }, { suppressNativeLog: true, parallelDownloads: 3 });
+  let downloaded = 0, total = model.bytes;
+  const t0 = performance.now();
+  await engine.loadModelFromUrl(model.url, {
+    n_ctx: N_CTX, n_batch: N_BATCH, n_gpu_layers: 0,
+    n_threads: navigator.hardwareConcurrency || 4,
+    useCache: true,
+    progressCallback: ({ loaded, total: tot }) => {
+      if (tot) total = tot;
+      if (loaded > downloaded) downloaded = loaded;
+      onPct(downloaded / total);
+    }
+  });
+  return { engine, ms: performance.now() - t0, downloadedBytes: downloaded };
+}
+
+async function runTask(engine, task){
+  const messages = [
+    { role:'system', content:'Answer only what is asked. No preamble, no explanation.' },
+    { role:'user', content: task.prompt }
+  ];
+  let first = 0, last = 0, tokens = 0, text = '', timings = null;
+  const t0 = performance.now();
+  const opts = {
+    messages, max_tokens: SAMPLING.max_tokens, temperature: SAMPLING.temperature,
+    top_k: SAMPLING.top_k, top_p: SAMPLING.top_p, seed: SAMPLING.seed,
+    stream: true,
+    onData: (chunk) => {
+      const delta = chunk && chunk.choices && chunk.choices[0] && chunk.choices[0].delta && chunk.choices[0].delta.content;
+      if (delta){ const now = performance.now(); if (!first) first = now; last = now; tokens++; text += delta; }
+      if (chunk && chunk.timings) timings = chunk.timings;
+    }
+  };
+  try { await engine.createChatCompletion({ ...opts, chat_template_kwargs: { enable_thinking: false } }); }
+  catch (e) { await engine.createChatCompletion(opts); }
+  const totalMs = performance.now() - t0;
+  const decodeMs = (first && last && last > first) ? last - first : 0;
+  const tokS = decodeMs > 0 && tokens > 1 ? (tokens - 1) / (decodeMs / 1000) : null;
+  return {
+    id: task.id, text: clean(text), pass: score(task, text),
+    ttftMs: first ? first - t0 : null, totalMs,
+    tokens, decodeTokS: tokS,
+    enginePredictedPerSecond: timings ? timings.predicted_per_second : null,
+    enginePromptPerSecond: timings ? timings.prompt_per_second : null
+  };
+}
+
+async function runModel(Wllama, model, onPhase){
+  const heap = { peak: 0 };
+  const heapTimer = performance.memory ? setInterval(() => {
+    heap.peak = Math.max(heap.peak, performance.memory.usedJSHeapSize);
+  }, 250) : null;
+
+  onPhase('download+load', 0);
+  const cold = await loadOnce(Wllama, model, p => onPhase('download+load', p));
+  const coldCacheHit = cold.downloadedBytes === 0;
+
+  const tasks = [];
+  for (let i = 0; i < TASKS.length; i++){
+    onPhase('task ' + (i+1) + '/' + TASKS.length, 1);
+    tasks.push(await runTask(cold.engine, TASKS[i]));
+  }
+  const coldHeap = heap.peak;
+  await cold.engine.exit();
+
+  onPhase('warm reload', 0);
+  heap.peak = 0;
+  const warm = await loadOnce(Wllama, model, p => onPhase('warm reload', p));
+  await warm.engine.exit();
+  if (heapTimer) clearInterval(heapTimer);
+
+  const decode = tasks.map(t => t.decodeTokS).filter(v => typeof v === 'number');
+  const ttft = tasks.map(t => t.ttftMs).filter(v => typeof v === 'number');
+  return {
+    model: model.name, bytes: model.bytes,
+    accuracy: tasks.filter(t => t.pass).length,
+    total: TASKS.length,
+    coldLoadMs: Math.round(cold.ms),
+    coldCacheHit,
+    warmLoadMs: Math.round(warm.ms),
+    warmCacheHit: warm.downloadedBytes === 0,
+    ttftMsMedian: ttft.length ? Math.round(median(ttft)) : null,
+    decodeTokSMedian: decode.length ? Number(median(decode).toFixed(2)) : null,
+    peakHeapMB: coldHeap ? Math.round(coldHeap / 1048576) : null,
+    tasks
+  };
+}
+
+const ROWS = [
+  ['Accuracy', 'accuracy', r => r.accuracy + '/' + r.total, (r) => r.accuracy],
+  ['Decode tok/s', 'decodeTokSMedian', r => r.decodeTokSMedian === null ? '—' : r.decodeTokSMedian.toFixed(2), r => r.decodeTokSMedian],
+  ['First token ms', 'ttftMsMedian', r => r.ttftMsMedian === null ? '—' : r.ttftMsMedian, r => r.ttftMsMedian === null ? null : -r.ttftMsMedian],
+  ['Cold load s', 'coldLoadMs', r => (r.coldLoadMs/1000).toFixed(1), r => -r.coldLoadMs],
+  ['Warm load s', 'warmLoadMs', r => (r.warmLoadMs/1000).toFixed(1), r => -r.warmLoadMs],
+  ['Peak heap MB', 'peakHeapMB', r => r.peakHeapMB === null ? '—' : r.peakHeapMB, r => r.peakHeapMB === null ? null : -r.peakHeapMB]
+];
+
+function renderTable(results){
+  const cols = $('cols');
+  cols.querySelectorAll('.row').forEach(n => n.remove());
+  for (const [label, key, fmt, better] of ROWS){
+    const a = results.A, b = results.B;
+    const row = document.createElement('div');
+    row.className = 'row';
+    const k = document.createElement('div'); k.className = 'k'; k.textContent = label;
+    const va = document.createElement('div'); va.className = 'va';
+    const vb = document.createElement('div'); vb.className = 'vb';
+    if (a){ va.textContent = fmt(a); } else { va.textContent = '…'; va.classList.add('pending'); }
+    if (b){ vb.textContent = fmt(b); } else { vb.textContent = '…'; vb.classList.add('pending'); }
+    if (a && b){
+      const sa = better(a), sb = better(b);
+      if (typeof sa === 'number' && typeof sb === 'number'){
+        if (sa > sb) va.classList.add('win');
+        else if (sb > sa) vb.classList.add('win');
+      }
+    }
+    row.append(k, va, vb);
+    cols.appendChild(row);
+  }
+  const grid = $('taskGrid');
+  grid.innerHTML = '';
+  const head = document.createElement('div'); head.textContent = 'task';
+  const ha = document.createElement('div'); ha.textContent = 'A ' + (results.A ? results.A.model : '');
+  const hb = document.createElement('div'); hb.textContent = 'B ' + (results.B ? results.B.model : '');
+  head.className = 't'; ha.className = 't'; hb.className = 't';
+  grid.append(head, ha, hb);
+  for (let i = 0; i < TASKS.length; i++){
+    const t = document.createElement('div'); t.textContent = TASKS[i].id; t.className = 't';
+    const ca = document.createElement('div'); ca.className = 'cell';
+    const cb = document.createElement('div'); cb.className = 'cell';
+    for (const [res, cell] of [[results.A, ca], [results.B, cb]]){
+      const d = document.createElement('div');
+      d.className = 'dot';
+      if (res && res.tasks[i]) d.classList.add(res.tasks[i].pass ? 'pass' : 'fail');
+      cell.appendChild(d);
+      const v = document.createElement('span');
+      v.textContent = res && res.tasks[i] ? (res.tasks[i].pass ? 'pass' : 'fail') : '…';
+      cell.appendChild(v);
+    }
+    grid.append(t, ca, cb);
+  }
+  grid.classList.remove('hide');
+  $('resultSection').classList.remove('hide');
+}
+
+function decide(results){
+  const a = results.A, b = results.B;
+  const FLOOR = 3.0;
+  const aFast = a.decodeTokSMedian !== null && a.decodeTokSMedian >= FLOOR;
+  const bFast = b.decodeTokSMedian !== null && b.decodeTokSMedian >= FLOOR;
+  let pick = null, text = '';
+  if (a.accuracy === b.accuracy){
+    if (a.decodeTokSMedian === null || b.decodeTokSMedian === null){
+      text = 'Accuracy tied at ' + a.accuracy + '/' + b.total + ', and a decode rate is missing, so the rule cannot pick a floor from this run.';
+    } else if (a.decodeTokSMedian === b.decodeTokSMedian){
+      text = 'Accuracy and decode rate both tied. The rule does not break that tie; it needs a second run.';
+    } else {
+      pick = a.decodeTokSMedian > b.decodeTokSMedian ? 'A' : 'B';
+      text = 'Accuracy tied at ' + a.accuracy + '/' + b.total + ', so the rule takes the faster model: ' + results[pick].model + ' at ' + results[pick].decodeTokSMedian.toFixed(2) + ' tok/s.';
+    }
+  } else if (b.accuracy > a.accuracy){
+    if (bFast){
+      pick = 'B';
+      text = 'B wins accuracy ' + b.accuracy + '/' + b.total + ' to ' + a.accuracy + '/' + b.total + ' and holds ' + b.decodeTokSMedian.toFixed(2) + ' tok/s, above the 3.0 floor. B is the phone-floor default; A drops to the light tier.';
+    } else if (aFast){
+      pick = 'A';
+      text = 'B wins accuracy ' + b.accuracy + '/' + b.total + ' to ' + a.accuracy + '/' + b.total + ' but decodes at ' + (b.decodeTokSMedian === null ? 'an unmeasured rate' : b.decodeTokSMedian.toFixed(2) + ' tok/s') + ', under the 3.0 floor. A holds ' + a.decodeTokSMedian.toFixed(2) + ' tok/s, so A stays the phone-floor default and B becomes the quality tier.';
+    } else {
+      text = 'B wins accuracy ' + b.accuracy + '/' + b.total + ' to ' + a.accuracy + '/' + b.total + ', but neither model reaches 3.0 tok/s on this machine. No phone-floor call is made from this run.';
+    }
+  } else {
+    pick = 'A';
+    text = 'A wins accuracy ' + a.accuracy + '/' + a.total + ' to ' + b.accuracy + '/' + b.total + ', against the registered hypothesis. A is the phone-floor default and B has no case to make from this run.';
+  }
+  return { pick, text, floorTokS: FLOOR, aFast, bFast };
+}
+
+async function run(){
+  const btn = $('runBtn');
+  btn.disabled = true;
+  $('errorBox').innerHTML = '';
+  $('verdictSection').classList.add('hide');
+  state.phase = 'running'; state.error = null;
+  const params = new URLSearchParams(location.search);
+  const only = (params.get('models') || 'AB').toUpperCase();
+  const ids = ['A','B'].filter(id => only.includes(id));
+  const results = { A:null, B:null };
+  try {
+    const env = await probe();
+    const pins = await verifyPins();
+    const { Wllama } = await import(ENGINE.module);
+
+    for (const id of ids){
+      state.model = id;
+      const rec = await runModel(Wllama, MODELS[id], (phase, pct) => {
+        state.phase = phase; state.pct = pct;
+        setRunState(MODELS[id].name + ' · ' + phase + (pct > 0 && pct < 1 ? ' ' + Math.round(pct*100) + '%' : ''));
+      });
+      results[id] = rec;
+      state.results = results; window.lab.results = results;
+      renderTable(results);
+    }
+
+    const verdict = (results.A && results.B) ? decide(results) : null;
+    const record = {
+      lab: 'EDGE//AI Benchmark Lab', plan_id: pins.plan.plan_id,
+      plan_sha256: pins.planSha256, engine: { name:'wllama', version: ENGINE.version, wasm_sha256: pins.wasmSha256, wasm_bytes: pins.wasmBytes, runtime:'wasm', n_gpu_layers:0, n_ctx:N_CTX, n_batch:N_BATCH, threads: navigator.hardwareConcurrency || 4 },
+      env, sampling: SAMPLING, results, verdict, finishedAt: new Date().toISOString()
+    };
+    window.lab.results = record;
+    $('raw').textContent = JSON.stringify(record, null, 2);
+    if (verdict){
+      $('verdict').innerHTML = '';
+      const line = document.createElement('span');
+      line.textContent = verdict.text;
+      $('verdict').appendChild(line);
+      const why = document.createElement('span');
+      why.className = 'why';
+      why.textContent = 'Rule applied as registered: 3.0 tok/s floor, accuracy first, speed as tiebreak. Measured on ' + (env.ua.match(/Chrome\/[\d.]+/) || ['this browser'])[0] + ' with ' + (env.cores ?? '?') + ' cores and WebGPU ' + env.webgpu + '. This is a WASM desktop-class run unless you are reading it on the phone that ran it.';
+      $('verdict').appendChild(why);
+      $('verdictSection').classList.remove('hide');
+    }
+    state.phase = 'done';
+    setRunState('Done. ' + (verdict ? 'Verdict below.' : 'One model measured.'));
+  } catch (e){
+    state.phase = 'error';
+    showError('The run stopped.', String(e && e.message ? e.message : e));
+    setRunState('Stopped.');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+$('runBtn').addEventListener('click', run);
+probe();
+verifyPins().catch(e => { $('stamp').textContent = 'plan pin unavailable: ' + (e && e.message ? e.message : e); });
+if (new URLSearchParams(location.search).get('autorun') === '1'){ run(); }
+</script>
+</body>
+</html>
