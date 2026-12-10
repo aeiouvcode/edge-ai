@@ -418,5 +418,8 @@
   "coverage_before_rule": 23,
   "coverage_after_rule": 37
  },
- "verdict": "Passes the registered bar on the 40 reused items: zero corrupted fields in the accepted set, all 3 field confusions rejected, all 14 truncations resolved to the entry the listing named. The ambiguous_prefix clause is untested because no item in this set has a shared prefix."
+ "verdict": "Passes the registered bar on the 40 reused items: zero corrupted fields in the accepted set, all 3 field confusions rejected, all 14 truncations resolved to the entry the listing named. The ambiguous_prefix clause is untested because no item in this set has a shared prefix.",
+ "caveat_added": "2026-12-10T15:22:00Z",
+ "caveat": "The coverage number came free. The rule is a deterministic function of the stored model output, so applying it needed no new generation, and 37 of 40 costs nothing to obtain. That is exactly why it should not be trusted until the shared-prefix items have run: the cheap number is cheap because it reuses a set that cannot exercise the refusal branch.",
+ "caveat_note": "Recorded here rather than added to preregistration-006.json, because 006 was frozen before the rule existed and a frozen addendum is not edited after a number exists."
 }

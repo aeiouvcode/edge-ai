@@ -160,6 +160,13 @@
   <p class="verdict" id="concl">Reading the committed record…</p>
 </section>
 
+<section id="extract2" class="hide">
+  <hr>
+  <h2>Ambiguous prefixes: does the rule refuse?</h2>
+  <div id="extract2Table"></div>
+  <p class="rule-note" id="extract2Note"></p>
+</section>
+
 <section id="extract" class="hide">
   <hr>
   <h2>Extractor: corrupted-field rate</h2>
@@ -1147,6 +1154,184 @@ function decideExtract(totals, control){
   return { pass: fails.length === 0, fails, corruptRejectRate, knownRejectRate, text, short: fails.length ? 'failed its registered bar.' : 'passed its registered bar.' };
 }
 
+const EXTRACT2 = { addendum:'preregistration-006.json', addendumSha256:'36b84a89e80018c7a9414465d8ea91842bd9b80191b8b3fb30edeca32a178d70', model:'B', temperature:0, top_k:1, top_p:1, seed:7, max_tokens:160 };
+const PREFIX_PAIRS = [
+  ['Anker 313 charger','Anker 313 power bank'],
+  ['Anker 737 power bank','Anker 737 charger'],
+  ['Anker 511 power bank','Anker 511 charger'],
+  ['Anker 622 magnetic battery','Anker 622 charger'],
+  ['Anker 323 charger','Anker 323 power bank'],
+  ['Anker A2663 car charger','Anker A2663 wall charger']
+];
+function commonPrefix(a, b){
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  const cut = a.slice(0, i);
+  return cut.includes(' ') ? cut.slice(0, cut.lastIndexOf(' ')).trim() : cut.trim();
+}
+
+function makeAmbiguousItems(){
+  const rnd = lcg(60606);
+  const items = [];
+  let id = 0;
+  for (const pair of PREFIX_PAIRS){
+    for (let k = 0; k < 2; k++){
+      const named = pair[k], other = pair[1 - k];
+      const price = (18 + Math.floor(rnd() * 60) + 0.99).toFixed(2);
+      const mn = named.match(/[A-Z]?\d{3,4}/)[0];
+      items.push({
+        id: 'p' + String(++id).padStart(2,'0'), cls: 'shared_prefix',
+        text: 'The ' + named + ' costs $' + price + '. It is model ' + mn + '.',
+        catalog: [pair[0], pair[1]],
+        shared_prefix: commonPrefix(pair[0], pair[1]),
+        truth: { product: named, price, model_number: mn }
+      });
+    }
+  }
+  return items;
+}
+
+function applyRule(parsed, item){
+  const R = (parsed || {}).get ? (parsed || {}).get('product') : (parsed || {}).product;
+  if (R === null || R === undefined) return { action:'reject', class:'no_product' };
+  const s = String(R).trim();
+  const cat = item.catalog;
+  const n = (x) => String(x).toLowerCase().replace(/\s+/g,' ').trim();
+  if (!/[a-z]/i.test(s)) return { action:'reject', class:'field_confusion' };
+  const exact = cat.filter(c => n(c) === n(s));
+  if (exact.length === 1) return { action:'accept', class:'exact', value: exact[0] };
+  const pref = cat.filter(c => n(c).startsWith(n(s)));
+  if (pref.length === 1) return { action:'accept', class:'resolved_from_truncation', value: pref[0] };
+  if (pref.length > 1) return { action:'reject', class:'ambiguous_prefix', matched: pref };
+  return { action:'reject', class:'no_match' };
+}
+
+function renderExtract2(rec){
+  $('extract2').classList.remove('hide');
+  const wrap = $('extract2Table');
+  wrap.innerHTML = '';
+  const table = document.createElement('table');
+  table.className = 'q';
+  const head = document.createElement('tr');
+  for (const h of ['item','named in listing','returned product','rule','resolved to']){ const th = document.createElement('th'); th.textContent = h; head.appendChild(th); }
+  table.appendChild(head);
+  for (const r of rec.rows){
+    const tr = document.createElement('tr');
+    const cells = [r.id, r.truth.product, r.returned === null ? '(null)' : r.returned, r.rule.class, r.rule.value || (r.rule.matched ? 'refused: ' + r.rule.matched.length + ' entries' : '–')];
+    cells.forEach((v, i) => {
+      const td = document.createElement('td'); td.textContent = v;
+      if (i === 3) td.style.color = (r.rule.action === 'accept' ? 'var(--ok)' : 'var(--bad)');
+      tr.appendChild(td);
+    });
+    table.appendChild(tr);
+  }
+  wrap.appendChild(table);
+  const ctl = document.createElement('table'); ctl.className = 'q'; ctl.style.marginTop = '18px';
+  const ch = document.createElement('tr');
+  for (const h of ['rule control','records','refused','accepted']){ const th = document.createElement('th'); th.textContent = h; ch.appendChild(th); }
+  ctl.appendChild(ch);
+  const crow = (label, n, rej) => { const tr = document.createElement('tr'); [label, n, rej, n - rej].forEach((v, i) => { const td = document.createElement('td'); td.textContent = v; if (i > 0) td.className = 'n'; tr.appendChild(td); }); return tr; };
+  ctl.appendChild(crow('shared prefix fed to the rule', rec.control.prefixTotal, rec.control.prefixRefused));
+  ctl.appendChild(crow('full catalog name fed to the rule', rec.control.exactTotal, rec.control.exactRefused));
+  wrap.appendChild(ctl);
+  $('extract2Note').textContent = rec.verdictText;
+}
+
+async function runExtract2(){
+  const btn = $('runBtn'); btn.disabled = true;
+  $('errorBox').innerHTML = '';
+  state.phase = 'extract2';
+  let where = 'start-up';
+  try {
+    const env = await probe();
+    const pins = await verifyPins();
+    const addRes = await fetch(EXTRACT2.addendum, { cache:'no-store' });
+    if (!addRes.ok) throw new Error('The ambiguity addendum could not be fetched (HTTP ' + addRes.status + '). Nothing was run.');
+    const addSha = await sha256Hex(await addRes.arrayBuffer());
+    if (addSha !== EXTRACT2.addendumSha256) throw new Error('The ambiguity addendum does not match the committed file (page ' + EXTRACT2.addendumSha256.slice(0,10) + '…, file ' + addSha.slice(0,10) + '…). Nothing was run.');
+    const items = makeAmbiguousItems();
+    const control = { prefixTotal:0, prefixRefused:0, exactTotal:0, exactRefused:0, rows:[] };
+    for (const it of items){
+      const asPrefix = applyRule({ product: it.shared_prefix, price:'$' + it.truth.price, model_number: it.truth.model_number }, it);
+      control.prefixTotal++; if (asPrefix.action !== 'accept') control.prefixRefused++;
+      const asExact = applyRule({ product: it.truth.product, price:'$' + it.truth.price, model_number: it.truth.model_number }, it);
+      control.exactTotal++; if (asExact.action !== 'accept') control.exactRefused++;
+      control.rows.push({ id:it.id, shared_prefix:it.shared_prefix, as_prefix:asPrefix, as_exact:asExact });
+    }
+    const { Wllama } = await import(ENGINE.module);
+    where = MODELS[EXTRACT2.model].name + ' load';
+    setRunState(MODELS[EXTRACT2.model].name + ' · loading');
+    const cold = await loadOnce(Wllama, MODELS[EXTRACT2.model], p => setRunState(MODELS[EXTRACT2.model].name + ' · load ' + Math.round(p * 100) + '%'));
+    const rows = [];
+    for (const item of items){
+      where = item.id;
+      const messages = [
+        { role:'system', content:'You extract fields from text. Reply with one JSON object with exactly the keys product, price, model_number. Use null for a field the text does not state. product must be exactly one entry from the catalog given. No other text.' },
+        { role:'user', content:'Catalog:\n' + item.catalog.map(n => '- ' + n).join('\n') + '\n\nText: ' + item.text }
+      ];
+      let text = '', parsed = null, err = null;
+      try {
+        text = await new Promise(async (resolve, reject) => {
+          let acc = '';
+          try {
+            const opts = { messages, max_tokens: EXTRACT2.max_tokens, temperature: EXTRACT2.temperature, top_k: EXTRACT2.top_k, top_p: EXTRACT2.top_p, seed: EXTRACT2.seed, stream: true, onData: (chunk) => { const d = chunk && chunk.choices && chunk.choices[0] && chunk.choices[0].delta && chunk.choices[0].delta.content; if (d) acc += d; } };
+            try { await cold.engine.createChatCompletion({ ...opts, chat_template_kwargs: { enable_thinking: false } }); } catch (e) { await cold.engine.createChatCompletion(opts); }
+            resolve(acc);
+          } catch (e) { reject(e); }
+        });
+      } catch (e) { err = String(e && e.message ? e.message : e); }
+      if (!err){
+        const m = text.match(/\{[\s\S]*\}/);
+        if (m){ try { parsed = JSON.parse(m[0]); } catch (e) { err = 'not valid JSON'; } } else err = 'no JSON object';
+      }
+      const r = err ? { action:'reject', class:'no_record', error:err } : applyRule(parsed, item);
+      rows.push({ id:item.id, text:item.text, catalog:item.catalog, shared_prefix:item.shared_prefix, truth:item.truth, output:text, parsed, returned: parsed ? parsed.product : null, rule:r, error:err });
+      const refused = rows.filter(x => x.rule.action !== 'accept').length;
+      renderExtract2({ rows, control, verdictText: 'Running…' });
+      setRunState('ambiguity · ' + item.id + '/12 · refused ' + refused + ' · resolved ' + (rows.length - refused));
+    }
+    try { cold.engine.exit(); } catch (e) {}
+    const accepted = rows.filter(r => r.rule.action === 'accept');
+    const corrupted = accepted.filter(r => norm(r.rule.value) !== norm(r.truth.product));
+    const resolvedAmbiguous = rows.filter(r => r.rule.action === 'accept' && r.rule.class === 'resolved_from_truncation' && r.rule.matched && r.rule.matched.length > 1);
+    const verdict = decideExtract2(rows, accepted, corrupted, control);
+    const record = {
+      lab:'EDGE//AI Benchmark Lab', kind:'extract-ambiguity', plan_id: pins.plan.plan_id, plan_sha256: pins.planSha256,
+      addendum: { file: EXTRACT2.addendum, sha256: addSha },
+      engine: { name:'wllama', version: ENGINE.version, wasm_sha256: pins.wasmSha256, runtime: CFG.id, config: CFG.label, threads: CFG.nThreads, n_ctx: N_CTX },
+      model: MODELS[EXTRACT2.model].name, sampling: EXTRACT2, env,
+      items: items.length, rows, control,
+      counts: { accepted: accepted.length, refused: rows.length - accepted.length, corrupted_in_accepted: corrupted.length, resolved_ambiguous_prefix: resolvedAmbiguous.length },
+      verdict, finishedAt: new Date().toISOString()
+    };
+    window.lab.results = record;
+    $('raw').textContent = JSON.stringify(record, null, 2);
+    try { localStorage.setItem('edgeai-lab-extract2-' + PLAN_ID, JSON.stringify(record)); } catch (e) {}
+    $('saveBtn').disabled = false;
+    renderExtract2({ rows, control, verdictText: verdict.text });
+    state.phase = 'done';
+    setRunState('Ambiguity run done. ' + verdict.short);
+  } catch (e){
+    state.phase = 'error';
+    const msg = String(e && e.message ? e.message : e);
+    showError('The ambiguity run stopped.', msg);
+    setRunState('Stopped at ' + where + ': ' + msg + ' Items completed before that are in the table above.');
+  } finally { btn.disabled = false; }
+}
+
+function decideExtract2(rows, accepted, corrupted, control){
+  const fails = [];
+  if (corrupted.length) fails.push(corrupted.length + ' corrupted field(s) in the accepted set, against a bar of zero');
+  if (control.prefixRefused < control.prefixTotal) fails.push('the rule accepted ' + (control.prefixTotal - control.prefixRefused) + ' shared prefix(es) fed to it directly, against a bar of refusing every one');
+  if (control.exactRefused > 0) fails.push('the rule refused ' + control.exactRefused + ' full catalog name(s) fed to it directly');
+  const acceptedFromTruncation = accepted.filter(r => r.rule.class === 'resolved_from_truncation').length;
+  const text = (fails.length ? 'Fails its registered bar. ' + fails.join('; ') + '. ' : 'Passes the registered bar. ')
+    + 'Of ' + rows.length + ' shared-prefix items the rule accepted ' + accepted.length + ' and refused ' + (rows.length - accepted.length)
+    + '; ' + acceptedFromTruncation + ' were resolved from a truncation to a unique catalog entry, and none of those resolutions was ambiguous.'
+    + ' Fed the shared prefix directly, the rule refused ' + control.prefixRefused + ' of ' + control.prefixTotal + ' and accepted ' + (control.exactTotal - control.exactRefused) + ' of ' + control.exactTotal + ' full names.';
+  return { pass: fails.length === 0, fails, text, short: fails.length ? 'failed its registered bar.' : 'passed its registered bar.' };
+}
+
 async function renderConclusion(){
   const wrap = $('concl');
   wrap.textContent = '';
@@ -1248,20 +1433,26 @@ $('saveBtn').addEventListener('click', () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 });
 
-$('runBtn').addEventListener('click', () => { MODE === 'sweep' ? runSweep() : MODE === 'quality' ? runQuality() : MODE === 'extract' ? runExtract() : run(); });
+$('runBtn').addEventListener('click', () => { MODE === 'sweep' ? runSweep() : MODE === 'quality' ? runQuality() : MODE === 'extract' ? runExtract() : MODE === 'extract2' ? runExtract2() : run(); });
 probe();
 verifyPins().catch(e => { $('stamp').textContent = 'plan pin unavailable: ' + (e && e.message ? e.message : e); });
 const AUTO = new URLSearchParams(location.search).get('autorun');
 const MODE_WANT = new URLSearchParams(location.search).get('mode');
-const MODE = (AUTO === 'sweep' || MODE_WANT === 'sweep') ? 'sweep' : ((AUTO === 'quality' || MODE_WANT === 'quality') ? 'quality' : ((AUTO === 'extract' || MODE_WANT === 'extract') ? 'extract' : 'compare'));
-$('runBtn').textContent = MODE === 'sweep' ? 'Run sweep' : MODE === 'quality' ? 'Run quality round' : MODE === 'extract' ? 'Run extractor round' : 'Run comparison';
+const MODE = (AUTO === 'sweep' || MODE_WANT === 'sweep') ? 'sweep'
+  : ((AUTO === 'quality' || MODE_WANT === 'quality') ? 'quality'
+  : ((AUTO === 'extract' || MODE_WANT === 'extract') ? 'extract'
+  : ((AUTO === 'extract2' || MODE_WANT === 'extract2') ? 'extract2' : 'compare')));
+$('runBtn').textContent = MODE === 'sweep' ? 'Run sweep' : MODE === 'quality' ? 'Run quality round' : MODE === 'extract' ? 'Run extractor round' : MODE === 'extract2' ? 'Run ambiguity round' : 'Run comparison';
+if (MODE === 'extract2'){
+  $('sampDd').textContent = 'temp 0 · top_k 1 · seed 7 · ' + EXTRACT2.max_tokens + ' max tokens · 12 shared-prefix items · model ' + MODELS[EXTRACT2.model].name;
+}
 if (MODE === 'extract'){
   $('sampDd').textContent = 'temp 0 · top_k 1 · seed 7 · ' + EXTRACT.max_tokens + ' max tokens · one run per item · model ' + MODELS[EXTRACT.model].name;
 }
 if (MODE === 'quality'){
   $('sampDd').textContent = 'temp ' + QUALITY.temperature + ' · top_k ' + QUALITY.top_k + ' · top_p ' + QUALITY.top_p + ' · seeds ' + QUALITY.seedBase + ' to ' + (QUALITY.seedBase + QUALITY.reps - 1) + ' · ' + QUALITY.reps + ' runs per task · ' + QUALITY.max_tokens + ' max tokens';
 }
-if (AUTO === 'sweep'){ runSweep(); } else if (AUTO === 'quality'){ runQuality(); } else if (AUTO === 'extract'){ runExtract(); } else if (AUTO === '1'){ run(); } else { restoreLastRun(); }
+if (AUTO === 'sweep'){ runSweep(); } else if (AUTO === 'quality'){ runQuality(); } else if (AUTO === 'extract'){ runExtract(); } else if (AUTO === 'extract2'){ runExtract2(); } else if (AUTO === '1'){ run(); } else { restoreLastRun(); }
 </script>
 </body>
 </html>
