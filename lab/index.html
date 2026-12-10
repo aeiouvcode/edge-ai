@@ -239,11 +239,12 @@ async function probe(){
 async function verifyPins(){
   const pre = await fetch('preregistration.json', { cache:'no-store' });
   if (!pre.ok) throw new Error('The frozen plan could not be loaded (HTTP ' + pre.status + '). Nothing was run.');
-  const preHash = await sha256Hex(await pre.arrayBuffer());
+  const preBuf = await pre.arrayBuffer();
+  const preHash = await sha256Hex(preBuf);
   if (PREREG_SHA256 && PREREG_SHA256.length === 64 && preHash !== PREREG_SHA256){
     throw new Error('The plan on the page does not match the committed plan (page ' + PREREG_SHA256.slice(0,10) + '…, file ' + preHash.slice(0,10) + '…). Nothing was run.');
   }
-  const plan = await pre.json();
+  const plan = JSON.parse(new TextDecoder().decode(preBuf));
   $('stamp').innerHTML = 'plan <b>' + plan.plan_id + '</b> · frozen ' + plan.frozen_at.slice(0,10)
     + ' · sha256 <b class="m">' + preHash.slice(0,12) + '…</b>';
   $('taskList').innerHTML = TASKS.map((t,i) =>
