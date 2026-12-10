@@ -1665,9 +1665,10 @@ async function runExtract4(){
     where = 'addendum check';
     const addRes = await fetch(EXTRACT4.addendum, { cache:'no-store' });
     if (!addRes.ok) throw new Error('The paraphrased-listing addendum could not be loaded (HTTP ' + addRes.status + '). Nothing was run.');
-    const addSha = await sha256Hex(await addRes.arrayBuffer());
+    const addBuf = await addRes.arrayBuffer();
+    const addSha = await sha256Hex(addBuf);
     if (addSha !== EXTRACT4.addendumSha256) throw new Error('The paraphrased-listing addendum does not match the committed file (page ' + EXTRACT4.addendumSha256.slice(0,10) + '…, file ' + addSha.slice(0,10) + '…). Nothing was run.');
-    const addendum = JSON.parse(new TextDecoder().decode(await addRes.arrayBuffer()));
+    const addendum = JSON.parse(new TextDecoder().decode(addBuf));
     const items = addendum.items;
     const catalog = BIG_CATALOG.slice();
     const control = { fullTotal:0, fullAccepted:0, truthTotal:0, truthRefused:0 };
