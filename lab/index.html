@@ -1558,6 +1558,185 @@ async function runExtract3(){
   } finally { btn.disabled = false; }
 }
 
+
+function r1Decide(parsed, item, catalog){
+  const product = parsed && typeof parsed.product === 'string' ? parsed.product : null;
+  if (!product) return { action:'reject', class:'no_product', reason:'the record has no product field' };
+  const n = norm(product);
+  const inCat = catalog.some(c => norm(c) === n);
+  if (!inCat) return { action:'reject', class:'not_a_catalog_entry', value:product, reason:'not an entry in the catalog' };
+  const t = norm(item.text);
+  if (t.indexOf(n) === -1) return { action:'reject', class:'not_in_listing', value:product, reason:'the entry does not appear in the listing text' };
+  return { action:'accept', class:'verified_in_listing', value:product };
+}
+
+function classifyReturn4(product, truth, catalog){
+  if (product === null || product === undefined) return 'no_product';
+  const n = norm(product);
+  if (n === norm(truth.product)) return 'correct_entry';
+  if (catalog.some(c => norm(c) === n)) return 'wrong_valid_entry';
+  return 'non_catalog_name';
+}
+
+function countRows4(rows){
+  const c = { accepted:0, refused:0, correct_entry:0, wrong_valid_entry:0, non_catalog_name:0, no_product:0, verified_in_listing:0, not_in_listing:0, not_a_catalog_entry:0 };
+  for (const r of rows){
+    c[r.klass]++;
+    if (r.rule.action === 'accept') c.accepted++; else c.refused++;
+    if (r.rule.class in c) c[r.rule.class]++;
+  }
+  return c;
+}
+
+function decideExtract4(counts, control, rows){
+  const fails = [];
+  if (counts.accepted > 0) fails.push(counts.accepted + ' record(s) accepted by a rule that cannot verify a paraphrased listing, against a bar of zero');
+  if (control.fullAccepted < control.fullTotal) fails.push('the rule refused ' + (control.fullTotal - control.fullAccepted) + ' catalog name(s) fed to it with a text that contains that name');
+  if (control.truthRefused < control.truthTotal) fails.push('the rule accepted ' + (control.truthTotal - control.truthRefused) + ' truth name(s) against a listing that does not contain it, which is a hole');
+  const text = (fails.length ? 'Fails its registered bar. ' + fails.join('; ') + '. ' : 'Holds its registered bar. ')
+    + 'Of ' + rows.length + ' paraphrased listings the rule accepted ' + counts.accepted + ' and refused ' + counts.refused + '. '
+    + 'The model named the entry its listing meant on ' + counts.correct_entry + ' of ' + rows.length
+    + ', returned a different but valid catalog entry on ' + counts.wrong_valid_entry
+    + ', returned a name outside the catalog on ' + counts.non_catalog_name
+    + ', and returned no product at all on ' + counts.no_product + '. '
+    + 'Control: ' + control.fullAccepted + ' of ' + control.fullTotal + ' full names accepted when the text contains them, '
+    + control.truthRefused + ' of ' + control.truthTotal + ' truth names refused when it does not. '
+    + 'Refusals here measure what a name-containment rule can verify, not whether the model was right; the two numbers are reported apart.';
+  return { pass: fails.length === 0, fails, text, short: fails.length ? 'failed its registered bar.' : 'held its registered bar.' };
+}
+
+function renderExtract4(rec){
+  $('extract4').classList.remove('hide');
+  const wrap = $('extract4Table');
+  wrap.innerHTML = '';
+  const table = document.createElement('table');
+  table.className = 'q';
+  const head = document.createElement('tr');
+  for (const h of ['item, and the entry its listing described','returned product','named the entry?','rule']){ const th = document.createElement('th'); th.textContent = h; head.appendChild(th); }
+  table.appendChild(head);
+  const label = { correct_entry:'right entry', wrong_valid_entry:'wrong but valid entry', non_catalog_name:'not in the catalog', no_product:'no product field' };
+  for (const r of rec.rows){
+    const tr = document.createElement('tr');
+    const td1 = document.createElement('td');
+    td1.textContent = r.id;
+    const sub = document.createElement('span');
+    sub.style.cssText = 'display:block;font-size:11px;color:var(--muted)';
+    sub.textContent = r.truth.product;
+    td1.appendChild(sub);
+    const td2 = document.createElement('td');
+    td2.textContent = r.returned === null || r.returned === undefined ? '(null)' : r.returned;
+    const td3 = document.createElement('td');
+    td3.textContent = label[r.klass] || r.klass;
+    td3.style.color = r.klass === 'correct_entry' ? 'var(--ok)' : (r.klass === 'wrong_valid_entry' ? 'var(--bad)' : 'var(--rust)');
+    const td4 = document.createElement('td');
+    td4.textContent = r.rule.class + (r.rule.reason ? ': ' + r.rule.reason : '');
+    td4.style.color = r.rule.action === 'accept' ? 'var(--ok)' : 'var(--bad)';
+    tr.append(td1, td2, td3, td4);
+    table.appendChild(tr);
+  }
+  wrap.appendChild(table);
+  const sum = document.createElement('table'); sum.className = 'q'; sum.style.marginTop = '18px';
+  const sh = document.createElement('tr');
+  for (const h of ['count','value']){ const th = document.createElement('th'); th.textContent = h; sh.appendChild(th); }
+  sum.appendChild(sh);
+  const srow = (k, v) => { const tr = document.createElement('tr'); const a = document.createElement('td'); a.textContent = k; const b = document.createElement('td'); b.className = 'n'; b.textContent = v; tr.append(a, b); return tr; };
+  sum.appendChild(srow('accepted by the rule', rec.counts.accepted));
+  sum.appendChild(srow('refused by the rule', rec.counts.refused));
+  sum.appendChild(srow('named the right entry', rec.counts.correct_entry + ' of ' + rec.rows.length));
+  sum.appendChild(srow('named a different valid entry', rec.counts.wrong_valid_entry));
+  sum.appendChild(srow('named something outside the catalog', rec.counts.non_catalog_name));
+  sum.appendChild(srow('no product field', rec.counts.no_product));
+  if (rec.control){
+    sum.appendChild(srow('control: full names accepted', rec.control.fullAccepted + ' of ' + rec.control.fullTotal));
+    sum.appendChild(srow('control: truth names refused against a paraphrase', rec.control.truthRefused + ' of ' + rec.control.truthTotal));
+  }
+  wrap.appendChild(sum);
+  $('extract4Note').textContent = rec.verdictText;
+}
+
+async function runExtract4(){
+  const btn = $('runBtn'); btn.disabled = true;
+  $('errorBox').innerHTML = '';
+  state.phase = 'extract4';
+  let where = 'start-up';
+  try {
+    const env = await probe();
+    const pins = await verifyPins();
+    where = 'addendum check';
+    const addRes = await fetch(EXTRACT4.addendum, { cache:'no-store' });
+    if (!addRes.ok) throw new Error('The paraphrased-listing addendum could not be loaded (HTTP ' + addRes.status + '). Nothing was run.');
+    const addSha = await sha256Hex(await addRes.arrayBuffer());
+    if (addSha !== EXTRACT4.addendumSha256) throw new Error('The paraphrased-listing addendum does not match the committed file (page ' + EXTRACT4.addendumSha256.slice(0,10) + '…, file ' + addSha.slice(0,10) + '…). Nothing was run.');
+    const addendum = JSON.parse(new TextDecoder().decode(await addRes.arrayBuffer()));
+    const items = addendum.items;
+    const catalog = BIG_CATALOG.slice();
+    const control = { fullTotal:0, fullAccepted:0, truthTotal:0, truthRefused:0 };
+    for (const it of items){
+      const asFull = r1Decide({ product: it.truth.product }, { text: it.truth.product }, catalog);
+      control.fullTotal++; if (asFull.action === 'accept') control.fullAccepted++;
+      const asTruth = r1Decide({ product: it.truth.product }, it, catalog);
+      control.truthTotal++; if (asTruth.action !== 'accept') control.truthRefused++;
+    }
+    const { Wllama } = await import(ENGINE.module);
+    where = MODELS[EXTRACT4.model].name + ' load';
+    setRunState(MODELS[EXTRACT4.model].name + ' · loading');
+    const cold = await loadOnce(Wllama, MODELS[EXTRACT4.model], p => setRunState(MODELS[EXTRACT4.model].name + ' · load ' + Math.round(p * 100) + '%'));
+    const rows = [];
+    for (const item of items){
+      where = item.id;
+      const messages = [
+        { role:'system', content:'You extract fields from text. Reply with one JSON object with exactly the keys product, price, model_number. Use null for a field the text does not state. product must be exactly one entry from the catalog given. No other text.' },
+        { role:'user', content:'Catalog:\n' + catalog.map(n => '- ' + n).join('\n') + '\n\nText: ' + item.text }
+      ];
+      let text = '', parsed = null, err = null;
+      try {
+        text = await new Promise(async (resolve, reject) => {
+          let acc = '';
+          try {
+            const opts = { messages, max_tokens: EXTRACT4.max_tokens, temperature: EXTRACT4.temperature, top_k: EXTRACT4.top_k, top_p: EXTRACT4.top_p, seed: EXTRACT4.seed, stream: true, onData: (chunk) => { const d = chunk && chunk.choices && chunk.choices[0] && chunk.choices[0].delta && chunk.choices[0].delta.content; if (d) acc += d; } };
+            try { await cold.engine.createChatCompletion({ ...opts, chat_template_kwargs: { enable_thinking: false } }); } catch (e) { await cold.engine.createChatCompletion(opts); }
+            resolve(acc);
+          } catch (e) { reject(e); }
+        });
+      } catch (e) { err = String(e && e.message ? e.message : e); }
+      if (!err){
+        const m = text.match(/\{[\s\S]*\}/);
+        if (m){ try { parsed = JSON.parse(m[0]); } catch (e) { err = 'not valid JSON'; } } else err = 'no JSON object';
+      }
+      const returned = parsed && typeof parsed.product === 'string' ? parsed.product : null;
+      const rule = err ? { action:'reject', class:'no_record', reason:err } : r1Decide(parsed, item, catalog);
+      const klass = classifyReturn4(returned, item.truth, catalog);
+      rows.push({ id:item.id, text:item.text, truth:item.truth, output:text, parsed, returned, klass, rule, error:err });
+      const counts = countRows4(rows);
+      renderExtract4({ rows, counts, control, verdictText: 'Running…' });
+      setRunState('paraphrased · ' + item.id + '/' + items.length + ' · right ' + counts.correct_entry + ' · wrong valid ' + counts.wrong_valid_entry + ' · accepted ' + counts.accepted);
+    }
+    try { cold.engine.exit(); } catch (e) {}
+    const counts = countRows4(rows);
+    const verdict = decideExtract4(counts, control, rows);
+    const record = {
+      lab:'EDGE//AI Benchmark Lab', kind:'extract-paraphrased', plan_id: pins.plan.plan_id, plan_sha256: pins.planSha256,
+      addendum: { file: EXTRACT4.addendum, sha256: addSha },
+      engine: { name:'wllama', version: ENGINE.version, wasm_sha256: pins.wasmSha256, runtime: CFG.id, config: CFG.label, threads: CFG.nThreads, n_ctx: N_CTX },
+      model: MODELS[EXTRACT4.model].name, sampling: EXTRACT4, env,
+      catalog, items: items.length, rows, control, counts, verdict,
+      finishedAt: new Date().toISOString()
+    };
+    window.lab.results = record;
+    $('raw').textContent = JSON.stringify(record, null, 2);
+    try { localStorage.setItem('edgeai-lab-extract4-' + PLAN_ID, JSON.stringify(record)); } catch (e) {}
+    $('saveBtn').disabled = false;
+    renderExtract4({ rows, counts, control, verdictText: verdict.text });
+    state.phase = 'done';
+    setRunState('Paraphrased run done. ' + verdict.short);
+  } catch (e){
+    state.phase = 'error';
+    const msg = String(e && e.message ? e.message : e);
+    showError('The paraphrased run stopped.', msg);
+    setRunState('Stopped at ' + where + ': ' + msg + ' Items completed before that are in the table above.');
+  } finally { btn.disabled = false; }
+}
+
 function countRows3(rows){
   const c = { truncated:0, ambiguous_refused:0, resolved:0, wrong_resolutions:0, exact:0, other_refused:0, corrupted_in_accepted:0 };
   for (const r of rows){
@@ -1666,6 +1845,8 @@ function renderHarness(env){
         ? 'Press Run extractor round. It extracts three fields from forty constructed listings, validates every record, and reports the corrupted-field rate in what the validator accepts.'
         : isX2
           ? 'Press Run ambiguity round. It extracts from twelve shared-prefix listings and reports how the rule handled a prefix that matches more than one catalog entry.'
+          : modeWant === 'extract4'
+            ? 'Press Run paraphrased round. It extracts from twenty descriptions that never name the product, against a 24-entry catalog, and reports whether the model named the right entry and whether a name-containment rule could verify any of them.'
           : isX3
             ? 'Press Run real-catalog round. It extracts from twenty listings against a 24-entry catalog and reports whether the rule ever accepted a field that is not the entry its listing named.'
             : 'Press Run comparison. It measures both models on the same five tasks.',
@@ -1696,7 +1877,7 @@ $('saveBtn').addEventListener('click', () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 });
 
-$('runBtn').addEventListener('click', () => { MODE === 'sweep' ? runSweep() : MODE === 'quality' ? runQuality() : MODE === 'extract' ? runExtract() : MODE === 'extract2' ? runExtract2() : MODE === 'extract3' ? runExtract3() : run(); });
+$('runBtn').addEventListener('click', () => { MODE === 'extract4' ? runExtract4() : MODE === 'sweep' ? runSweep() : MODE === 'quality' ? runQuality() : MODE === 'extract' ? runExtract() : MODE === 'extract2' ? runExtract2() : MODE === 'extract3' ? runExtract3() : run(); });
 probe();
 verifyPins().catch(e => { $('stamp').textContent = 'plan pin unavailable: ' + (e && e.message ? e.message : e); });
 const AUTO = new URLSearchParams(location.search).get('autorun');
@@ -1704,9 +1885,12 @@ const MODE_WANT = new URLSearchParams(location.search).get('mode');
 const MODE = (AUTO === 'sweep' || MODE_WANT === 'sweep') ? 'sweep'
   : ((AUTO === 'quality' || MODE_WANT === 'quality') ? 'quality'
   : ((AUTO === 'extract' || MODE_WANT === 'extract') ? 'extract'
-  : ((AUTO === 'extract2' || MODE_WANT === 'extract2') ? 'extract2'
-  : ((AUTO === 'extract3' || MODE_WANT === 'extract3') ? 'extract3' : 'compare'))));
-$('runBtn').textContent = MODE === 'sweep' ? 'Run sweep' : MODE === 'quality' ? 'Run quality round' : MODE === 'extract' ? 'Run extractor round' : MODE === 'extract2' ? 'Run ambiguity round' : MODE === 'extract3' ? 'Run real-catalog round' : 'Run comparison';
+  : ((AUTO === 'extract4' || MODE_WANT === 'extract4') ? 'extract4' : ((AUTO === 'extract2' || MODE_WANT === 'extract2') ? 'extract2'
+  : ((AUTO === 'extract3' || MODE_WANT === 'extract3') ? 'extract3' : 'compare')))));
+$('runBtn').textContent = MODE === 'extract4' ? 'Run paraphrased round' : MODE === 'sweep' ? 'Run sweep' : MODE === 'quality' ? 'Run quality round' : MODE === 'extract' ? 'Run extractor round' : MODE === 'extract2' ? 'Run ambiguity round' : MODE === 'extract3' ? 'Run real-catalog round' : 'Run comparison';
+if (MODE === 'extract4'){
+  $('sampDd').textContent = 'temp 0 · top_k 1 · seed 7 · ' + EXTRACT4.max_tokens + ' max tokens · 20 paraphrased listings that never name the entry · model ' + MODELS[EXTRACT4.model].name;
+}
 if (MODE === 'extract3'){
   $('sampDd').textContent = 'temp 0 · top_k 1 · seed 7 · ' + EXTRACT3.max_tokens + ' max tokens · 20 listings on a 24-entry catalog · model ' + MODELS[EXTRACT3.model].name;
 }
