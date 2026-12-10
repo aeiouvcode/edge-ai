@@ -4,6 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>EDGE//AI — Benchmark Lab</title>
+<script>
+(function(){
+  if (!('serviceWorker' in navigator)) return;
+  navigator.serviceWorker.register('sw.js').then(function(){
+    if (!self.crossOriginIsolated && !sessionStorage.getItem('coiReloaded')){
+      sessionStorage.setItem('coiReloaded', '1');
+      location.reload();
+    }
+  }).catch(function(){});
+})();
+</script>
 <meta name="theme-color" content="#F4F1EA">
 <style>
   :root{
@@ -95,6 +106,11 @@
     <dt>Model A</dt><dd id="mA">Qwen3-1.7B Q8_0 <em>· 1.83 GB · phone floor candidate</em></dd>
     <dt>Model B</dt><dd id="mB">Qwen3-4B Q4_K_M <em>· 2.50 GB · quality candidate</em></dd>
     <dt>Engine</dt><dd>wllama 3.13.0, WASM only, <span class="m" id="wasmPin">wasm pinned</span></dd>
+    <dt>Config</dt><dd><select id="cfg" style="font:inherit; padding:6px 8px; border:1px solid var(--rule); background:var(--paper); color:var(--ink)">
+      <option value="st">wasm, single thread</option>
+      <option value="mt">wasm, threads (needs cross-origin isolation)</option>
+      <option value="gpu">webgpu (all layers offloaded)</option>
+    </select> <span id="cfgNote" class="m" style="font-size:11px"></span></dd>
     <dt>Sampling</dt><dd>temp 0 · top_k 1 · seed 7 · 96 max tokens</dd>
     <dt>Metrics</dt><dd>accuracy /5 · cold load · second load (cache-miss marked *) · time to first token · decode tok/s · peak heap</dd>
   </dl>
@@ -120,6 +136,12 @@
 </section>
 
 <div id="errorBox"></div>
+
+<section id="conclusion">
+  <hr>
+  <h2>What the last committed run says</h2>
+  <p class="verdict" id="concl">Reading the committed record…</p>
+</section>
 
 <section id="harness">
   <hr>
@@ -160,6 +182,15 @@ const PLANS = {
       B: { id:'B', name:'Qwen3-4B Q4_K_M',  url:'https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q4_K_M.gguf', bytes:2497280256 }
     }
   },
+  '003': {
+    file: 'preregistration-003.json',
+    pin: '84d846ee3572adcfce8d32c9bb1c50040a4fbdc69734fccb05ddf7524c43d839',
+    roleB: 'smallest Qwen3 that fits with room to spare',
+    models: {
+      A: { id:'A', name:'Qwen3-1.7B Q8_0', url:'https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q8_0.gguf', bytes:1834426016 },
+      B: { id:'B', name:'Qwen3-0.6B Q8_0', url:'https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q8_0.gguf', bytes:639446688 }
+    }
+  },
   '002': {
     file: 'preregistration-002.json',
     pin: 'e5ccbebf0ba224d5d35bfec0b4295563d2a5c3edf92057ca0555120c65e1c2c0',
@@ -170,13 +201,26 @@ const PLANS = {
     }
   }
 };
-const PLAN_ID = new URLSearchParams(location.search).get('plan') === '002' ? '002' : '001';
+const PLAN_WANT = new URLSearchParams(location.search).get('plan');
+const PLAN_ID = (PLAN_WANT === '002' || PLAN_WANT === '003') ? PLAN_WANT : '001';
 const PLAN = PLANS[PLAN_ID];
-const PINNED_PLAN_ID = PLAN_ID === '002' ? 'bench-002' : 'bench-001';
+const PINNED_PLAN_ID = 'bench-' + PLAN_ID;
 const MODELS = PLAN.models;
 const PREREG_SHA256 = PLAN.pin;
 
 const SAMPLING = { temperature:0, top_k:1, top_p:1, seed:7, max_tokens:96 };
+const CONFIGS = {
+  st:  { id:'st',  label:'wasm, single thread', nThreads:1, nGpuLayers:0 },
+  mt:  { id:'mt',  label:'wasm, threads', nThreads:Math.max(1, navigator.hardwareConcurrency || 1), nGpuLayers:0 },
+  gpu: { id:'gpu', label:'webgpu', nThreads:Math.max(1, navigator.hardwareConcurrency || 1), nGpuLayers:999 }
+};
+function pickConfig(){
+  const want = new URLSearchParams(location.search).get('config');
+  if (want && CONFIGS[want]) return CONFIGS[want];
+  if (self.crossOriginIsolated && (navigator.hardwareConcurrency || 1) > 1) return CONFIGS.mt;
+  return CONFIGS.st;
+}
+let CFG = pickConfig();
 const N_CTX = 512, N_BATCH = 256;
 
 const TASKS = [
@@ -260,6 +304,8 @@ async function probe(){
     at: new Date().toISOString()
   };
   renderHarness(env);
+  renderConfig();
+  renderConclusion();
   $('env').textContent = 'Env · ' + (navigator.userAgent.match(/Chrome\/[\d.]+/) || ['browser ?'])[0]
     + ' · cores ' + (env.cores ?? '?')
     + ' · webgpu ' + env.webgpu
@@ -303,8 +349,9 @@ async function loadOnce(Wllama, model, onPct){
   let downloaded = 0, total = model.bytes;
   const t0 = performance.now();
   await engine.loadModelFromUrl(model.url, {
-    n_ctx: N_CTX, n_batch: N_BATCH, n_gpu_layers: 0,
-    n_threads: navigator.hardwareConcurrency || 4,
+    n_ctx: N_CTX, n_batch: N_BATCH,
+    n_gpu_layers: CFG.nGpuLayers,
+    n_threads: CFG.nThreads,
     useCache: true,
     progressCallback: ({ loaded, total: tot }) => {
       if (tot) total = tot;
@@ -521,7 +568,7 @@ async function run(){
     const verdict = (results.A && results.B) ? decide(results) : null;
     const record = {
       lab: 'EDGE//AI Benchmark Lab', plan_id: pins.plan.plan_id,
-      plan_sha256: pins.planSha256, engine: { name:'wllama', version: ENGINE.version, wasm_sha256: pins.wasmSha256, wasm_bytes: pins.wasmBytes, runtime:'wasm', n_gpu_layers:0, n_ctx:N_CTX, n_batch:N_BATCH, threads: navigator.hardwareConcurrency || 4 },
+      plan_sha256: pins.planSha256, engine: { name:'wllama', version: ENGINE.version, wasm_sha256: pins.wasmSha256, wasm_bytes: pins.wasmBytes, runtime: CFG.id, config: CFG.label, n_gpu_layers: CFG.nGpuLayers, n_ctx: N_CTX, n_batch: N_BATCH, threads: CFG.nThreads },
       env, sampling: SAMPLING, results, verdict, finishedAt: new Date().toISOString()
     };
     window.lab.results = record;
@@ -535,7 +582,7 @@ async function run(){
       $('verdict').appendChild(line);
       const why = document.createElement('span');
       why.className = 'why';
-      why.textContent = 'Rule applied as registered: 3.0 tok/s floor, accuracy first, speed as tiebreak. Measured on ' + (env.ua.match(/Chrome\/[\d.]+/) || ['this browser'])[0] + ' with ' + (env.cores ?? '?') + ' cores and WebGPU ' + env.webgpu + '. This is a WASM desktop-class run unless you are reading it on the phone that ran it.';
+      why.textContent = 'Rule applied as registered: 3.0 tok/s floor, accuracy first, speed as tiebreak. Environment: ' + ((env.ua.match(/Chrome\/[\d.]+/) || ['this browser'])[0]) + ', ' + (env.cores ?? '?') + ' cores, ' + CFG.label + ', WebGPU ' + env.webgpu + ', cross-origin isolated ' + env.crossOriginIsolated + '. These numbers describe this machine on this execution path. They are not phone numbers and they are not comparable to a run on another machine or another config.';
       $('verdict').appendChild(why);
       $('verdictSection').classList.remove('hide');
     }
@@ -572,6 +619,33 @@ function restoreLastRun(){
     }
     setRunState('Showing the last run in this browser. Press Run to measure again.');
   } catch (e) {}
+}
+
+async function renderConclusion(){
+  try {
+    const res = await fetch('results/bench-002-2026-12-10.json', { cache:'no-store' });
+    if (!res.ok) return;
+    const rec = await res.json();
+    const a = rec.results.A, b = rec.results.B, env = rec.env;
+    const secs = (ms) => (ms / 1000).toFixed(1);
+    const answer = Math.round(40 / b.decodeTokSMedian + b.ttftMsMedian / 1000);
+    $('concl').textContent = 'On ' + env.cores + ' cores, single-threaded WASM: ' + b.model + ' decodes at ' + b.decodeTokSMedian
+      + ' tok/s and waits ' + secs(b.ttftMsMedian) + ' s for its first token, and ' + a.model + ' decodes at ' + a.decodeTokSMedian
+      + ' tok/s and waits ' + secs(a.ttftMsMedian) + ' s. A 40-token answer on the faster of the two therefore takes about ' + answer
+      + ' s from press to finish. That is this container on the single-thread path, not a phone, and not the threaded or WebGPU paths, which are what the next plan measures.';
+  } catch (e) {}
+}
+
+function renderConfig(){
+  const sel = $('cfg');
+  sel.value = CFG.id;
+  const note = self.crossOriginIsolated ? 'cross-origin isolated' : 'not isolated: threads unavailable';
+  $('cfgNote').textContent = '· ' + CFG.nThreads + ' thread' + (CFG.nThreads === 1 ? '' : 's') + ' · ' + note;
+  sel.onchange = () => {
+    CFG = CONFIGS[sel.value] || CONFIGS.st;
+    renderConfig();
+    setRunState('Config set to ' + CFG.label + '. Press Run.');
+  };
 }
 
 function renderHarness(env){

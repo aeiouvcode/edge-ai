@@ -1,0 +1,38 @@
+{
+  "lab": "EDGE//AI Benchmark Lab",
+  "plan_id": "bench-003",
+  "frozen_at": "2026-12-10T19:35:00+05:30",
+  "supersedes": "bench-002 (complete: both models measured, single-thread WASM only)",
+  "why_this_plan": "bench-002 established that on 2 cores, single-threaded, the faster model decodes at 3.28 tok/s and the slower at 1.24. At that rate a 40-token answer takes about 12 s after a 9 s wait, which is not a conversational product. Model choice cannot fix that, because the bottleneck is the execution path, not the weights. This plan therefore stops ranking models and measures the same two models on the same five tasks under three execution paths: single-thread WASM (the bench-002 baseline), threaded WASM on a cross-origin isolated origin, and WebGPU with every layer offloaded.",
+  "question": "Do threads and WebGPU change the order of magnitude of on-device decode rate, or only the percentage?",
+  "configs": {
+    "st":  { "label": "wasm, single thread", "n_threads": 1, "n_gpu_layers": 0, "requires": "nothing" },
+    "mt":  { "label": "wasm, threads", "n_threads": "navigator.hardwareConcurrency", "n_gpu_layers": 0, "requires": "crossOriginIsolated true, delivered by the page's service worker" },
+    "gpu": { "label": "webgpu", "n_threads": "navigator.hardwareConcurrency", "n_gpu_layers": 999, "requires": "a WebGPU adapter; all layers offloaded" }
+  },
+  "models": {
+    "A": { "name": "Qwen3-1.7B Q8_0", "url": "https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q8_0.gguf", "bytes": 1834426016 },
+    "B": { "name": "Qwen3-0.6B Q8_0", "url": "https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q8_0.gguf", "bytes": 639446688 }
+  },
+  "tasks": "identical to bench-002: arith, capital, json, count, logic, same prompts, same expected answers, temperature 0, top_k 1, seed 7, max 96 tokens",
+  "metrics": {
+    "decode_tok_s": "median over 5 tasks of (content tokens - 1) / (last token time - first token time)",
+    "ttft_ms": "median over 5 tasks, request start to first content token",
+    "cold_load_ms": "first load of that model in that browser profile",
+    "second_load_ms": "the same load run again after exit(); cache reuse inferred from timing, not from a byte counter",
+    "accuracy": "tasks passed / 5",
+    "answer_time_s": "40 / decode_tok_s + ttft_ms / 1000, the time a 40-token answer takes end to end"
+  },
+  "thresholds_set_before_the_run": [
+    "Threads change the order of magnitude if the 0.6B model's decode rate on the threaded path is at least 2x its single-thread rate of 3.28 tok/s, that is >= 6.56 tok/s.",
+    "WebGPU changes the order of magnitude if the 1.7B model decodes at >= 8.0 tok/s on the GPU path.",
+    "If neither threshold is met, the product is a demo of on-device inference and must be described as one, not as a fast local assistant.",
+    "Answer time under 3 s for a 40-token answer is the conversational bar; report it either way."
+  ],
+  "known_limits": [
+    "Two cores. A phone may have more or fewer, and its cores are not the same cores.",
+    "A WebGPU adapter in this container is not a phone GPU: phone GPUs are weaker and their drivers differ.",
+    "Threads and WebGPU measured here bound what is possible, not what a specific phone will do.",
+    "Five fixed-answer tasks remains a coarse accuracy discriminator."
+  ]
+}
