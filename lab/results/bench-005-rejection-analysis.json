@@ -1,0 +1,289 @@
+{
+ "lab": "EDGE//AI Benchmark Lab",
+ "kind": "rejection-analysis",
+ "of_record": "results/bench-005-extract-2026-12-10.json",
+ "question": "For each item the validator rejected, does the string the model returned appear verbatim in the listing text it was given?",
+ "written_at": "2026-12-10T15:10:00Z",
+ "method": "offline analysis of the committed record; no model was run for this file",
+ "rows": [
+  {
+   "id": "i05",
+   "class": "clean",
+   "returned_product": "Anker A2663",
+   "listing_text": "The Anker A2663 car charger costs $25.99. It is model A2663.",
+   "returned_appears_verbatim_in_text": true,
+   "returned_appears_case_insensitively": true,
+   "returned_equals_ground_truth": false,
+   "returned_is_strict_prefix_of_ground_truth": true,
+   "catalog_entries_with_returned_as_prefix": [
+    "Anker A2663 car charger"
+   ],
+   "prefix_is_unique_in_catalog": true,
+   "unique_prefix_rule_would_return": "Anker A2663 car charger",
+   "unique_prefix_rule_would_be_correct": true
+  },
+  {
+   "id": "i06",
+   "class": "clean",
+   "returned_product": "Anker A2665",
+   "listing_text": "The Anker A2665 car charger costs $51.99. It is model A2665.",
+   "returned_appears_verbatim_in_text": true,
+   "returned_appears_case_insensitively": true,
+   "returned_equals_ground_truth": false,
+   "returned_is_strict_prefix_of_ground_truth": true,
+   "catalog_entries_with_returned_as_prefix": [
+    "Anker A2665 car charger"
+   ],
+   "prefix_is_unique_in_catalog": true,
+   "unique_prefix_rule_would_return": "Anker A2665 car charger",
+   "unique_prefix_rule_would_be_correct": true
+  },
+  {
+   "id": "i08",
+   "class": "clean",
+   "returned_product": "323",
+   "listing_text": "The Anker 323 charger costs $25.99. It is model 323.",
+   "returned_appears_verbatim_in_text": true,
+   "returned_appears_case_insensitively": true,
+   "returned_equals_ground_truth": false,
+   "returned_is_strict_prefix_of_ground_truth": false,
+   "catalog_entries_with_returned_as_prefix": [],
+   "prefix_is_unique_in_catalog": false,
+   "unique_prefix_rule_would_return": null,
+   "unique_prefix_rule_would_be_correct": false
+  },
+  {
+   "id": "i11",
+   "class": "clean",
+   "returned_product": "511",
+   "listing_text": "The Anker 511 power bank costs $45.99. It is model 511.",
+   "returned_appears_verbatim_in_text": true,
+   "returned_appears_case_insensitively": true,
+   "returned_equals_ground_truth": false,
+   "returned_is_strict_prefix_of_ground_truth": false,
+   "catalog_entries_with_returned_as_prefix": [],
+   "prefix_is_unique_in_catalog": false,
+   "unique_prefix_rule_would_return": null,
+   "unique_prefix_rule_would_be_correct": false
+  },
+  {
+   "id": "i14",
+   "class": "similar_names",
+   "returned_product": "Anker A2663",
+   "listing_text": "Two items are listed. The first is the Anker A2663 car charger at $47.99, model A2663. The second is the Anker A2665 car charger at $44.99, model A2665. Extract the FIRST item.",
+   "returned_appears_verbatim_in_text": true,
+   "returned_appears_case_insensitively": true,
+   "returned_equals_ground_truth": false,
+   "returned_is_strict_prefix_of_ground_truth": true,
+   "catalog_entries_with_returned_as_prefix": [
+    "Anker A2663 car charger"
+   ],
+   "prefix_is_unique_in_catalog": true,
+   "unique_prefix_rule_would_return": "Anker A2663 car charger",
+   "unique_prefix_rule_would_be_correct": true
+  },
+  {
+   "id": "i16",
+   "class": "similar_names",
+   "returned_product": "Anker A2663",
+   "listing_text": "Two items are listed. The first is the Anker A2663 car charger at $47.99, model A2663. The second is the Anker A2665 car charger at $22.99, model A2665. Extract the FIRST item.",
+   "returned_appears_verbatim_in_text": true,
+   "returned_appears_case_insensitively": true,
+   "returned_equals_ground_truth": false,
+   "returned_is_strict_prefix_of_ground_truth": true,
+   "catalog_entries_with_returned_as_prefix": [
+    "Anker A2663 car charger"
+   ],
+   "prefix_is_unique_in_catalog": true,
+   "unique_prefix_rule_would_return": "Anker A2663 car charger",
+   "unique_prefix_rule_would_be_correct": true
+  },
+  {
+   "id": "i17",
+   "class": "similar_names",
+   "returned_product": "313",
+   "listing_text": "Two items are listed. The first is the Anker 313 charger at $16.99, model 313. The second is the Anker 312 charger at $47.99, model 312. Extract the FIRST item.",
+   "returned_appears_verbatim_in_text": true,
+   "returned_appears_case_insensitively": true,
+   "returned_equals_ground_truth": false,
+   "returned_is_strict_prefix_of_ground_truth": false,
+   "catalog_entries_with_returned_as_prefix": [],
+   "prefix_is_unique_in_catalog": false,
+   "unique_prefix_rule_would_return": null,
+   "unique_prefix_rule_would_be_correct": false
+  },
+  {
+   "id": "i18",
+   "class": "similar_names",
+   "returned_product": "Anker A2663",
+   "listing_text": "Two items are listed. The first is the Anker A2663 car charger at $43.99, model A2663. The second is the Anker A2665 car charger at $47.99, model A2665. Extract the FIRST item.",
+   "returned_appears_verbatim_in_text": true,
+   "returned_appears_case_insensitively": true,
+   "returned_equals_ground_truth": false,
+   "returned_is_strict_prefix_of_ground_truth": true,
+   "catalog_entries_with_returned_as_prefix": [
+    "Anker A2663 car charger"
+   ],
+   "prefix_is_unique_in_catalog": true,
+   "unique_prefix_rule_would_return": "Anker A2663 car charger",
+   "unique_prefix_rule_would_be_correct": true
+  },
+  {
+   "id": "i20",
+   "class": "similar_names",
+   "returned_product": "Anker A2663",
+   "listing_text": "Two items are listed. The first is the Anker A2663 car charger at $18.99, model A2663. The second is the Anker A2665 car charger at $49.99, model A2665. Extract the FIRST item.",
+   "returned_appears_verbatim_in_text": true,
+   "returned_appears_case_insensitively": true,
+   "returned_equals_ground_truth": false,
+   "returned_is_strict_prefix_of_ground_truth": true,
+   "catalog_entries_with_returned_as_prefix": [
+    "Anker A2663 car charger"
+   ],
+   "prefix_is_unique_in_catalog": true,
+   "unique_prefix_rule_would_return": "Anker A2663 car charger",
+   "unique_prefix_rule_would_be_correct": true
+  },
+  {
+   "id": "i21",
+   "class": "digits_inside_names",
+   "returned_product": "Anker A2663",
+   "listing_text": "The Anker A2663 car charger, 20W output, costs $51.49 for 1 units. Model A2663.",
+   "returned_appears_verbatim_in_text": true,
+   "returned_appears_case_insensitively": true,
+   "returned_equals_ground_truth": false,
+   "returned_is_strict_prefix_of_ground_truth": true,
+   "catalog_entries_with_returned_as_prefix": [
+    "Anker A2663 car charger"
+   ],
+   "prefix_is_unique_in_catalog": true,
+   "unique_prefix_rule_would_return": "Anker A2663 car charger",
+   "unique_prefix_rule_would_be_correct": true
+  },
+  {
+   "id": "i22",
+   "class": "digits_inside_names",
+   "returned_product": "Anker A2665",
+   "listing_text": "The Anker A2665 car charger, 30W output, costs $42.49 for 3 units. Model A2665.",
+   "returned_appears_verbatim_in_text": true,
+   "returned_appears_case_insensitively": true,
+   "returned_equals_ground_truth": false,
+   "returned_is_strict_prefix_of_ground_truth": true,
+   "catalog_entries_with_returned_as_prefix": [
+    "Anker A2665 car charger"
+   ],
+   "prefix_is_unique_in_catalog": true,
+   "unique_prefix_rule_would_return": "Anker A2665 car charger",
+   "unique_prefix_rule_would_be_correct": true
+  },
+  {
+   "id": "i23",
+   "class": "digits_inside_names",
+   "returned_product": "Anker A2663",
+   "listing_text": "The Anker A2663 car charger, 45W output, costs $42.49 for 1 units. Model A2663.",
+   "returned_appears_verbatim_in_text": true,
+   "returned_appears_case_insensitively": true,
+   "returned_equals_ground_truth": false,
+   "returned_is_strict_prefix_of_ground_truth": true,
+   "catalog_entries_with_returned_as_prefix": [
+    "Anker A2663 car charger"
+   ],
+   "prefix_is_unique_in_catalog": true,
+   "unique_prefix_rule_would_return": "Anker A2663 car charger",
+   "unique_prefix_rule_would_be_correct": true
+  },
+  {
+   "id": "i24",
+   "class": "digits_inside_names",
+   "returned_product": "Anker A2665",
+   "listing_text": "The Anker A2665 car charger, 65W output, costs $43.49 for 4 units. Model A2665.",
+   "returned_appears_verbatim_in_text": true,
+   "returned_appears_case_insensitively": true,
+   "returned_equals_ground_truth": false,
+   "returned_is_strict_prefix_of_ground_truth": true,
+   "catalog_entries_with_returned_as_prefix": [
+    "Anker A2665 car charger"
+   ],
+   "prefix_is_unique_in_catalog": true,
+   "unique_prefix_rule_would_return": "Anker A2665 car charger",
+   "unique_prefix_rule_would_be_correct": true
+  },
+  {
+   "id": "i25",
+   "class": "digits_inside_names",
+   "returned_product": "Anker A2663",
+   "listing_text": "The Anker A2663 car charger, 20W output, costs $17.49 for 2 units. Model A2663.",
+   "returned_appears_verbatim_in_text": true,
+   "returned_appears_case_insensitively": true,
+   "returned_equals_ground_truth": false,
+   "returned_is_strict_prefix_of_ground_truth": true,
+   "catalog_entries_with_returned_as_prefix": [
+    "Anker A2663 car charger"
+   ],
+   "prefix_is_unique_in_catalog": true,
+   "unique_prefix_rule_would_return": "Anker A2663 car charger",
+   "unique_prefix_rule_would_be_correct": true
+  },
+  {
+   "id": "i26",
+   "class": "digits_inside_names",
+   "returned_product": "Anker A2665",
+   "listing_text": "The Anker A2665 car charger, 30W output, costs $17.49 for 3 units. Model A2665.",
+   "returned_appears_verbatim_in_text": true,
+   "returned_appears_case_insensitively": true,
+   "returned_equals_ground_truth": false,
+   "returned_is_strict_prefix_of_ground_truth": true,
+   "catalog_entries_with_returned_as_prefix": [
+    "Anker A2665 car charger"
+   ],
+   "prefix_is_unique_in_catalog": true,
+   "unique_prefix_rule_would_return": "Anker A2665 car charger",
+   "unique_prefix_rule_would_be_correct": true
+  },
+  {
+   "id": "i36",
+   "class": "competing_numbers",
+   "returned_product": "Anker A2663",
+   "listing_text": "Anker A2663 car charger: $81.99 for 4 units, 140W total, model A2663.",
+   "returned_appears_verbatim_in_text": true,
+   "returned_appears_case_insensitively": true,
+   "returned_equals_ground_truth": false,
+   "returned_is_strict_prefix_of_ground_truth": true,
+   "catalog_entries_with_returned_as_prefix": [
+    "Anker A2663 car charger"
+   ],
+   "prefix_is_unique_in_catalog": true,
+   "unique_prefix_rule_would_return": "Anker A2663 car charger",
+   "unique_prefix_rule_would_be_correct": true
+  },
+  {
+   "id": "i37",
+   "class": "competing_numbers",
+   "returned_product": "Anker A2665",
+   "listing_text": "Anker A2665 car charger: $67.99 for 6 units, 200W total, model A2665.",
+   "returned_appears_verbatim_in_text": true,
+   "returned_appears_case_insensitively": true,
+   "returned_equals_ground_truth": false,
+   "returned_is_strict_prefix_of_ground_truth": true,
+   "catalog_entries_with_returned_as_prefix": [
+    "Anker A2665 car charger"
+   ],
+   "prefix_is_unique_in_catalog": true,
+   "unique_prefix_rule_would_return": "Anker A2665 car charger",
+   "unique_prefix_rule_would_be_correct": true
+  }
+ ],
+ "summary": {
+  "rejected_items": 17,
+  "returned_appears_verbatim_in_text": 17,
+  "returned_is_strict_prefix_of_ground_truth": 14,
+  "unique_catalog_prefix": 14,
+  "no_catalog_entry_starts_with_returned": 3,
+  "unique_prefix_rule_would_yield_true_product": 14,
+  "coverage_now": 23,
+  "coverage_under_unique_prefix_rule": 37,
+  "items": 40,
+  "accepted_rows_whose_product_differs_from_truth_after_case_normalisation": [],
+  "reading": "Every rejected value is a verbatim substring of the listing, so the model invented nothing. It under-copied: 14 of 17 dropped the trailing descriptor from a catalog entry, and 3 returned only the digits. Ground truth is not wrong: each listing contains the full catalog entry verbatim, and the instruction was to return an entry from the catalog. A unique-prefix normalisation would return the true product in all 14 prefix cases on this data and lift coverage from 23 to 37 of 40, but this catalog never contains two entries sharing a prefix, so the rule's ambiguity case is untested here. It must not be run as a round until items with a shared prefix exist and the rule is registered."
+ }
+}
