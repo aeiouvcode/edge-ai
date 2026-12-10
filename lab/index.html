@@ -137,6 +137,13 @@
 
 <div id="errorBox"></div>
 
+<section id="sweep" class="hide">
+  <hr>
+  <h2>Execution paths, one model, same cache</h2>
+  <div class="cols" id="sweepCols"></div>
+  <p class="rule-note" id="sweepNote"></p>
+</section>
+
 <section id="conclusion">
   <hr>
   <h2>What the last committed run says</h2>
@@ -621,6 +628,96 @@ function restoreLastRun(){
   } catch (e) {}
 }
 
+const SWEEP_ROWS = [
+  ['Decode tok/s', r => r.decodeTokSMedian === null ? '—' : r.decodeTokSMedian.toFixed(2)],
+  ['First token ms', r => r.ttftMsMedian === null ? '—' : r.ttftMsMedian],
+  ['Cold load s', r => (r.coldLoadMs / 1000).toFixed(1)],
+  ['2nd load s', r => (r.warmLoadMs / 1000).toFixed(1)],
+  ['Accuracy', r => r.accuracy + '/' + r.total],
+  ['Answer time s', r => r.decodeTokSMedian ? (40 / r.decodeTokSMedian + r.ttftMsMedian / 1000).toFixed(1) : '—']
+];
+
+function renderSweep(out, modelId){
+  const ids = ['st','mt','gpu'].filter(c => out[c]);
+  const cols = $('sweepCols');
+  cols.innerHTML = '';
+  const head = document.createElement('div'); head.className = 'h'; head.textContent = MODELS[modelId].name;
+  cols.appendChild(head);
+  for (const c of ids){
+    const h = document.createElement('div'); h.className = 'h a'; h.textContent = CONFIGS[c].label;
+    cols.appendChild(h);
+  }
+  for (const [label, fmt] of SWEEP_ROWS){
+    const row = document.createElement('div'); row.className = 'row';
+    const k = document.createElement('div'); k.className = 'k'; k.textContent = label;
+    row.appendChild(k);
+    for (const c of ids){
+      const v = document.createElement('div'); v.className = 'va'; v.textContent = fmt(out[c]);
+      row.appendChild(v);
+    }
+    cols.appendChild(row);
+  }
+  const st = out.st;
+  let note = '';
+  if (st && st.decodeTokSMedian){
+    const parts = [];
+    for (const c of ['mt','gpu']){
+      if (out[c] && out[c].decodeTokSMedian){
+        const ratio = out[c].decodeTokSMedian / st.decodeTokSMedian;
+        const needs = c === 'mt' ? 2.0 : 2.5;
+        parts.push(CONFIGS[c].label + ' is ' + ratio.toFixed(2) + 'x single-thread, ' + (ratio >= needs ? 'above' : 'below') + ' the pre-registered ' + needs + 'x');
+      }
+    }
+    const best = ids.map(c => out[c]).filter(r => r.decodeTokSMedian).sort((a,b) => b.decodeTokSMedian - a.decodeTokSMedian)[0];
+    const answer = (40 / best.decodeTokSMedian + best.ttftMsMedian / 1000);
+    note = parts.join('; ') + '. Best path here gives a 40-token answer in ' + answer.toFixed(1) + ' s end to end. The conversational bar is under 3 s, so this is ' + (answer / 3).toFixed(1) + 'x away from it.';
+  }
+  $('sweepNote').textContent = note;
+  $('sweep').classList.remove('hide');
+}
+
+async function runSweep(){
+  const btn = $('runBtn'); btn.disabled = true;
+  $('errorBox').innerHTML = '';
+  state.phase = 'sweep';
+  const params = new URLSearchParams(location.search);
+  const modelId = (params.get('models') || 'B').toUpperCase().charAt(0) === 'A' ? 'A' : 'B';
+  const want = (params.get('configs') || 'st,mt,gpu').split(',').map(x => x.trim()).filter(Boolean);
+  try {
+    const env = await probe();
+    const pins = await verifyPins();
+    const { Wllama } = await import(ENGINE.module);
+    const out = {};
+    const notes = [];
+    for (const c of want){
+      if (!CONFIGS[c]) continue;
+      if (c === 'mt' && !self.crossOriginIsolated){ notes.push('threads skipped: page is not cross-origin isolated'); continue; }
+      if (c === 'gpu' && env.webgpu !== 'adapter present'){ notes.push('webgpu skipped: no adapter'); continue; }
+      CFG = CONFIGS[c];
+      setRunState(MODELS[modelId].name + ' · ' + CFG.label);
+      out[c] = await runModel(Wllama, MODELS[modelId], (phase, pct) => setRunState(MODELS[modelId].name + ' · ' + CFG.label + ' · ' + phase + (pct > 0 && pct < 1 ? ' ' + Math.round(pct * 100) + '%' : '')));
+      out[c].config = c; out[c].threads = CFG.nThreads; out[c].nGpuLayers = CFG.nGpuLayers;
+      renderSweep(out, modelId);
+    }
+    const record = {
+      lab: 'EDGE//AI Benchmark Lab', plan_id: pins.plan.plan_id, kind: 'sweep',
+      plan_sha256: pins.planSha256, model: MODELS[modelId].name,
+      engine: { name:'wllama', version: ENGINE.version, wasm_sha256: pins.wasmSha256 },
+      env, sampling: SAMPLING, paths: out, notes, finishedAt: new Date().toISOString()
+    };
+    window.lab.results = record;
+    $('raw').textContent = JSON.stringify(record, null, 2);
+    try { localStorage.setItem('edgeai-lab-last-sweep-' + PLAN_ID, JSON.stringify(record)); } catch (e) {}
+    $('saveBtn').disabled = false;
+    state.phase = 'done';
+    setRunState('Sweep done.');
+  } catch (e){
+    state.phase = 'error';
+    showError('The sweep stopped.', String(e && e.message ? e.message : e));
+    setRunState('Stopped.');
+  } finally { btn.disabled = false; }
+}
+
 async function renderConclusion(){
   try {
     const res = await fetch('results/bench-002-2026-12-10.json', { cache:'no-store' });
@@ -632,7 +729,8 @@ async function renderConclusion(){
     $('concl').textContent = 'On ' + env.cores + ' cores, single-threaded WASM: ' + b.model + ' decodes at ' + b.decodeTokSMedian
       + ' tok/s and waits ' + secs(b.ttftMsMedian) + ' s for its first token, and ' + a.model + ' decodes at ' + a.decodeTokSMedian
       + ' tok/s and waits ' + secs(a.ttftMsMedian) + ' s. A 40-token answer on the faster of the two therefore takes about ' + answer
-      + ' s from press to finish. That is this container on the single-thread path, not a phone, and not the threaded or WebGPU paths, which are what the next plan measures.';
+      + ' s from press to finish. The conversational bar is under 3 s for that answer, so the single-thread path is about ' + (answer / 3).toFixed(1)
+      + 'x away from it: an order of magnitude, not a factor of two. That is this container on the single-thread path, not a phone; the threaded and WebGPU paths are what the next plan measures.';
   } catch (e) {}
 }
 
@@ -684,7 +782,8 @@ $('saveBtn').addEventListener('click', () => {
 $('runBtn').addEventListener('click', run);
 probe();
 verifyPins().catch(e => { $('stamp').textContent = 'plan pin unavailable: ' + (e && e.message ? e.message : e); });
-if (new URLSearchParams(location.search).get('autorun') === '1'){ run(); } else { restoreLastRun(); }
+const AUTO = new URLSearchParams(location.search).get('autorun');
+if (AUTO === 'sweep'){ runSweep(); } else if (AUTO === '1'){ run(); } else { restoreLastRun(); }
 </script>
 </body>
 </html>
