@@ -1,0 +1,52 @@
+{
+  "lab": "EDGE//AI Benchmark Lab",
+  "plan_id": "bench-001",
+  "plan_sha256": "58774b395fb53f372cb79dddd4006d974fdf8b32eaf6c830c68290e65a117132",
+  "run_at": "2026-12-10T13:29:32Z",
+  "status": "partial: model A measured, model B crashed the renderer at load",
+  "engine": {
+    "name": "wllama", "version": "3.13.0",
+    "wasm_sha256": "79ac5be917b71d50571a4f584436a9f6baf6b6e57719d094ed8bd950e9a65780",
+    "wasm_bytes": 10244628, "runtime": "wasm", "n_gpu_layers": 0,
+    "n_ctx": 512, "n_batch": 256, "threads": 8
+  },
+  "env": {
+    "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+    "cores": 8, "deviceMemoryGB": 4, "webgpu": "no adapter",
+    "crossOriginIsolated": false, "sharedArrayBuffer": false,
+    "viewport": "1911x988", "page": "https://aeiouvcode.github.io/edge-ai/lab/"
+  },
+  "sampling": { "temperature": 0, "top_k": 1, "top_p": 1, "seed": 7, "max_tokens": 96 },
+  "results": {
+    "A": {
+      "model": "Qwen3-1.7B Q8_0",
+      "file_bytes": 1834426016,
+      "accuracy": "3/5",
+      "cold_load_ms": 67952,
+      "cold_cache_hit": false,
+      "warm_load_ms": 30219,
+      "warm_cache_hit": false,
+      "ttft_ms_median": 26821,
+      "decode_tok_s_median": 1.26,
+      "peak_js_heap_mb": 23,
+      "note": "peak_js_heap_mb is the JS heap only; the weights live in the WASM linear memory and are not counted by performance.memory"
+    },
+    "B": {
+      "model": "Qwen3-4B Q4_K_M",
+      "file_bytes": 2497280256,
+      "accuracy": null,
+      "note": "Renderer process exited during download+load at 88% of 2.50 GB. The tab was recovered to about:blank; no tokens were generated. The container reports deviceMemory 4 GB, so a 2.50 GB Q4_K_M does not fit this machine's memory alongside the WASM runtime."
+    }
+  },
+  "verdict": {
+    "pick": null,
+    "text": "No phone-floor call: the rule needs both models measured, and B could not load on this machine.",
+    "rule_applied": "bench-001 decision rule, unchanged"
+  },
+  "honest_limits": [
+    "Cloud container: 8 cores, deviceMemory 4 GB, no WebGPU adapter, not cross-origin isolated, so single-thread WASM.",
+    "Absolute decode rate (1.26 tok/s) is far below the 12.69 tok/s measured on 2026-11-21 for a 3B model in this same cloud browser, so this container is much slower than that one was. Treat these as within-run numbers, not as a phone proxy.",
+    "Five fixed-answer tasks is a coarse accuracy discriminator.",
+    "B's failure is a memory ceiling finding, not a speed finding."
+  ]
+}
