@@ -1,0 +1,42 @@
+{
+  "plan_id": "bench-004",
+  "kind": "quality-sampling",
+  "supersedes": "the single-run accuracy figures in bench-002 and bench-003, which were taken at temperature 0 (greedy) and are therefore deterministic: one run and ten runs give the same answer at that setting",
+  "frozen_at": "2026-12-10T14:25:00Z",
+  "written_before": "any generation at a non-zero temperature",
+  "question": "Does the quality failure found in bench-002 survive sampling? Reported per task, not as a total out of five.",
+  "models": {
+    "A": { "name": "Qwen3-1.7B Q8_0", "bytes": 1834426016 },
+    "B": { "name": "Qwen3-0.6B Q8_0", "bytes": 639446688 }
+  },
+  "engine": "wllama 3.13.0, wasm with threads on the fastest valid execution path on this machine, n_ctx 512, n_batch 256",
+  "design": {
+    "reps_per_task_per_model": 10,
+    "temperature": 0.7,
+    "top_k": 40,
+    "top_p": 0.95,
+    "seeds": "1000 to 1009, one per rep, the same seeds for both models",
+    "max_tokens": 96,
+    "system_prompt": "Answer only what is asked. No preamble, no explanation.",
+    "tasks": "the same five prompts as bench-001, unchanged"
+  },
+  "task_classes": {
+    "capital": "recall",
+    "logic": "one-step inference",
+    "arith": "multi-step arithmetic",
+    "json": "constrained extraction",
+    "count": "tokenisation probe. The model sees tokens, not letters. Expected to fail for both models, reported separately, not scored into the assistant verdict."
+  },
+  "decision_rule": [
+    "A model is a chat candidate only if recall plus inference (capital and logic together) pass at least 16 of 20 runs, and arithmetic passes at least 5 of 10.",
+    "If exactly one model qualifies, that model is the base for a chat product and the other drops out of the phone floor.",
+    "If neither qualifies, chat on a phone at this size is not supported, and the recorded direction is on-device constrained extractors: the output is a short JSON object rather than prose.",
+    "If both qualify, the smaller model is the floor candidate and the larger the quality tier.",
+    "The count task is excluded from the assistant verdict and reported on its own as a tokenisation result."
+  ],
+  "what_this_cannot_show": [
+    "Nothing about speed. Speed was measured in bench-003 and is not re-measured here.",
+    "Nothing about a real phone. This runs on the lab machine.",
+    "Nothing about tasks beyond these five."
+  ]
+}

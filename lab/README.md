@@ -45,6 +45,28 @@ downloads the weights. `?models=A` or `?models=B` runs one model only.
 - Every run is kept in `localStorage` in the browser that ran it and can be
   committed under `results/`.
 
+## Quality round (`?plan=003&mode=quality`)
+
+The committed accuracy figures in `bench-002` and `bench-003` were taken at
+temperature 0, which is greedy and therefore deterministic: one run and ten runs
+give the same answer at that setting, so a single run cannot say how often a
+model gets a task right. `?mode=quality` re-runs the same five tasks ten times
+per model at temperature 0.7, top_k 40, top_p 0.95, seeds 1000-1009 (the same
+seeds for both models), 96 max tokens, and reports the pass rate per task rather
+than a total out of five. `preregistration-004.json` states the design, the task
+classes and the decision rule, and is pinned by SHA-256 in the page; the page
+refuses to run the quality round if the addendum does not hash to the pin.
+
+The pass rate is per task on purpose. The five tasks are not the same kind of
+question: recall (capital), one-step inference (logic), multi-step arithmetic,
+constrained extraction (json), and a tokenisation probe (letter count in
+"strawberry", where the model sees tokens and not letters). A model that can
+extract a JSON object but cannot count letters is a different product from one
+that can hold a conversation.
+
+Progress is written to `localStorage` after every generation, so a run that is
+interrupted keeps the generations it completed.
+
 ## History
 
 This lab is a fresh build written on 2026-12-10, not a continuation of the

@@ -29,7 +29,7 @@
     background:var(--paper); color:var(--ink);
     font:400 16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
     -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
-    padding:0 20px calc(96px + env(safe-area-inset-bottom));
+    padding:0 20px calc(150px + env(safe-area-inset-bottom));
     max-width:720px; margin:0 auto;
   }
   .brand{font:600 12px/1 var(--mono); letter-spacing:.18em; text-transform:uppercase; padding:28px 0 0; display:flex; align-items:baseline; gap:8px}
@@ -52,12 +52,22 @@
   .tasks li span:first-child{font-family:var(--mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink); min-width:64px}
   .rule-note{font-size:13px; color:var(--muted); margin:14px 0 0; padding-left:12px; border-left:2px solid var(--rust)}
   .runbar{position:fixed; left:0; right:0; bottom:0; background:rgba(244,241,234,.94); backdrop-filter:blur(10px); border-top:1px solid var(--rule); padding:12px 20px calc(12px + env(safe-area-inset-bottom)); z-index:20}
-  .runbar .inner{max-width:720px; margin:0 auto; display:flex; align-items:center; gap:14px}
+  .runbar .inner{max-width:720px; margin:0 auto; display:flex; align-items:flex-start; gap:14px}
   button{font:500 13px/1 var(--mono); letter-spacing:.1em; text-transform:uppercase; border:1px solid var(--ink); background:var(--ink); color:var(--paper); padding:14px 20px; cursor:pointer; border-radius:0}
   button:active{transform:translateY(1px)}
   button[disabled]{opacity:.4; cursor:default}
   button.ghost{background:transparent; color:var(--ink)}
-  .runstate{font:400 12px/1.4 var(--mono); color:var(--muted); flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .runstate{font:400 12px/1.4 var(--mono); color:var(--muted); flex:1; min-width:0; overflow-wrap:anywhere; max-height:5.6em; overflow:hidden}
+  .laburl{display:inline-block; margin-top:7px; font-family:var(--mono); font-size:12px; color:var(--rust); overflow-wrap:anywhere; word-break:break-all; text-decoration:underline; text-underline-offset:2px}
+  table.q{width:100%; border-collapse:collapse; font-size:13px}
+  table.q th{font:400 10px/1.3 var(--mono); letter-spacing:.1em; text-transform:uppercase; color:var(--muted); text-align:left; padding:0 10px 8px 0; border-bottom:1px solid var(--rule)}
+  table.q td{padding:9px 10px 9px 0; border-bottom:1px solid var(--rule); vertical-align:top}
+  table.q td.n{font-family:var(--mono); font-variant-numeric:tabular-nums}
+  details.qa{margin:16px 0 0; font-size:12px; color:var(--muted)}
+  details.qa summary{cursor:pointer; font-family:var(--mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase}
+  details.qa p.qah{font:400 11px/1.4 var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--ink); margin:14px 0 6px}
+  details.qa ol{margin:0; padding-left:20px}
+  details.qa li{margin:0 0 5px; font-family:var(--mono); overflow-wrap:anywhere}
   .cols{display:grid; grid-template-columns:1fr auto auto; gap:0 14px; font-size:14px}
   .cols .h{font:400 11px/1 var(--mono); letter-spacing:.1em; text-transform:uppercase; color:var(--muted); padding-bottom:10px}
   .cols .h.a,.cols .h.b{text-align:right}
@@ -111,7 +121,7 @@
       <option value="mt">wasm, threads (needs cross-origin isolation)</option>
       <option value="gpu">webgpu (all layers offloaded)</option>
     </select> <span id="cfgNote" class="m" style="font-size:11px"></span></dd>
-    <dt>Sampling</dt><dd>temp 0 · top_k 1 · seed 7 · 96 max tokens</dd>
+    <dt>Sampling</dt><dd id="sampDd">temp 0 · top_k 1 · seed 7 · 96 max tokens</dd>
     <dt>Metrics</dt><dd>accuracy /5 · cold load · second load (cache-miss marked *) · time to first token · decode tok/s · peak heap</dd>
   </dl>
   <ul class="tasks" id="taskList"></ul>
@@ -148,6 +158,13 @@
   <hr>
   <h2>What the last committed run says</h2>
   <p class="verdict" id="concl">Reading the committed record…</p>
+</section>
+
+<section id="quality" class="hide">
+  <hr>
+  <h2>Pass rate per task</h2>
+  <div id="qualityTable"></div>
+  <p class="rule-note" id="qualityNote"></p>
 </section>
 
 <section id="harness">
@@ -237,6 +254,9 @@ const TASKS = [
   { id:'count',   prompt:'How many times does the letter r appear in the word strawberry? Answer with a number only.', expect:'3' },
   { id:'logic',   prompt:'All models in the lab are quantized. The 4B model is in the lab. Is the 4B model quantized? Answer yes or no.', expect:'yes' }
 ];
+const TASK_KIND = { arith:'multi-step arithmetic', capital:'recall', json:'constrained extraction', count:'tokenisation probe', logic:'one-step inference' };
+const QUALITY = { temperature:0.7, top_k:40, top_p:0.95, reps:10, seedBase:1000, max_tokens:96,
+  addendum:'preregistration-004.json', addendumSha256:'7c27ce7d404b3fd542c1cf6650423eb485995e3981fa241476ada456475714c2' };
 
 const $ = (id) => document.getElementById(id);
 const state = { phase:'idle', model:null, pct:0, task:0, results:null, error:null };
@@ -379,7 +399,8 @@ async function loadOnce(Wllama, model, onPct){
   return { engine, ms: performance.now() - t0, downloadedBytes: downloaded };
 }
 
-async function runTask(engine, task){
+async function runTask(engine, task, sample){
+  const S = sample || SAMPLING;
   const messages = [
     { role:'system', content:'Answer only what is asked. No preamble, no explanation.' },
     { role:'user', content: task.prompt }
@@ -387,8 +408,8 @@ async function runTask(engine, task){
   let first = 0, last = 0, tokens = 0, text = '', timings = null;
   const t0 = performance.now();
   const opts = {
-    messages, max_tokens: SAMPLING.max_tokens, temperature: SAMPLING.temperature,
-    top_k: SAMPLING.top_k, top_p: SAMPLING.top_p, seed: SAMPLING.seed,
+    messages, max_tokens: S.max_tokens, temperature: S.temperature,
+    top_k: S.top_k, top_p: S.top_p, seed: S.seed,
     stream: true,
     onData: (chunk) => {
       const delta = chunk && chunk.choices && chunk.choices[0] && chunk.choices[0].delta && chunk.choices[0].delta.content;
@@ -740,6 +761,133 @@ async function runSweep(){
   } finally { btn.disabled = false; }
 }
 
+function renderQuality(per, ids){
+  $('quality').classList.remove('hide');
+  const wrap = $('qualityTable');
+  wrap.innerHTML = '';
+  const table = document.createElement('table');
+  table.className = 'q';
+  const head = document.createElement('tr');
+  for (const h of ['task','kind'].concat(ids.map(id => MODELS[id].name))){
+    const th = document.createElement('th'); th.textContent = h; head.appendChild(th);
+  }
+  table.appendChild(head);
+  for (const t of TASKS){
+    const tr = document.createElement('tr');
+    const td1 = document.createElement('td'); td1.textContent = t.id;
+    const td2 = document.createElement('td'); td2.textContent = TASK_KIND[t.id] || '';
+    tr.append(td1, td2);
+    for (const id of ids){
+      const c = (per[id] && per[id][t.id]) || { passes:0, reps:0, errors:0 };
+      const td = document.createElement('td'); td.className = 'n';
+      td.textContent = c.reps ? (c.passes + '/' + c.reps) : '–';
+      if (c.errors) td.textContent += ' (' + c.errors + ' err)';
+      if (c.reps && c.passes === c.reps) td.style.color = 'var(--ok)';
+      else if (c.reps && c.passes === 0) td.style.color = 'var(--bad)';
+      tr.appendChild(td);
+    }
+    table.appendChild(tr);
+  }
+  wrap.appendChild(table);
+
+  const det = document.createElement('details');
+  det.className = 'qa';
+  const sum = document.createElement('summary');
+  sum.textContent = 'Every answer, by task and run';
+  det.appendChild(sum);
+  for (const t of TASKS){
+    for (const id of ids){
+      const c = per[id] && per[id][t.id];
+      if (!c || !c.answers.length) continue;
+      const p = document.createElement('p');
+      p.className = 'qah';
+      p.textContent = t.id + ' · ' + MODELS[id].name;
+      det.appendChild(p);
+      const ol = document.createElement('ol');
+      c.answers.forEach((a, i) => {
+        const li = document.createElement('li');
+        li.textContent = (a === null || a === undefined || a === '') ? '(empty)' : String(a);
+        if (c.marks && c.marks[i]) li.style.color = 'var(--ok)';
+        ol.appendChild(li);
+      });
+      det.appendChild(ol);
+    }
+  }
+  wrap.appendChild(det);
+  $('qualityNote').textContent = 'Temperature ' + QUALITY.temperature + ', top_k ' + QUALITY.top_k + ', top_p ' + QUALITY.top_p + ', seeds ' + QUALITY.seedBase + ' to ' + (QUALITY.seedBase + QUALITY.reps - 1) + ', ' + QUALITY.reps + ' runs per task, ' + QUALITY.max_tokens + ' max tokens, the same seeds for both models. Green means pass. The earlier committed accuracy figures were taken at temperature 0, which is greedy and therefore deterministic: one run and ten runs give the same answer at that setting. These runs are a different distribution and are not comparable to those numbers.';
+}
+
+async function runQuality(){
+  const btn = $('runBtn'); btn.disabled = true;
+  $('errorBox').innerHTML = '';
+  state.phase = 'quality';
+  const params = new URLSearchParams(location.search);
+  const ids = (params.get('models') || 'AB').toUpperCase().split('').filter(c => c === 'A' || c === 'B');
+  let where = 'start-up';
+  try {
+    const env = await probe();
+    const pins = await verifyPins();
+    const addRes = await fetch(QUALITY.addendum, { cache:'no-store' });
+    if (!addRes.ok) throw new Error('The quality addendum could not be fetched (HTTP ' + addRes.status + '). Nothing was run.');
+    const addSha = await sha256Hex(await addRes.arrayBuffer());
+    if (addSha !== QUALITY.addendumSha256) throw new Error('The quality addendum does not match the committed file (page ' + QUALITY.addendumSha256.slice(0,10) + '…, file ' + addSha.slice(0,10) + '…). Nothing was run.');
+    const { Wllama } = await import(ENGINE.module);
+    const per = {};
+    const raw = [];
+    const record = {
+      lab: 'EDGE//AI Benchmark Lab', kind: 'quality', plan_id: pins.plan.plan_id,
+      plan_sha256: pins.planSha256,
+      addendum: { file: QUALITY.addendum, sha256: addSha },
+      engine: { name:'wllama', version: ENGINE.version, wasm_sha256: pins.wasmSha256, wasm_bytes: pins.wasmBytes, runtime: CFG.id, config: CFG.label, n_gpu_layers: CFG.nGpuLayers, n_ctx: N_CTX, n_batch: N_BATCH, threads: CFG.nThreads },
+      env, sampling: QUALITY, task_kinds: TASK_KIND, per, raw
+    };
+    window.lab.results = record;
+    for (const id of ids){
+      where = MODELS[id].name + ' load';
+      setRunState(MODELS[id].name + ' · loading');
+      const cold = await loadOnce(Wllama, MODELS[id], p => setRunState(MODELS[id].name + ' · load ' + Math.round(p * 100) + '%'));
+      per[id] = { coldLoadMs: Math.round(cold.ms) };
+      for (const t of TASKS) per[id][t.id] = { passes:0, reps:0, errors:0, answers:[], marks:[] };
+      for (let rep = 0; rep < QUALITY.reps; rep++){
+        for (const t of TASKS){
+          where = MODELS[id].name + ' ' + t.id + ' run ' + (rep + 1);
+          const cell = per[id][t.id];
+          const s = { temperature: QUALITY.temperature, top_k: QUALITY.top_k, top_p: QUALITY.top_p, seed: QUALITY.seedBase + rep, max_tokens: QUALITY.max_tokens };
+          let r = null, err = null;
+          try { r = await runTask(cold.engine, t, s); }
+          catch (e){ err = String(e && e.message ? e.message : e); }
+          if (err){
+            cell.errors++; cell.answers.push('ERROR: ' + err); cell.marks.push(false);
+            raw.push({ model:id, task:t.id, rep, seed:s.seed, error:err });
+          } else {
+            cell.reps++; if (r.pass) cell.passes++;
+            cell.answers.push(r.text); cell.marks.push(!!r.pass);
+            raw.push({ model:id, task:t.id, rep, seed:s.seed, pass:!!r.pass, text:r.text, ttftMs:r.ttftMs, tokens:r.tokens });
+          }
+          window.lab.results = record;
+          try { localStorage.setItem('edgeai-lab-quality-' + PLAN_ID, JSON.stringify(record)); } catch (e) {}
+          renderQuality(per, ids);
+          const done = Object.values(per[id]).filter(v => v && v.reps !== undefined).reduce((a, c) => a + c.passes + c.errors, 0);
+          setRunState(MODELS[id].name + ' · ' + t.id + ' · run ' + (rep + 1) + '/' + QUALITY.reps + ' · ' + done + '/' + (QUALITY.reps * TASKS.length) + ' generations');
+        }
+      }
+      try { cold.engine.exit(); } catch (e) {}
+    }
+    record.finishedAt = new Date().toISOString();
+    window.lab.results = record;
+    $('raw').textContent = JSON.stringify(record, null, 2);
+    try { localStorage.setItem('edgeai-lab-quality-' + PLAN_ID, JSON.stringify(record)); } catch (e) {}
+    $('saveBtn').disabled = false;
+    state.phase = 'done';
+    setRunState('Quality round done. ' + QUALITY.reps + ' runs per task per model, temperature ' + QUALITY.temperature + '. Table below.');
+  } catch (e){
+    state.phase = 'error';
+    const msg = String(e && e.message ? e.message : e);
+    showError('The quality round stopped.', msg);
+    setRunState('Stopped at ' + where + ': ' + msg + ' Runs completed before that are in the table above and saved in this browser.');
+  } finally { btn.disabled = false; }
+}
+
 async function renderConclusion(){
   const wrap = $('concl');
   wrap.textContent = '';
@@ -794,12 +942,17 @@ function renderHarness(env){
     : 'This browser does not report device memory, so no fit rule is applied. Read the numbers with that in mind.';
   $('fitNote').textContent = fitText;
   const steps = [
-    'Open ' + url + ' on the phone, with this plan selected.',
     'Keep the tab in front and the screen on. The first run downloads ' + ((MODELS.A.bytes + MODELS.B.bytes) / 1e9).toFixed(2) + ' GB of weights.',
     'Press Run comparison. It measures both models on the same five tasks.',
     'When it says Done, press Save run record and send the file back. That file is the measurement.'
   ];
   $('steps').innerHTML = '';
+  const first = document.createElement('li');
+  first.textContent = 'Open this page on the phone, with this plan selected. Tap the address, or copy it whole:';
+  const link = document.createElement('a');
+  link.href = url; link.className = 'laburl'; link.textContent = url;
+  first.appendChild(link);
+  $('steps').appendChild(first);
   for (const t of steps){
     const li = document.createElement('li');
     li.textContent = t;
@@ -818,13 +971,17 @@ $('saveBtn').addEventListener('click', () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 });
 
-$('runBtn').addEventListener('click', () => { MODE === 'sweep' ? runSweep() : run(); });
+$('runBtn').addEventListener('click', () => { MODE === 'sweep' ? runSweep() : MODE === 'quality' ? runQuality() : run(); });
 probe();
 verifyPins().catch(e => { $('stamp').textContent = 'plan pin unavailable: ' + (e && e.message ? e.message : e); });
 const AUTO = new URLSearchParams(location.search).get('autorun');
-const MODE = (AUTO === 'sweep' || new URLSearchParams(location.search).get('mode') === 'sweep') ? 'sweep' : 'compare';
-$('runBtn').textContent = MODE === 'sweep' ? 'Run sweep' : 'Run comparison';
-if (AUTO === 'sweep'){ runSweep(); } else if (AUTO === '1'){ run(); } else { restoreLastRun(); }
+const MODE_WANT = new URLSearchParams(location.search).get('mode');
+const MODE = (AUTO === 'sweep' || MODE_WANT === 'sweep') ? 'sweep' : ((AUTO === 'quality' || MODE_WANT === 'quality') ? 'quality' : 'compare');
+$('runBtn').textContent = MODE === 'sweep' ? 'Run sweep' : MODE === 'quality' ? 'Run quality round' : 'Run comparison';
+if (MODE === 'quality'){
+  $('sampDd').textContent = 'temp ' + QUALITY.temperature + ' · top_k ' + QUALITY.top_k + ' · top_p ' + QUALITY.top_p + ' · seeds ' + QUALITY.seedBase + ' to ' + (QUALITY.seedBase + QUALITY.reps - 1) + ' · ' + QUALITY.reps + ' runs per task · ' + QUALITY.max_tokens + ' max tokens';
+}
+if (AUTO === 'sweep'){ runSweep(); } else if (AUTO === 'quality'){ runQuality(); } else if (AUTO === '1'){ run(); } else { restoreLastRun(); }
 </script>
 </body>
 </html>
