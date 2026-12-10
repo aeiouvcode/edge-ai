@@ -198,7 +198,7 @@
 <section id="prereg">
   <hr>
   <h2>Registered before any number existed</h2>
-  <p class="rule-note">Two addenda are committed and pinned by hash: 008 for the identity rule, 009 for the paraphrased-listing round. A round refuses to run when its addendum does not match its pin.</p>
+  <p class="rule-note">Three addenda are committed and pinned by hash: 008 for the identity rule, 009 for the paraphrased-listing round, 010 for the attribute catalog and the attribute rule. A round refuses to run when its addendum does not match its pin.</p>
   <p class="rule-note" id="pinStatus">Checking addendum pins…</p>
 </section>
 
@@ -408,7 +408,7 @@ async function verifyPins(){
     return name + ': ' + (h === sha ? 'pinned, sha256 ' + h.slice(0,12) + '…' : 'MISMATCH (page ' + sha.slice(0,12) + '…, file ' + h.slice(0,12) + '…)');
   };
   try {
-    $('pinStatus').textContent = [await pinCheck(RULE008.addendum, RULE008.addendumSha256), await pinCheck(EXTRACT4.addendum, EXTRACT4.addendumSha256)].join(' · ');
+    $('pinStatus').textContent = [await pinCheck(RULE008.addendum, RULE008.addendumSha256), await pinCheck(EXTRACT4.addendum, EXTRACT4.addendumSha256), await pinCheck(EXTRACT5.addendum, EXTRACT5.addendumSha256)].join(' · ');
   } catch (e) {
     $('pinStatus').textContent = 'Addendum pins could not be checked: ' + (e && e.message ? e.message : e);
   }
@@ -1190,6 +1190,7 @@ const EXTRACT2 = { addendum:'preregistration-006.json', addendumSha256:'36b84a89
 const EXTRACT3 = { addendum:'preregistration-007.json', addendumSha256:'c9b8b57cbb61d56087c670cb0cd79dbf1138ce712442314e9d7110f56ab84dfb', model:'B', temperature:0, top_k:1, top_p:1, seed:7, max_tokens:160 };
 const EXTRACT4 = { addendum:'preregistration-009.json', addendumSha256:'19dae42797cad9ad17d8af78f425c97e3f0605f8128eae21985457faf7c2dc4f', model:'B', temperature:0, top_k:1, top_p:1, seed:7, max_tokens:160 };
 const RULE008 = { addendum:'preregistration-008.json', addendumSha256:'077836d8fb0bc075f489d9d6b2474c1485b30df2d7ae5ce419113872ce8de5bd' };
+const EXTRACT5 = { addendum:'preregistration-010.json', addendumSha256:'c6efbce7e1bd08c994b6abb57fd6552022e9528032626722fa0054915ddd454a', model:'B', temperature:0, top_k:1, top_p:1, seed:7, max_tokens:160 };
 const BIG_CATALOG = [
   'Anker 313 charger', 'Anker 313 power bank', 'Anker 313 car charger',
   'Anker 737 power bank', 'Anker 737 charger', 'Anker 737 car charger', 'Anker 737 wall charger',

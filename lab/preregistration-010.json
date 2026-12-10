@@ -1,0 +1,234 @@
+{
+  "plan_id": "bench-010",
+  "kind": "extractor-attribute-identity",
+  "frozen_at": "2026-12-11T09:30:00Z",
+  "written_before": "any test of the attribute rule and before any code that could measure it. The attribute catalog below is frozen in this file; no price in it was chosen by hand and none can be adjusted after a result is seen.",
+  "why": "bench-009 showed that a name-containment rule can verify nothing on a listing that does not name the product: it refused all 20 and the model was right on 4. Identity needs attributes the catalog did not carry. This plan adds them and registers, before the test, what the rule should do on the returns bench-009 already recorded.",
+  "shared_model_numbers": {
+    "entries_sharing_a_model_number_with_another_entry": 13,
+    "of_catalog_entries": 24,
+    "groups": {
+      "313": [
+        "Anker 313 charger",
+        "Anker 313 power bank",
+        "Anker 313 car charger"
+      ],
+      "737": [
+        "Anker 737 power bank",
+        "Anker 737 charger",
+        "Anker 737 car charger",
+        "Anker 737 wall charger"
+      ],
+      "A2663": [
+        "Anker A2663 car charger",
+        "Anker A2663 wall charger",
+        "Anker A2663 car charger 30W"
+      ],
+      "622": [
+        "Anker 622 magnetic battery",
+        "Anker 622 magnetic charger",
+        "Anker 622 battery"
+      ]
+    },
+    "note": "Model number alone is not identity. The A2663 group is the hard case: 'Anker A2663 car charger' and 'Anker A2663 car charger 30W' share both model number and the words 'car charger' and are separated only by the wattage token. A rule keyed on model number alone would accept the wrong one."
+  },
+  "attribute_rule": {
+    "id": "R2",
+    "definition": "accept a returned product only if all four hold: it is a catalog entry; its model number appears in the listing text; every word of its descriptor appears in the listing text; and its catalog price appears in the listing text. Otherwise refuse, with the failing condition named.",
+    "why_each": "model number separates entries that share a family name, descriptor separates entries that share a model number, and price separates entries that share both."
+  },
+  "stages": [
+    "Stage 1, offline: apply R2 to the returns already stored in bench-009. No model runs.",
+    "Stage 2, browser: only if stage 1 meets the pass rule, re-run the same twenty listings on the same model and sampling, and apply R2 to the fresh returns."
+  ],
+  "predictions": [
+    "P1: on the bench-009 returns, R2 accepts exactly 4 of 20, the four the model named correctly (r01, r08, r17, r19).",
+    "P2: R2 refuses r03 twice over: its return 'Anker 313 charger' has price 21.99 while the listing states 18.99, and the descriptor word 'charger' does appear in that listing, so price is the condition that fails.",
+    "P3: the other wrong-but-valid return, r02's 'Anker 313 charger', is refused on descriptor: the word 'charger' does not occur in a listing that describes a battery pack.",
+    "P4: all 14 returns outside the catalog are refused, on the catalog-membership condition, before any other condition is checked.",
+    "P5: control - each of the 20 truth names fed to R2 against its own listing is accepted, 20 of 20, because every listing states that entry's price and model.",
+    "P6: no correct return is refused on price, because each of the 20 listing prices was carried into the attribute catalog from the frozen bench-009 item set rather than invented."
+  ],
+  "pass_rule": [
+    "Zero wrong entries accepted. A single acceptance of an entry other than the one the listing described fails the round.",
+    "Every correct return accepted. A correct return refused is a cost, reported as a number, and never traded against the count of wrong entries refused.",
+    "The failing condition is recorded per row, so a refusal is attributable to model, descriptor, price or membership rather than to 'refused'.",
+    "A prediction this run contradicts is reported in the words it was written in.",
+    "Stage 2 does not run unless stage 1 passes; if stage 1 fails, the record says so and the browser round is not spent."
+  ],
+  "what_this_cannot_show": [
+    "Nothing about whether a human would agree with the price assignment for the four entries that have no listing.",
+    "Nothing about a catalog where two entries share name, model, descriptor and price, which this catalog does not contain and which no rule could separate.",
+    "Nothing about a model larger than 0.6B, another temperature, or speed on a real phone."
+  ],
+  "attribute_catalog": [
+    {
+      "name": "Anker 313 charger",
+      "model_number": "313",
+      "descriptor": "charger",
+      "price": "21.99",
+      "price_source": "addendum-009 listing"
+    },
+    {
+      "name": "Anker 313 power bank",
+      "model_number": "313",
+      "descriptor": "power bank",
+      "price": "29.99",
+      "price_source": "addendum-009 listing"
+    },
+    {
+      "name": "Anker 313 car charger",
+      "model_number": "313",
+      "descriptor": "car charger",
+      "price": "18.99",
+      "price_source": "addendum-009 listing"
+    },
+    {
+      "name": "Anker 737 power bank",
+      "model_number": "737",
+      "descriptor": "power bank",
+      "price": "89.99",
+      "price_source": "addendum-009 listing"
+    },
+    {
+      "name": "Anker 737 charger",
+      "model_number": "737",
+      "descriptor": "charger",
+      "price": "59.99",
+      "price_source": "addendum-009 listing"
+    },
+    {
+      "name": "Anker 737 car charger",
+      "model_number": "737",
+      "descriptor": "car charger",
+      "price": "49.99",
+      "price_source": "addendum-009 listing"
+    },
+    {
+      "name": "Anker 737 wall charger",
+      "model_number": "737",
+      "descriptor": "wall charger",
+      "price": "69.99",
+      "price_source": "addendum-009 listing"
+    },
+    {
+      "name": "Anker A2663 car charger",
+      "model_number": "A2663",
+      "descriptor": "car charger",
+      "price": "24.99",
+      "price_source": "addendum-009 listing"
+    },
+    {
+      "name": "Anker A2663 wall charger",
+      "model_number": "A2663",
+      "descriptor": "wall charger",
+      "price": "22.99",
+      "price_source": "addendum-009 listing"
+    },
+    {
+      "name": "Anker A2663 car charger 30W",
+      "model_number": "A2663",
+      "descriptor": "car charger 30W",
+      "price": "27.99",
+      "price_source": "addendum-009 listing"
+    },
+    {
+      "name": "Anker 622 magnetic battery",
+      "model_number": "622",
+      "descriptor": "magnetic battery",
+      "price": "39.99",
+      "price_source": "addendum-009 listing"
+    },
+    {
+      "name": "Anker 622 magnetic charger",
+      "model_number": "622",
+      "descriptor": "magnetic charger",
+      "price": "34.99",
+      "price_source": "addendum-009 listing"
+    },
+    {
+      "name": "Anker 622 battery",
+      "model_number": "622",
+      "descriptor": "battery",
+      "price": "32.99",
+      "price_source": "addendum-009 listing"
+    },
+    {
+      "name": "Anker 511 power bank",
+      "model_number": "511",
+      "descriptor": "power bank",
+      "price": "19.99",
+      "price_source": "addendum-009 listing"
+    },
+    {
+      "name": "Anker 323 charger",
+      "model_number": "323",
+      "descriptor": "charger",
+      "price": "16.99",
+      "price_source": "addendum-009 listing"
+    },
+    {
+      "name": "Anker 555 hub",
+      "model_number": "555",
+      "descriptor": "hub",
+      "price": "49.99",
+      "price_source": "addendum-009 listing"
+    },
+    {
+      "name": "Anker 655 dock",
+      "model_number": "655",
+      "descriptor": "dock",
+      "price": "179.99",
+      "price_source": "addendum-009 listing"
+    },
+    {
+      "name": "Anker 711 speaker",
+      "model_number": "711",
+      "descriptor": "speaker",
+      "price": "54.99",
+      "price_source": "addendum-009 listing"
+    },
+    {
+      "name": "Anker 812 earbuds",
+      "model_number": "812",
+      "descriptor": "earbuds",
+      "price": "79.99",
+      "price_source": "addendum-009 listing"
+    },
+    {
+      "name": "Anker 321 power strip",
+      "model_number": "321",
+      "descriptor": "power strip",
+      "price": "25.99",
+      "price_source": "addendum-009 listing"
+    },
+    {
+      "name": "Anker 543 charger",
+      "model_number": "543",
+      "descriptor": "charger",
+      "price": "78.62",
+      "price_source": "seeded from sha256 of the name, formula frozen here"
+    },
+    {
+      "name": "Anker 250W desk charger",
+      "model_number": "250W",
+      "descriptor": "desk charger",
+      "price": "71.71",
+      "price_source": "seeded from sha256 of the name, formula frozen here"
+    },
+    {
+      "name": "Anker 140W wall charger",
+      "model_number": "140W",
+      "descriptor": "wall charger",
+      "price": "19.03",
+      "price_source": "seeded from sha256 of the name, formula frozen here"
+    },
+    {
+      "name": "Anker 100W car charger",
+      "model_number": "100W",
+      "descriptor": "car charger",
+      "price": "62.02",
+      "price_source": "seeded from sha256 of the name, formula frozen here"
+    }
+  ]
+}
