@@ -243,7 +243,7 @@
 
       var ha = document.createElement('h3'); ha.textContent = 'What to add so they can be checked'; out.appendChild(ha);
       var adv = document.createElement('p');
-      adv.textContent = 'Each group below shares every number it holds. They differ only in the words of their names, and words do not survive a paraphrase, so a description of one of them cannot be told from a description of its siblings. Give each entry a number of its own that a listing would actually state - a wattage, a capacity in mAh, a port count, a size - or hold a price for each entry so the price in the listing can corroborate it. One distinguishing value per entry is enough.';
+      adv.textContent = 'Each group below shares every number it holds. They differ only in the words of their names, and words do not survive a paraphrase, so a description of one of them cannot be told from a description of its siblings. An attribute only helps if it is unique across the whole catalog, so check that before you rely on one: a number, a price or a size that two entries share separates nothing, and adding it changes the count by zero. Add an attribute that is actually unique - a wattage, a capacity in mAh, a port count, a size, or a price held on exactly one entry - and then run this tool again to see how many entries really became identifiable, rather than assuming the number went up.';
       out.appendChild(adv);
       var at = document.createElement('table');
       var hdr = document.createElement('tr');
@@ -264,8 +264,8 @@
       out.appendChild(at);
       var close = document.createElement('div'); close.className = 'note';
       close.textContent = r.withPrice
-        ? 'With a price held on each of those ' + (r.entries.length - r.unique.length) + ' entries, ' + r.identifiable + ' of ' + r.entries.length + ' entries in this catalog are identifiable by number or price, and the listings that still cannot be checked will be the ones whose text states neither.'
-        : 'This catalog holds no prices, so price cannot help. Add one after a pipe on each line, or give each entry a number of its own, and the listings that still cannot be checked will be the ones whose text states neither.';
+        ? 'With a price held on every entry, ' + r.identifiable + ' of ' + r.entries.length + ' entries in this catalog are identifiable by number or price, not all of them: the rest share every attribute the catalog holds, and their listings can only be checked when the text names them outright.'
+        : 'This catalog holds no prices, so price cannot help. Add a price after a pipe on each line, or a number of its own for each entry, then press the price button and read the count: it reports how many entries actually became identifiable, which is often fewer than the number of attributes you added.';
       out.appendChild(close);
     }
   }
