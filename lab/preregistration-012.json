@@ -1,0 +1,61 @@
+{
+  "plan_id": "bench-012",
+  "kind": "colliding-price-catalog",
+  "frozen_at": "2026-12-11T10:05:00Z",
+  "written_before": "any test of R3 on this catalog. The three listings and the three predictions below were written before the rule was applied to them.",
+  "why": "bench-011 found that price separated all twelve collapsing entries, but only because the constructed catalog gives every entry a different price. That is an accident of construction, and a rule that looks universal because of an accident is the failure this series keeps finding. This plan removes the accident: two entries share a model number and a price and differ only in category, and a third carries a distinguishing number that a plausible description would not state.",
+  "catalog": [
+    {
+      "name": "Anker 733 desk charger",
+      "model_number": "733",
+      "descriptor": "desk charger",
+      "price": "44.99"
+    },
+    {
+      "name": "Anker 733 travel charger",
+      "model_number": "733",
+      "descriptor": "travel charger",
+      "price": "44.99"
+    },
+    {
+      "name": "Anker 735 charger 65W",
+      "model_number": "735",
+      "descriptor": "charger 65W",
+      "price": "54.99"
+    }
+  ],
+  "listings": [
+    {
+      "id": "c01",
+      "text": "A charger from Anker's 733 line meant to sit on a desk rather than travel. It sells for $44.99 and the model is 733.",
+      "truth": "Anker 733 desk charger"
+    },
+    {
+      "id": "c02",
+      "text": "Anker's 733 unit built for a bag, small enough to travel with. It sells for $44.99 and the model is 733.",
+      "truth": "Anker 733 travel charger"
+    },
+    {
+      "id": "c03",
+      "text": "A compact Anker wall charger that will charge a laptop as well as a phone. It sells for $54.99 and the model is 735.",
+      "truth": "Anker 735 charger 65W"
+    }
+  ],
+  "predictions": [
+    "P1: R3 accepts 0 of 3 and refuses all three.",
+    "P2: c01 and c02 are refused as ambiguous_numeric, because both share the numeric set {733}. This is a mechanical consequence of the rule, stated so the record shows it was expected rather than discovered.",
+    "P3: c03 is refused as numeric_absent:65, because the listing states the model number 735 and never states the wattage.",
+    "P4: price does not separate the 733 pair - both are 44.99 - so no attribute in this catalog separates them, and a rule that also required price agreement would still refuse both.",
+    "P5: the coverage ceiling on this catalog is 1 of 3 entries reachable by any attribute rule that requires a unique numeric set, and that one entry is reachable only if its listing states the wattage."
+  ],
+  "pass_rule": [
+    "Zero entries accepted on a catalog where no attribute separates two of them. An acceptance here would mean the rule guessed.",
+    "The refusal conditions are recorded per row so the ceiling is attributable.",
+    "This is a ceiling measurement, not a rule-approval round: a refusal is the correct outcome and is not scored as a miss."
+  ],
+  "what_this_cannot_show": [
+    "Nothing about the model: no generation is involved in this catalog test.",
+    "Nothing about a catalog where the distinguishing attribute is a colour, a size or a connector type, none of which is numeric.",
+    "Nothing about how often real catalogs contain such a pair. The number here is one constructed pair, not a rate."
+  ]
+}

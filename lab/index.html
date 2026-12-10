@@ -195,10 +195,19 @@
   <p class="rule-note" id="extract4Note"></p>
 </section>
 
+<section id="numbers">
+  <hr>
+  <h2>What the identity rounds actually found</h2>
+  <p class="rule-note"><b>bench-009, paraphrased listings, 20 items.</b> The model named the right catalog entry on 4 of 20, returned a different but valid entry on 2, and returned something outside the catalog on 14, most of them bare model numbers like 737 and 622. A name-containment rule accepted none of them, because no listing contains its entry's name. That refusal is the rule working, not a failure.</p>
+  <p class="rule-note"><b>The denominator those numbers hide.</b> Only 8 of the 20 listings describe an entry that any attribute rule could identify at all: the other 12 name entries that share a model number with another entry, so no attribute in this catalog separates them. Of the 8 answerable listings the model named the right entry on 2, and the numeric rule accepted both of those and no wrong one. Read as 2 of 20 the round looks like a poor model; read as 2 of 8 it is a hard catalog and a rule that took everything it could verify.</p>
+  <p class="rule-note"><b>bench-011, seven predictions held.</b> 12 of the 24 entries are identifiable by model number plus numeric tokens, 12 collapse, and price would separate all 12. Read that sweep as a consistency check on the reasoning, not as a test of a hypothesis: the predictions were written after reasoning about these catalog names in the same session, so their evidential weight is low. The number worth keeping is the ceiling, not the score.</p>
+  <p class="rule-note"><b>What dies here.</b> A catalog-only rule cannot accept a correct paraphrase. Words do not survive paraphrase, because a description says what a thing does and a catalog says what it is. Numbers survive paraphrase and then stop separating entries as soon as a catalog contains a family. Price separates them only because this constructed catalog gives every entry a different price.</p>
+</section>
+
 <section id="prereg">
   <hr>
   <h2>Registered before any number existed</h2>
-  <p class="rule-note">Four addenda are committed and pinned by hash: 008 for the identity rule, 009 for the paraphrased-listing round, 010 for the attribute catalog, 011 for numeric identity and its coverage ceiling. A round refuses to run when its addendum does not match its pin.</p>
+  <p class="rule-note">Five addenda are committed and pinned by hash: 008 for the identity rule, 009 for the paraphrased-listing round, 010 for the attribute catalog, 011 for numeric identity, 012 for a catalog whose price does not separate. A round refuses to run when its addendum does not match its pin.</p>
   <p class="rule-note" id="pinStatus">Checking addendum pins…</p>
 </section>
 
@@ -408,7 +417,7 @@ async function verifyPins(){
     return name + ': ' + (h === sha ? 'pinned, sha256 ' + h.slice(0,12) + '…' : 'MISMATCH (page ' + sha.slice(0,12) + '…, file ' + h.slice(0,12) + '…)');
   };
   try {
-    $('pinStatus').textContent = [await pinCheck(RULE008.addendum, RULE008.addendumSha256), await pinCheck(EXTRACT4.addendum, EXTRACT4.addendumSha256), await pinCheck(EXTRACT5.addendum, EXTRACT5.addendumSha256), await pinCheck(EXTRACT6.addendum, EXTRACT6.addendumSha256)].join(' · ');
+    $('pinStatus').textContent = [await pinCheck(RULE008.addendum, RULE008.addendumSha256), await pinCheck(EXTRACT4.addendum, EXTRACT4.addendumSha256), await pinCheck(EXTRACT5.addendum, EXTRACT5.addendumSha256), await pinCheck(EXTRACT6.addendum, EXTRACT6.addendumSha256), await pinCheck(EXTRACT7.addendum, EXTRACT7.addendumSha256)].join(' · ');
   } catch (e) {
     $('pinStatus').textContent = 'Addendum pins could not be checked: ' + (e && e.message ? e.message : e);
   }
@@ -1192,6 +1201,7 @@ const EXTRACT4 = { addendum:'preregistration-009.json', addendumSha256:'19dae427
 const RULE008 = { addendum:'preregistration-008.json', addendumSha256:'077836d8fb0bc075f489d9d6b2474c1485b30df2d7ae5ce419113872ce8de5bd' };
 const EXTRACT5 = { addendum:'preregistration-010.json', addendumSha256:'c6efbce7e1bd08c994b6abb57fd6552022e9528032626722fa0054915ddd454a', model:'B', temperature:0, top_k:1, top_p:1, seed:7, max_tokens:160 };
 const EXTRACT6 = { addendum:'preregistration-011.json', addendumSha256:'fdc2d5d926d49cc02c084c344560537e584c4d077cb5213bc00e49ffe6d82bc1', model:'B', temperature:0, top_k:1, top_p:1, seed:7, max_tokens:160 };
+const EXTRACT7 = { addendum:'preregistration-012.json', addendumSha256:'26c5948203d2ff092c13162d46ee3fa6af353e356d20cf67f9b88daa1ae5ab6c' };
 const BIG_CATALOG = [
   'Anker 313 charger', 'Anker 313 power bank', 'Anker 313 car charger',
   'Anker 737 power bank', 'Anker 737 charger', 'Anker 737 car charger', 'Anker 737 wall charger',
