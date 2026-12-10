@@ -103,6 +103,7 @@
 
 <section id="resultSection">
   <h2>Measured</h2>
+  <p class="rule-note" id="notRun" style="margin:0 0 14px">Not run yet. This plan is pre-registered and committed; it has no numbers until someone presses Run on this plan.</p>
   <div class="cols" id="cols">
     <div class="h"></div><div class="h a">A</div><div class="h b">B</div>
   </div>
@@ -160,6 +161,7 @@ const PLANS = {
 };
 const PLAN_ID = new URLSearchParams(location.search).get('plan') === '002' ? '002' : '001';
 const PLAN = PLANS[PLAN_ID];
+const PINNED_PLAN_ID = PLAN_ID === '002' ? 'bench-002' : 'bench-001';
 const MODELS = PLAN.models;
 const PREREG_SHA256 = PLAN.pin;
 
@@ -264,7 +266,8 @@ async function verifyPins(){
   }
   const plan = JSON.parse(new TextDecoder().decode(preBuf));
   $('stamp').innerHTML = 'plan <b>' + plan.plan_id + '</b> · frozen ' + plan.frozen_at.slice(0,10)
-    + ' · sha256 <b class="m">' + preHash.slice(0,12) + '…</b>';
+    + ' · sha256 <b class="m">' + preHash.slice(0,12) + '…</b>'
+    + (plan.supersedes ? '<br>supersedes ' + plan.supersedes : '');
   $('taskList').innerHTML = TASKS.map((t,i) =>
     '<li><span>' + t.id + '</span><span>expects <span class="m">' + t.expect.replace(/</g,'&lt;') + '</span></span></li>').join('');
   $('wasmPin').textContent = 'wasm ' + ENGINE.wasmSha256.slice(0,10) + '…';
@@ -426,6 +429,8 @@ function renderTable(results){
   }
   grid.classList.remove('hide');
   $('resultSection').classList.remove('hide');
+  const notRunEl = document.getElementById('notRun');
+  if (notRunEl) notRunEl.classList.add('hide');
   const oldNote = document.getElementById('cacheNote');
   if (oldNote) oldNote.remove();
   const misses = ['A','B'].filter(id => results[id] && results[id].warmCacheHit === false);
@@ -503,7 +508,7 @@ async function run(){
     };
     window.lab.results = record;
     $('raw').textContent = JSON.stringify(record, null, 2);
-    try { localStorage.setItem('edgeai-lab-last-run', JSON.stringify(record)); } catch (e) {}
+    try { localStorage.setItem('edgeai-lab-last-run-' + PLAN_ID, JSON.stringify(record)); } catch (e) {}
     if (verdict){
       $('verdict').innerHTML = '';
       const line = document.createElement('span');
@@ -528,10 +533,10 @@ async function run(){
 
 function restoreLastRun(){
   try {
-    const s = localStorage.getItem('edgeai-lab-last-run');
+    const s = localStorage.getItem('edgeai-lab-last-run-' + PLAN_ID);
     if (!s) return;
     const rec = JSON.parse(s);
-    if (!rec || !rec.results) return;
+    if (!rec || !rec.results || rec.plan_id !== PINNED_PLAN_ID) return;
     window.lab.results = rec;
     renderTable(rec.results);
     $('raw').textContent = JSON.stringify(rec, null, 2);
