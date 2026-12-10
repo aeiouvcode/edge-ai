@@ -1,0 +1,35 @@
+{
+  "lab": "EDGE//AI Benchmark Lab",
+  "plan_id": "bench-003",
+  "plan_sha256": "b1f3a19e34635a6c8a7bd3a6d9fb439f6fbd7eac9e52f26576b2c06be13ac8d2",
+  "kind": "execution-path sweep, one model, one session, one cache",
+  "model": "Qwen3-0.6B Q8_0",
+  "status": "partial: single-thread and threaded measured; webgpu failed inside the engine",
+  "env": {
+    "ua": "Chrome/159.0.0.0",
+    "cores": 2,
+    "webgpu": "adapter present",
+    "crossOriginIsolated": true,
+    "sharedArrayBuffer": true,
+    "browser_config": "config-c (non-saving). config-a and config-h both refused to start a browser at 19:31 and 19:30; config-b worked earlier but its download throughput collapsed to 1-3% in three minutes. This is a fact about the environment, recorded next to the numbers."
+  },
+  "paths": {
+    "st": { "label": "wasm, single thread", "decode_tok_s": 3.67, "ttft_ms": 8354, "cold_load_s": 548.9, "second_load_s": 3.0, "accuracy": "2/5", "answer_time_s": 19.3 },
+    "mt": { "label": "wasm, threads", "threads": 2, "decode_tok_s": 6.92, "ttft_ms": 4422, "cold_load_s": 2.6, "second_load_s": 3.8, "accuracy": "2/5", "answer_time_s": 10.2 },
+    "gpu": { "label": "webgpu", "failed": true, "error": "ABORT inside wllama.wasm at create_webgpu_device (emwgpuOnUncapturedError): the adapter is present but device creation aborts, so no WebGPU number exists for this container" }
+  },
+  "verdict": {
+    "threads_ratio": 1.89,
+    "threads_threshold": 2.0,
+    "threads_change_order_of_magnitude": false,
+    "webgpu_measured": false,
+    "text": "Threads take the 0.6B model from 3.67 to 6.92 tok/s, 1.89x, just under the pre-registered 2.0x bar, so on this 2-core machine threads do not change the order of magnitude. WebGPU could not be measured: the adapter is present but wgpu device creation aborts inside the engine. Best path gives a 40-token answer in 10.2 s end to end against a 3 s conversational bar, 3.4x away."
+  },
+  "honest_limits": [
+    "Two cores. A phone may have more, and its cores are not the same cores.",
+    "The single-thread cold load of 548.9 s is a download at roughly 1.2 MB/s, not model loading. The threaded load at 2.6 s is the same file read from Cache Storage in the same session, which is why the sweep ran in one session.",
+    "WebGPU failed at device creation, so the 2.5x GPU threshold is unmet by absence of a measurement, not by a slow result.",
+    "Accuracy 2/5 on both paths: the execution path does not change answers, which is a useful control.",
+    "Five fixed-answer tasks remains a coarse discriminator."
+  ]
+}

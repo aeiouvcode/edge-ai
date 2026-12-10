@@ -652,13 +652,18 @@ function renderSweep(out, modelId){
     const k = document.createElement('div'); k.className = 'k'; k.textContent = label;
     row.appendChild(k);
     for (const c of ids){
-      const v = document.createElement('div'); v.className = 'va'; v.textContent = fmt(out[c]);
+      const v = document.createElement('div'); v.className = 'va';
+      v.textContent = (out[c] && !out[c].error) ? fmt(out[c]) : 'failed';
       row.appendChild(v);
     }
     cols.appendChild(row);
   }
-  const st = out.st;
+  const st = out.st && !out.st.error ? out.st : null;
   let note = '';
+  const failed = ids.filter(c => out[c] && out[c].error);
+  if (failed.length){
+    note = failed.map(c => CONFIGS[c].label + ': ' + out[c].error).join(' · ') + '. ';
+  }
   if (st && st.decodeTokSMedian){
     const parts = [];
     for (const c of ['mt','gpu']){
@@ -670,7 +675,7 @@ function renderSweep(out, modelId){
     }
     const best = ids.map(c => out[c]).filter(r => r.decodeTokSMedian).sort((a,b) => b.decodeTokSMedian - a.decodeTokSMedian)[0];
     const answer = (40 / best.decodeTokSMedian + best.ttftMsMedian / 1000);
-    note = parts.join('; ') + '. Best path here gives a 40-token answer in ' + answer.toFixed(1) + ' s end to end. The conversational bar is under 3 s, so this is ' + (answer / 3).toFixed(1) + 'x away from it.';
+    note += parts.join('; ') + '. Best path here gives a 40-token answer in ' + answer.toFixed(1) + ' s end to end. The conversational bar is under 3 s, so this is ' + (answer / 3).toFixed(1) + 'x away from it.';
   }
   $('sweepNote').textContent = note;
   $('sweep').classList.remove('hide');
@@ -695,8 +700,14 @@ async function runSweep(){
       if (c === 'gpu' && env.webgpu !== 'adapter present'){ notes.push('webgpu skipped: no adapter'); continue; }
       CFG = CONFIGS[c];
       setRunState(MODELS[modelId].name + ' · ' + CFG.label);
-      out[c] = await runModel(Wllama, MODELS[modelId], (phase, pct) => setRunState(MODELS[modelId].name + ' · ' + CFG.label + ' · ' + phase + (pct > 0 && pct < 1 ? ' ' + Math.round(pct * 100) + '%' : '')));
-      out[c].config = c; out[c].threads = CFG.nThreads; out[c].nGpuLayers = CFG.nGpuLayers;
+      try {
+        out[c] = await runModel(Wllama, MODELS[modelId], (phase, pct) => setRunState(MODELS[modelId].name + ' · ' + CFG.label + ' · ' + phase + (pct > 0 && pct < 1 ? ' ' + Math.round(pct * 100) + '%' : '')));
+        out[c].config = c; out[c].threads = CFG.nThreads; out[c].nGpuLayers = CFG.nGpuLayers;
+      } catch (e){
+        const msg = String(e && e.message ? e.message : e);
+        out[c] = { error: msg, config: c, threads: CFG.nThreads, nGpuLayers: CFG.nGpuLayers };
+        notes.push(CONFIGS[c].label + ' failed: ' + msg);
+      }
       renderSweep(out, modelId);
     }
     const record = {
