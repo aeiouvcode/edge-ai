@@ -93,7 +93,7 @@
     <dt>Model B</dt><dd id="mB">Qwen3-4B Q4_K_M <em>· 2.50 GB · quality candidate</em></dd>
     <dt>Engine</dt><dd>wllama 3.13.0, WASM only, <span class="m" id="wasmPin">wasm pinned</span></dd>
     <dt>Sampling</dt><dd>temp 0 · top_k 1 · seed 7 · 96 max tokens</dd>
-    <dt>Metrics</dt><dd>accuracy /5 · cold load · warm load · time to first token · decode tok/s · peak heap</dd>
+    <dt>Metrics</dt><dd>accuracy /5 · cold load · second load (cache-miss marked *) · time to first token · decode tok/s · peak heap</dd>
   </dl>
   <ul class="tasks" id="taskList"></ul>
   <p class="rule-note">Decision rule, fixed before the run: if B wins accuracy and holds ≥ 3.0 tok/s it is the phone-floor default; if B wins but drops under 3.0 tok/s while A holds it, A is the floor and B the quality tier; if neither reaches 3.0 tok/s, this run makes no phone-floor call.</p>
@@ -282,6 +282,7 @@ async function verifyPins(){
   if (wasmHash !== ENGINE.wasmSha256){
     throw new Error('Engine integrity check failed: expected ' + ENGINE.wasmSha256.slice(0,12) + '…, got ' + wasmHash.slice(0,12) + '…. Nothing was run.');
   }
+  setRunState('Ready. Press Run to measure this plan.');
   return { plan, planSha256: preHash, wasmSha256: wasmHash, wasmBytes: wasmBuf.byteLength };
 }
 
