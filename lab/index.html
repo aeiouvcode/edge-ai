@@ -941,9 +941,12 @@ function renderHarness(env){
     ? 'Fit rule, not a measurement: a model is assumed to fit when its file is under 60% of the memory this browser reports. ' + mem + ' GB reported, so ' + MODELS.A.name + ' ' + (fit(MODELS.A) ? 'fits' : 'does not fit') + ' and ' + MODELS.B.name + ' ' + (fit(MODELS.B) ? 'fits' : 'does not fit') + '.'
     : 'This browser does not report device memory, so no fit rule is applied. Read the numbers with that in mind.';
   $('fitNote').textContent = fitText;
+  const isQ = (new URLSearchParams(location.search).get('mode') || new URLSearchParams(location.search).get('autorun')) === 'quality';
   const steps = [
     'Keep the tab in front and the screen on. The first run downloads ' + ((MODELS.A.bytes + MODELS.B.bytes) / 1e9).toFixed(2) + ' GB of weights.',
-    'Press Run comparison. It measures both models on the same five tasks.',
+    isQ
+      ? 'Press Run quality round. It runs the same five tasks ten times per model at temperature 0.7 and reports the pass rate per task.'
+      : 'Press Run comparison. It measures both models on the same five tasks.',
     'When it says Done, press Save run record and send the file back. That file is the measurement.'
   ];
   $('steps').innerHTML = '';
