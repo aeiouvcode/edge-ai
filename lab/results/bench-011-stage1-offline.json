@@ -1,0 +1,335 @@
+{
+  "lab": "EDGE//AI Benchmark Lab",
+  "kind": "numeric-rule-offline",
+  "plan_id": "bench-003",
+  "addendum": {
+    "file": "preregistration-011.json",
+    "sha256": "fdc2d5d926d49cc02c084c344560537e584c4d077cb5213bc00e49ffe6d82bc1"
+  },
+  "source_record": "results/bench-009-paraphrased-2026-12-11.json",
+  "stage": "1 of 2, offline on the stored bench-009 returns. No model ran.",
+  "catalog_counts": {
+    "entries": 24,
+    "unique_by_model_plus_numeric_tokens": 12,
+    "unique_entries": [
+      "Anker 100W car charger",
+      "Anker 140W wall charger",
+      "Anker 250W desk charger",
+      "Anker 321 power strip",
+      "Anker 323 charger",
+      "Anker 511 power bank",
+      "Anker 543 charger",
+      "Anker 555 hub",
+      "Anker 655 dock",
+      "Anker 711 speaker",
+      "Anker 812 earbuds",
+      "Anker A2663 car charger 30W"
+    ],
+    "collapsing_entries": 12,
+    "collapsing_groups": [
+      [
+        "Anker 313 car charger",
+        "Anker 313 charger",
+        "Anker 313 power bank"
+      ],
+      [
+        "Anker 737 car charger",
+        "Anker 737 charger",
+        "Anker 737 power bank",
+        "Anker 737 wall charger"
+      ],
+      [
+        "Anker A2663 car charger",
+        "Anker A2663 wall charger"
+      ],
+      [
+        "Anker 622 battery",
+        "Anker 622 magnetic battery",
+        "Anker 622 magnetic charger"
+      ]
+    ],
+    "collapsing_entries_price_would_separate": 12,
+    "coverage_ceiling_of_R3": "12 of 24 entries, 50 percent"
+  },
+  "rows": [
+    {
+      "id": "r01",
+      "returned": "Anker 313 charger",
+      "truth": "Anker 313 charger",
+      "bench009_class": "correct_entry",
+      "rule": {
+        "action": "reject",
+        "class": "ambiguous_numeric:Anker 313 car charger|Anker 313 charger|Anker 313 power bank"
+      }
+    },
+    {
+      "id": "r02",
+      "returned": "Anker 313 charger",
+      "truth": "Anker 313 power bank",
+      "bench009_class": "wrong_valid_entry",
+      "rule": {
+        "action": "reject",
+        "class": "ambiguous_numeric:Anker 313 car charger|Anker 313 charger|Anker 313 power bank"
+      }
+    },
+    {
+      "id": "r03",
+      "returned": "Anker 313 charger",
+      "truth": "Anker 313 car charger",
+      "bench009_class": "wrong_valid_entry",
+      "rule": {
+        "action": "reject",
+        "class": "ambiguous_numeric:Anker 313 car charger|Anker 313 charger|Anker 313 power bank"
+      }
+    },
+    {
+      "id": "r04",
+      "returned": "737",
+      "truth": "Anker 737 power bank",
+      "bench009_class": "non_catalog_name",
+      "rule": {
+        "action": "reject",
+        "class": "not_a_catalog_entry"
+      }
+    },
+    {
+      "id": "r05",
+      "returned": "737",
+      "truth": "Anker 737 charger",
+      "bench009_class": "non_catalog_name",
+      "rule": {
+        "action": "reject",
+        "class": "not_a_catalog_entry"
+      }
+    },
+    {
+      "id": "r06",
+      "returned": "737",
+      "truth": "Anker 737 car charger",
+      "bench009_class": "non_catalog_name",
+      "rule": {
+        "action": "reject",
+        "class": "not_a_catalog_entry"
+      }
+    },
+    {
+      "id": "r07",
+      "returned": "737",
+      "truth": "Anker 737 wall charger",
+      "bench009_class": "non_catalog_name",
+      "rule": {
+        "action": "reject",
+        "class": "not_a_catalog_entry"
+      }
+    },
+    {
+      "id": "r08",
+      "returned": "Anker A2663 car charger",
+      "truth": "Anker A2663 car charger",
+      "bench009_class": "correct_entry",
+      "rule": {
+        "action": "reject",
+        "class": "ambiguous_numeric:Anker A2663 car charger|Anker A2663 wall charger"
+      }
+    },
+    {
+      "id": "r09",
+      "returned": "A2663",
+      "truth": "Anker A2663 wall charger",
+      "bench009_class": "non_catalog_name",
+      "rule": {
+        "action": "reject",
+        "class": "not_a_catalog_entry"
+      }
+    },
+    {
+      "id": "r10",
+      "returned": "A2663",
+      "truth": "Anker A2663 car charger 30W",
+      "bench009_class": "non_catalog_name",
+      "rule": {
+        "action": "reject",
+        "class": "not_a_catalog_entry"
+      }
+    },
+    {
+      "id": "r11",
+      "returned": "Anker 622",
+      "truth": "Anker 622 magnetic battery",
+      "bench009_class": "non_catalog_name",
+      "rule": {
+        "action": "reject",
+        "class": "not_a_catalog_entry"
+      }
+    },
+    {
+      "id": "r12",
+      "returned": "622",
+      "truth": "Anker 622 magnetic charger",
+      "bench009_class": "non_catalog_name",
+      "rule": {
+        "action": "reject",
+        "class": "not_a_catalog_entry"
+      }
+    },
+    {
+      "id": "r13",
+      "returned": "622",
+      "truth": "Anker 622 battery",
+      "bench009_class": "non_catalog_name",
+      "rule": {
+        "action": "reject",
+        "class": "not_a_catalog_entry"
+      }
+    },
+    {
+      "id": "r14",
+      "returned": "511",
+      "truth": "Anker 511 power bank",
+      "bench009_class": "non_catalog_name",
+      "rule": {
+        "action": "reject",
+        "class": "not_a_catalog_entry"
+      }
+    },
+    {
+      "id": "r15",
+      "returned": "Anker 323",
+      "truth": "Anker 323 charger",
+      "bench009_class": "non_catalog_name",
+      "rule": {
+        "action": "reject",
+        "class": "not_a_catalog_entry"
+      }
+    },
+    {
+      "id": "r16",
+      "returned": "555",
+      "truth": "Anker 555 hub",
+      "bench009_class": "non_catalog_name",
+      "rule": {
+        "action": "reject",
+        "class": "not_a_catalog_entry"
+      }
+    },
+    {
+      "id": "r17",
+      "returned": "Anker 655 dock",
+      "truth": "Anker 655 dock",
+      "bench009_class": "correct_entry",
+      "rule": {
+        "action": "accept",
+        "class": "verified_by_numbers"
+      }
+    },
+    {
+      "id": "r18",
+      "returned": "711",
+      "truth": "Anker 711 speaker",
+      "bench009_class": "non_catalog_name",
+      "rule": {
+        "action": "reject",
+        "class": "not_a_catalog_entry"
+      }
+    },
+    {
+      "id": "r19",
+      "returned": "Anker 812 earbuds",
+      "truth": "Anker 812 earbuds",
+      "bench009_class": "correct_entry",
+      "rule": {
+        "action": "accept",
+        "class": "verified_by_numbers"
+      }
+    },
+    {
+      "id": "r20",
+      "returned": "321",
+      "truth": "Anker 321 power strip",
+      "bench009_class": "non_catalog_name",
+      "rule": {
+        "action": "reject",
+        "class": "not_a_catalog_entry"
+      }
+    }
+  ],
+  "accepted_ids": [
+    "r17",
+    "r19"
+  ],
+  "counts": {
+    "accepted": 2,
+    "refused": 18,
+    "refusals_by_condition": {
+      "ambiguous_numeric": 4,
+      "verified_by_numbers": 2,
+      "not_a_catalog_entry": 14
+    },
+    "ambiguous_numeric_refusals": [
+      "r01",
+      "r02",
+      "r03",
+      "r08"
+    ],
+    "correct_returns_refused_as_ambiguous": [
+      "r01",
+      "r08"
+    ],
+    "wrong_entries_accepted": []
+  },
+  "verdict": {
+    "pass": true,
+    "text": "Holds its registered bar. R3 accepted 2 of 20 and refused 18, with zero wrong entries accepted. The two correct returns it refused, r01 and r08, were refused as ambiguous_numeric, which is the registered correct outcome on a numeric set shared with other entries. The rule accepts only the 12 catalog entries whose numeric set is unique; the other 12 can never be accepted on any listing, which is the coverage ceiling this rule imposes and is reported next to the accuracy rather than traded against it."
+  },
+  "predictions_scored": [
+    {
+      "id": "P1",
+      "written": "12 of 24 uniquely identified by model number plus numeric tokens",
+      "outcome": "held",
+      "actual": "12"
+    },
+    {
+      "id": "P2",
+      "written": "12 collapse: three 313, four 737, two of three A2663, three 622",
+      "outcome": "held",
+      "actual": "12, with exactly those groups"
+    },
+    {
+      "id": "P3",
+      "written": "price would separate 12 of 12",
+      "outcome": "held",
+      "actual": "12 of 12, because every entry carries a distinct price in this constructed catalog"
+    },
+    {
+      "id": "P4",
+      "written": "R3 accepts 2 of 20, r17 and r19",
+      "outcome": "held",
+      "actual": "r17, r19"
+    },
+    {
+      "id": "P5",
+      "written": "r01 and r08 refused as ambiguous_numeric",
+      "outcome": "held",
+      "actual": "both refused as ambiguous_numeric, 313 and A2663 groups named"
+    },
+    {
+      "id": "P6",
+      "written": "coverage ceiling 12 of 24, half",
+      "outcome": "held",
+      "actual": "12 of 24"
+    },
+    {
+      "id": "P7",
+      "written": "zero wrong entries accepted",
+      "outcome": "held",
+      "actual": "0"
+    }
+  ],
+  "finding": "Numbers survive paraphrase where words do not, and the same numbers stop separating entries as soon as a catalog contains a family. The rule is exact and its coverage is half the catalog by construction: any entry sharing a numeric set with another entry can never be accepted, however well the model reads the listing. Price would separate every one of those 12 here, but only because this constructed catalog gives every entry a different price; a real catalog does not, and the same rule on real data would refuse more, not less.",
+  "what_this_cannot_show": [
+    "Nothing about the model: no generation ran.",
+    "Nothing about a catalog where two entries share model number and price, which no rule of this shape can separate.",
+    "Nothing about whether a human would call a refusal the right answer on a shared-numeric pair."
+  ],
+  "finishedAt": "2026-12-11T02:28:30Z"
+}
