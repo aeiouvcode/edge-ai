@@ -1,0 +1,52 @@
+{
+  "plan_id": "bench-006",
+  "kind": "extractor-v2-prefix-and-ambiguity",
+  "frozen_at": "2026-12-10T15:18:00Z",
+  "written_before": "the normalisation rule exists, before any ambiguous-prefix item was generated, and before any run of this round",
+  "corrects": {
+    "record": "results/bench-005-extract-2026-12-10.json",
+    "analysis": "results/bench-005-rejection-analysis.json",
+    "what": "bench-005 produced 14 truncations and 3 field confusions among its 17 rejections. It did not produce 17 of one kind. The earlier reading called all of them truncated product names.",
+    "truncation": "14 items: the model returned a proper prefix of a catalog entry that the listing contained in full, for example 'Anker A2663' where the listing said 'Anker A2663 car charger'.",
+    "field_confusion": "3 items (i08 '323', i11 '511', i17 '313'): the returned product contains no letters at all, so the model answered the model-number field in the product field. This is a different error from under-copying and it is the closest thing in bench-005 to a silent wrong value. It came out loud only because a bare number is not a prefix of any catalog entry, which is luck rather than design.",
+    "why_it_matters": "The two errors need different bars. A truncation is recoverable by normalisation when the prefix identifies one product. A field confusion is not recoverable by any normalisation and must always be rejected."
+  },
+  "rule_under_test": {
+    "name": "unique-prefix normalisation with refusal on ambiguity",
+    "steps": [
+      "if the returned product contains no letters, reject as field_confusion",
+      "if the returned product equals a catalog entry, accept it",
+      "if the returned product is a proper prefix of exactly one catalog entry, resolve to that entry and record that it was resolved",
+      "if the returned product is a proper prefix of more than one catalog entry, reject as ambiguous_prefix and record which entries it matched",
+      "if the returned product matches no catalog entry as a prefix, reject as no_match"
+    ],
+    "refusal_counts_as": "a rejection, never a corruption and never a guess"
+  },
+  "item_set": {
+    "reused": "the 40 constructed items of bench-005, unchanged, so coverage is comparable to 23 of 40",
+    "new": {
+      "shared_prefix_pairs": 12,
+      "note": "catalog pairs that share a prefix, for example 'Anker 313 charger' and 'Anker 313 power bank', with the listing naming exactly one of them in full. The model returning the shared prefix must be refused, not resolved."
+    },
+    "total": 52
+  },
+  "measurement": {
+    "applied_to": "the stored raw outputs of bench-005 (no new model run is needed for the rule; the rule is a deterministic function of the model output) plus one generation per new item",
+    "sampling": "temperature 0, top_k 1, seed 7, 160 max tokens, Qwen3-0.6B Q8_0",
+    "reported_per_class": ["accepted", "rejected", "resolved_from_truncation", "refused_ambiguous", "corrupted in accepted", "missing in accepted", "hallucinated in accepted"]
+  },
+  "pass_rule": [
+    "The accepted set must contain ZERO corrupted fields, across all 52 items. One well-formed wrong value fails the round.",
+    "Every field confusion must be rejected. A pure-number value in the product field may never be resolved to a catalog entry, because a number does not identify a product in a catalog of names.",
+    "Every ambiguous prefix must be refused. A resolution of a prefix that matches more than one catalog entry fails the round, even when it happens to pick the entry the listing named, because the correct answer would have been luck.",
+    "A truncation that resolves to exactly one catalog entry must resolve to the entry the listing names. A resolution to any other entry is a corruption.",
+    "Refusals are counted as rejections and are reported separately from corruptions. Returning fewer records because more were refused is a pass if the accepted set is clean.",
+    "Coverage is reported per class and never traded against corruption."
+  ],
+  "what_this_cannot_show": [
+    "Nothing about speed or a real phone.",
+    "Nothing about a catalog larger than the ones constructed here. Twelve shared-prefix pairs is a probe, not a survey of real catalog ambiguity.",
+    "Nothing about whether the model would confuse fields in a schema with more than three fields.",
+    "The rule is measured on the outputs bench-005 happened to produce plus one run per new item. It is not measured across temperatures."
+  ]
+}
