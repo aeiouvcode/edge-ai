@@ -392,7 +392,7 @@ const ROWS = [
   ['Decode tok/s', 'decodeTokSMedian', r => r.decodeTokSMedian === null ? '—' : r.decodeTokSMedian.toFixed(2), r => r.decodeTokSMedian],
   ['First token ms', 'ttftMsMedian', r => r.ttftMsMedian === null ? '—' : r.ttftMsMedian, r => r.ttftMsMedian === null ? null : -r.ttftMsMedian],
   ['Cold load s', 'coldLoadMs', r => (r.coldLoadMs/1000).toFixed(1), r => -r.coldLoadMs],
-  ['2nd load s', 'warmLoadMs', r => (r.warmLoadMs/1000).toFixed(1) + (r.warmCacheHit ? '' : '*'), r => -r.warmLoadMs],
+  ['2nd load s', 'warmLoadMs', r => (r.warmLoadMs/1000).toFixed(1) + (r.warmLoadMs > r.coldLoadMs * 0.6 ? '*' : ''), r => -r.warmLoadMs],
   ['Peak heap MB', 'peakHeapMB', r => r.peakHeapMB === null ? '—' : r.peakHeapMB, r => r.peakHeapMB === null ? null : -r.peakHeapMB]
 ];
 
@@ -447,11 +447,11 @@ function renderTable(results){
   if (notRunEl) notRunEl.classList.add('hide');
   const oldNote = document.getElementById('cacheNote');
   if (oldNote) oldNote.remove();
-  const misses = ['A','B'].filter(id => results[id] && results[id].warmCacheHit === false);
+  const misses = ['A','B'].filter(id => results[id] && results[id].warmLoadMs > results[id].coldLoadMs * 0.6);
   if (misses.length){
     const p = document.createElement('p');
     p.id = 'cacheNote'; p.className = 'rule-note'; p.style.marginTop = '14px';
-    p.textContent = 'Marked * : the second load re-downloaded instead of reading from cache, so it is a second cold load and is not counted as a warm load.';
+    p.textContent = 'Marked * : the second load took more than 60% of the cold load time, so it re-read the model instead of reusing it. This is inferred from timing, not from a byte counter.';
     $('resultSection').appendChild(p);
   }
 }
@@ -461,6 +461,7 @@ function decide(results){
   const FLOOR = 3.0;
   const aFast = a.decodeTokSMedian !== null && a.decodeTokSMedian >= FLOOR;
   const bFast = b.decodeTokSMedian !== null && b.decodeTokSMedian >= FLOOR;
+  const fmt = (v) => v === null ? 'an unmeasured rate' : v.toFixed(2) + ' tok/s';
   let pick = null, text = '';
   if (a.accuracy === b.accuracy){
     if (a.decodeTokSMedian === null || b.decodeTokSMedian === null){
@@ -469,21 +470,24 @@ function decide(results){
       text = 'Accuracy and decode rate both tied. The rule does not break that tie; it needs a second run.';
     } else {
       pick = a.decodeTokSMedian > b.decodeTokSMedian ? 'A' : 'B';
-      text = 'Accuracy tied at ' + a.accuracy + '/' + b.total + ', so the rule takes the faster model: ' + results[pick].model + ' at ' + results[pick].decodeTokSMedian.toFixed(2) + ' tok/s.';
-    }
-  } else if (b.accuracy > a.accuracy){
-    if (bFast){
-      pick = 'B';
-      text = 'B wins accuracy ' + b.accuracy + '/' + b.total + ' to ' + a.accuracy + '/' + b.total + ' and holds ' + b.decodeTokSMedian.toFixed(2) + ' tok/s, above the 3.0 floor. B is the phone-floor default; A drops to the light tier.';
-    } else if (aFast){
-      pick = 'A';
-      text = 'B wins accuracy ' + b.accuracy + '/' + b.total + ' to ' + a.accuracy + '/' + b.total + ' but decodes at ' + (b.decodeTokSMedian === null ? 'an unmeasured rate' : b.decodeTokSMedian.toFixed(2) + ' tok/s') + ', under the 3.0 floor. A holds ' + a.decodeTokSMedian.toFixed(2) + ' tok/s, so A stays the phone-floor default and B becomes the quality tier.';
-    } else {
-      text = 'B wins accuracy ' + b.accuracy + '/' + b.total + ' to ' + a.accuracy + '/' + b.total + ', but neither model reaches 3.0 tok/s on this machine. No phone-floor call is made from this run.';
+      text = 'Accuracy tied at ' + a.accuracy + '/' + b.total + ', so the rule takes the faster model: ' + results[pick].model + ' at ' + fmt(results[pick].decodeTokSMedian) + '.';
     }
   } else {
-    pick = 'A';
-    text = 'A wins accuracy ' + a.accuracy + '/' + a.total + ' to ' + b.accuracy + '/' + b.total + ', against the registered hypothesis. A is the phone-floor default and B has no case to make from this run.';
+    const leadId = a.accuracy > b.accuracy ? 'A' : 'B';
+    const lead = results[leadId];
+    const otherId = leadId === 'A' ? 'B' : 'A';
+    const other = results[otherId];
+    const leadFast = leadId === 'A' ? aFast : bFast;
+    const otherFast = leadId === 'A' ? bFast : aFast;
+    if (leadFast){
+      pick = leadId;
+      text = leadId + ' wins accuracy ' + lead.accuracy + '/' + lead.total + ' to ' + other.accuracy + '/' + other.total + ' and holds ' + fmt(lead.decodeTokSMedian) + ', above the 3.0 floor. ' + leadId + ' is the phone-floor default.';
+    } else if (otherFast){
+      pick = otherId;
+      text = leadId + ' wins accuracy ' + lead.accuracy + '/' + lead.total + ' to ' + other.accuracy + '/' + other.total + ', but decodes at ' + fmt(lead.decodeTokSMedian) + ', under the 3.0 floor. ' + otherId + ' holds ' + fmt(other.decodeTokSMedian) + ', so ' + otherId + ' is the phone-floor default and ' + leadId + ' becomes the quality tier.';
+    } else {
+      text = leadId + ' wins accuracy ' + lead.accuracy + '/' + lead.total + ' to ' + other.accuracy + '/' + other.total + ', but neither model reaches 3.0 tok/s on this machine. No phone-floor call is made from this run.';
+    }
   }
   return { pick, text, floorTokS: FLOOR, aFast, bFast };
 }
@@ -556,9 +560,10 @@ function restoreLastRun(){
     renderTable(rec.results);
     $('saveBtn').disabled = false;
     $('raw').textContent = JSON.stringify(rec, null, 2);
-    if (rec.verdict && rec.verdict.text){
+    const recomputed = (rec.results && rec.results.A && rec.results.B) ? decide(rec.results) : null;
+    if (recomputed){
       $('verdict').innerHTML = '';
-      const line = document.createElement('span'); line.textContent = rec.verdict.text;
+      const line = document.createElement('span'); line.textContent = recomputed.text;
       $('verdict').appendChild(line);
       const why = document.createElement('span'); why.className = 'why';
       why.textContent = 'Restored from the last run in this browser (' + String(rec.finishedAt || '').slice(0,16) + 'Z). The same record is committed under lab/results/.';

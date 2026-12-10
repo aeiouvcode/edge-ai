@@ -1,0 +1,193 @@
+{
+  "lab": "EDGE//AI Benchmark Lab",
+  "plan_id": "bench-002",
+  "plan_sha256": "e5ccbebf0ba224d5d35bfec0b4295563d2a5c3edf92057ca0555120c65e1c2c0",
+  "engine": {
+    "name": "wllama",
+    "version": "3.13.0",
+    "wasm_sha256": "79ac5be917b71d50571a4f584436a9f6baf6b6e57719d094ed8bd950e9a65780",
+    "wasm_bytes": 10244628,
+    "runtime": "wasm",
+    "n_gpu_layers": 0,
+    "n_ctx": 512,
+    "n_batch": 256,
+    "threads": 2
+  },
+  "env": {
+    "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
+    "cores": 2,
+    "deviceMemoryGB": 8,
+    "webgpu": "adapter present",
+    "crossOriginIsolated": false,
+    "sharedArrayBuffer": false,
+    "viewport": "390x844",
+    "at": "2026-12-10T13:49:46.652Z"
+  },
+  "sampling": {
+    "temperature": 0,
+    "top_k": 1,
+    "top_p": 1,
+    "seed": 7,
+    "max_tokens": 96
+  },
+  "results": {
+    "A": {
+      "model": "Qwen3-1.7B Q8_0",
+      "bytes": 1834426016,
+      "accuracy": 3,
+      "total": 5,
+      "coldLoadMs": 53701,
+      "coldCacheHit": false,
+      "warmLoadMs": 6656,
+      "warmCacheHit": false,
+      "ttftMsMedian": 27508,
+      "decodeTokSMedian": 1.24,
+      "peakHeapMB": 39,
+      "tasks": [
+        {
+          "id": "arith",
+          "text": "3",
+          "pass": false,
+          "ttftMs": 47681.29999999702,
+          "totalMs": 47683.89999999851,
+          "tokens": 1,
+          "decodeTokS": null,
+          "enginePredictedPerSecond": 1.2532898859506205,
+          "enginePromptPerSecond": 1.5793169240882114
+        },
+        {
+          "id": "capital",
+          "text": "Canberra",
+          "pass": true,
+          "ttftMs": 13631.69999999553,
+          "totalMs": 14420.39999999851,
+          "tokens": 2,
+          "decodeTokS": 1.2688745083087287,
+          "enginePredictedPerSecond": 1.271293369378738,
+          "enginePromptPerSecond": 1.5582878748295914
+        },
+        {
+          "id": "json",
+          "text": "{\"product\": \"The Anker 313 charger\", \"price\": \"$19.99\"}",
+          "pass": true,
+          "ttftMs": 30443.79999999702,
+          "totalMs": 48542.39999999851,
+          "tokens": 23,
+          "decodeTokS": 1.2156039341363687,
+          "enginePredictedPerSecond": 1.2175046036231139,
+          "enginePromptPerSecond": 1.5855077306826884
+        },
+        {
+          "id": "count",
+          "text": "2",
+          "pass": false,
+          "ttftMs": 18635,
+          "totalMs": 18635.79999999702,
+          "tokens": 1,
+          "decodeTokS": null,
+          "enginePredictedPerSecond": 1.2431641511240068,
+          "enginePromptPerSecond": 1.5724240843479727
+        },
+        {
+          "id": "logic",
+          "text": "Yes",
+          "pass": true,
+          "ttftMs": 27508.10000000149,
+          "totalMs": 27513.60000000149,
+          "tokens": 1,
+          "decodeTokS": null,
+          "enginePredictedPerSecond": 1.272426517368622,
+          "enginePromptPerSecond": 1.5722799556766793
+        }
+      ]
+    },
+    "B": {
+      "model": "Qwen3-0.6B Q8_0",
+      "bytes": 639446688,
+      "accuracy": 2,
+      "total": 5,
+      "coldLoadMs": 20691,
+      "coldCacheHit": false,
+      "warmLoadMs": 3326,
+      "warmCacheHit": false,
+      "ttftMsMedian": 9097,
+      "decodeTokSMedian": 3.28,
+      "peakHeapMB": 29,
+      "tasks": [
+        {
+          "id": "arith",
+          "text": "0.25",
+          "pass": false,
+          "ttftMs": 15034.79999999702,
+          "totalMs": 15942.19999999553,
+          "tokens": 4,
+          "decodeTokS": 3.3090668431447927,
+          "enginePredictedPerSecond": 3.3145508783559827,
+          "enginePromptPerSecond": 5.025740279657997
+        },
+        {
+          "id": "capital",
+          "text": "the",
+          "pass": false,
+          "ttftMs": 4544.10000000149,
+          "totalMs": 4544.80000000447,
+          "tokens": 1,
+          "decodeTokS": null,
+          "enginePredictedPerSecond": 3.2970764822831597,
+          "enginePromptPerSecond": 4.725897920604915
+        },
+        {
+          "id": "json",
+          "text": "{\"product\": \"Anker 313 charger\", \"price\": \"19.99\"}",
+          "pass": true,
+          "ttftMs": 10621.20000000298,
+          "totalMs": 17073.20000000298,
+          "tokens": 22,
+          "decodeTokS": 3.25520833333183,
+          "enginePredictedPerSecond": 3.2574741634177067,
+          "enginePromptPerSecond": 4.5583709584828425
+        },
+        {
+          "id": "count",
+          "text": "1",
+          "pass": false,
+          "ttftMs": 6325.5,
+          "totalMs": 6327.60000000149,
+          "tokens": 1,
+          "decodeTokS": null,
+          "enginePredictedPerSecond": 3.4129692832764507,
+          "enginePromptPerSecond": 4.650467538075703
+        },
+        {
+          "id": "logic",
+          "text": "yes",
+          "pass": true,
+          "ttftMs": 9097.40000000596,
+          "totalMs": 9099.10000000149,
+          "tokens": 1,
+          "decodeTokS": null,
+          "enginePredictedPerSecond": 3.4223134839151266,
+          "enginePromptPerSecond": 4.774029280712921
+        }
+      ]
+    }
+  },
+  "verdict": {
+    "pick": "B",
+    "rule_applied": "bench-002 decision rule, unchanged: accuracy first, then the 3.0 tok/s floor",
+    "text": "A wins accuracy 3/5 to 2/5, but decodes at 1.24 tok/s, under the 3.0 floor. B holds 3.28 tok/s, so B is the phone-floor default and A becomes the quality tier.",
+    "hypotheses": {
+      "H1_A_more_accurate": "confirmed (3 vs 2)",
+      "H2_B_faster": "confirmed (3.28 vs 1.24 tok/s)"
+    }
+  },
+  "finishedAt": "2026-12-10T13:54:41.214Z",
+  "status": "complete: both models measured on the same machine in the same session",
+  "honest_limits": [
+    "Env is a 2-core, 8 GB container with a WebGPU adapter present, but the plan fixes n_gpu_layers = 0, so this is single-thread WASM. bench-001 ran on a different machine (8 cores, no adapter), so a bench-001 vs bench-002 comparison is invalid; only the A-vs-B comparison inside this run is comparable.",
+    "The page's cache-hit flag was unreliable: the download progress reports bytes read from cache as bytes downloaded. The second load is reported as a time, and cache reuse is inferred from that time (53.7 s -> 6.7 s for A, 20.7 s -> 3.3 s for B). The metric now says so in the plan and on the page.",
+    "peak_js_heap_mb counts the JS heap only; the weights live in WASM linear memory and are not included.",
+    "Five fixed-answer tasks is a coarse accuracy discriminator, not a quality score.",
+    "A answered arith and count in a single token and got both wrong; B got the same two wrong plus one more. Read 3/5 vs 2/5 as a small-sample difference, not a ranking."
+  ]
+}
