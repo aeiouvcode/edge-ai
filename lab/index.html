@@ -1398,7 +1398,15 @@ function renderExtract3(rec){
     td1.appendChild(sub);
     const td2 = document.createElement('td');
     td2.textContent = r.returned === null ? '(null)' : r.returned;
+    const corrupt = r.rule.action === 'accept' && norm(r.rule.value) !== norm(r.truth.product);
     if (r.truncated) td2.style.color = 'var(--rust)';
+    if (corrupt){
+      td2.style.color = 'var(--bad)';
+      const flag = document.createElement('span');
+      flag.style.cssText = 'display:block;font-size:11px;color:var(--bad)';
+      flag.textContent = 'accepted, but not the entry named';
+      td2.appendChild(flag);
+    }
     const td3 = document.createElement('td');
     td3.textContent = r.rule.class + (r.rule.matched ? ': refused, ' + r.rule.matched.length + ' entries' : (r.rule.value && r.rule.class !== 'exact' ? ': ' + r.rule.value : ''));
     td3.style.color = (r.rule.action === 'accept' ? 'var(--ok)' : 'var(--bad)');
@@ -1541,8 +1549,8 @@ function decideExtract3(counts, control, rows){
     + 'Of ' + rows.length + ' listings on a 24-entry catalog the model truncated on ' + counts.truncated
     + ', the rule refused ' + counts.ambiguous_refused + ' as ambiguous, resolved ' + counts.resolved
     + ' to a unique entry with ' + counts.wrong_resolutions + ' wrong, accepted ' + counts.exact
-    + ' exactly, and rejected ' + counts.other_refused + ' for other reasons. Control: ' + control.prefixRefused + ' of ' + control.prefixTotal
-    + ' of ' + control.ambigTotal + ' ambiguous prefixes refused, ' + control.uniqResolvedRight + ' of ' + control.uniqTotal + ' unique prefixes resolved to the right entry, '
+    + ' exactly, and rejected ' + counts.other_refused + ' for other reasons. Control: '
+    + control.ambigRefused + ' of ' + control.ambigTotal + ' ambiguous prefixes refused, ' + control.uniqResolvedRight + ' of ' + control.uniqTotal + ' unique prefixes resolved to the right entry, '
     + control.fullAccepted + ' of ' + control.fullTotal + ' full names accepted.';
   return { pass: fails.length === 0, fails, text, short: fails.length ? 'failed its registered bar.' : 'passed its registered bar.' };
 }
