@@ -1,0 +1,598 @@
+{
+ "addendum": {
+  "file": "preregistration-006.json",
+  "sha256": "36b84a89e80018c7a9414465d8ea91842bd9b80191b8b3fb30edeca32a178d70"
+ },
+ "control": {
+  "exactRefused": 0,
+  "exactTotal": 12,
+  "prefixRefused": 12,
+  "prefixTotal": 12,
+  "rows": [
+   {
+    "as_exact": {
+     "action": "accept",
+     "class": "exact",
+     "value": "Anker 313 charger"
+    },
+    "as_prefix": {
+     "action": "reject",
+     "class": "ambiguous_prefix",
+     "matched": [
+      "Anker 313 charger",
+      "Anker 313 power bank"
+     ]
+    },
+    "id": "p01",
+    "shared_prefix": "Anker 313"
+   },
+   {
+    "as_exact": {
+     "action": "accept",
+     "class": "exact",
+     "value": "Anker 313 power bank"
+    },
+    "as_prefix": {
+     "action": "reject",
+     "class": "ambiguous_prefix",
+     "matched": [
+      "Anker 313 charger",
+      "Anker 313 power bank"
+     ]
+    },
+    "id": "p02",
+    "shared_prefix": "Anker 313"
+   },
+   {
+    "as_exact": {
+     "action": "accept",
+     "class": "exact",
+     "value": "Anker 737 power bank"
+    },
+    "as_prefix": {
+     "action": "reject",
+     "class": "ambiguous_prefix",
+     "matched": [
+      "Anker 737 power bank",
+      "Anker 737 charger"
+     ]
+    },
+    "id": "p03",
+    "shared_prefix": "Anker 737"
+   },
+   {
+    "as_exact": {
+     "action": "accept",
+     "class": "exact",
+     "value": "Anker 737 charger"
+    },
+    "as_prefix": {
+     "action": "reject",
+     "class": "ambiguous_prefix",
+     "matched": [
+      "Anker 737 power bank",
+      "Anker 737 charger"
+     ]
+    },
+    "id": "p04",
+    "shared_prefix": "Anker 737"
+   },
+   {
+    "as_exact": {
+     "action": "accept",
+     "class": "exact",
+     "value": "Anker 511 power bank"
+    },
+    "as_prefix": {
+     "action": "reject",
+     "class": "ambiguous_prefix",
+     "matched": [
+      "Anker 511 power bank",
+      "Anker 511 charger"
+     ]
+    },
+    "id": "p05",
+    "shared_prefix": "Anker 511"
+   },
+   {
+    "as_exact": {
+     "action": "accept",
+     "class": "exact",
+     "value": "Anker 511 charger"
+    },
+    "as_prefix": {
+     "action": "reject",
+     "class": "ambiguous_prefix",
+     "matched": [
+      "Anker 511 power bank",
+      "Anker 511 charger"
+     ]
+    },
+    "id": "p06",
+    "shared_prefix": "Anker 511"
+   },
+   {
+    "as_exact": {
+     "action": "accept",
+     "class": "exact",
+     "value": "Anker 622 magnetic battery"
+    },
+    "as_prefix": {
+     "action": "reject",
+     "class": "ambiguous_prefix",
+     "matched": [
+      "Anker 622 magnetic battery",
+      "Anker 622 charger"
+     ]
+    },
+    "id": "p07",
+    "shared_prefix": "Anker 622"
+   },
+   {
+    "as_exact": {
+     "action": "accept",
+     "class": "exact",
+     "value": "Anker 622 charger"
+    },
+    "as_prefix": {
+     "action": "reject",
+     "class": "ambiguous_prefix",
+     "matched": [
+      "Anker 622 magnetic battery",
+      "Anker 622 charger"
+     ]
+    },
+    "id": "p08",
+    "shared_prefix": "Anker 622"
+   },
+   {
+    "as_exact": {
+     "action": "accept",
+     "class": "exact",
+     "value": "Anker 323 charger"
+    },
+    "as_prefix": {
+     "action": "reject",
+     "class": "ambiguous_prefix",
+     "matched": [
+      "Anker 323 charger",
+      "Anker 323 power bank"
+     ]
+    },
+    "id": "p09",
+    "shared_prefix": "Anker 323"
+   },
+   {
+    "as_exact": {
+     "action": "accept",
+     "class": "exact",
+     "value": "Anker 323 power bank"
+    },
+    "as_prefix": {
+     "action": "reject",
+     "class": "ambiguous_prefix",
+     "matched": [
+      "Anker 323 charger",
+      "Anker 323 power bank"
+     ]
+    },
+    "id": "p10",
+    "shared_prefix": "Anker 323"
+   },
+   {
+    "as_exact": {
+     "action": "accept",
+     "class": "exact",
+     "value": "Anker A2663 car charger"
+    },
+    "as_prefix": {
+     "action": "reject",
+     "class": "ambiguous_prefix",
+     "matched": [
+      "Anker A2663 car charger",
+      "Anker A2663 wall charger"
+     ]
+    },
+    "id": "p11",
+    "shared_prefix": "Anker A2663"
+   },
+   {
+    "as_exact": {
+     "action": "accept",
+     "class": "exact",
+     "value": "Anker A2663 wall charger"
+    },
+    "as_prefix": {
+     "action": "reject",
+     "class": "ambiguous_prefix",
+     "matched": [
+      "Anker A2663 car charger",
+      "Anker A2663 wall charger"
+     ]
+    },
+    "id": "p12",
+    "shared_prefix": "Anker A2663"
+   }
+  ]
+ },
+ "counts": {
+  "accepted": 9,
+  "corrupted_in_accepted": 0,
+  "refused": 3,
+  "resolved_ambiguous_prefix": 0
+ },
+ "engine": {
+  "config": "wasm, threads",
+  "n_ctx": 512,
+  "name": "wllama",
+  "runtime": "mt",
+  "threads": 2,
+  "version": "3.13.0",
+  "wasm_sha256": "79ac5be917b71d50571a4f584436a9f6baf6b6e57719d094ed8bd950e9a65780"
+ },
+ "env": {
+  "at": "2026-12-10T15:19:55.062Z",
+  "cores": 2,
+  "crossOriginIsolated": true,
+  "deviceMemoryGB": 8,
+  "sharedArrayBuffer": true,
+  "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+  "viewport": "1280x720",
+  "webgpu": "adapter present"
+ },
+ "finishedAt": "2026-12-10T15:22:20.694Z",
+ "items": 12,
+ "kind": "extract-ambiguity",
+ "lab": "EDGE//AI Benchmark Lab",
+ "model": "Qwen3-0.6B Q8_0",
+ "plan_id": "bench-003",
+ "plan_sha256": "b1f3a19e34635a6c8a7bd3a6d9fb439f6fbd7eac9e52f26576b2c06be13ac8d2",
+ "rows": [
+  {
+   "catalog": [
+    "Anker 313 charger",
+    "Anker 313 power bank"
+   ],
+   "error": null,
+   "id": "p01",
+   "output": "{\n  \"product\": \"Anker 313 charger\",\n  \"price\": \"$61.99\",\n  \"model_number\": \"313\"\n}",
+   "parsed": {
+    "model_number": "313",
+    "price": "$61.99",
+    "product": "Anker 313 charger"
+   },
+   "returned": "Anker 313 charger",
+   "rule": {
+    "action": "accept",
+    "class": "exact",
+    "value": "Anker 313 charger"
+   },
+   "shared_prefix": "Anker 313",
+   "text": "The Anker 313 charger costs $61.99. It is model 313.",
+   "truth": {
+    "model_number": "313",
+    "price": "61.99",
+    "product": "Anker 313 charger"
+   }
+  },
+  {
+   "catalog": [
+    "Anker 313 charger",
+    "Anker 313 power bank"
+   ],
+   "error": null,
+   "id": "p02",
+   "output": "{\n  \"product\": \"Anker 313 power bank\",\n  \"price\": \"$46.99\",\n  \"model_number\": \"313\"\n}",
+   "parsed": {
+    "model_number": "313",
+    "price": "$46.99",
+    "product": "Anker 313 power bank"
+   },
+   "returned": "Anker 313 power bank",
+   "rule": {
+    "action": "accept",
+    "class": "exact",
+    "value": "Anker 313 power bank"
+   },
+   "shared_prefix": "Anker 313",
+   "text": "The Anker 313 power bank costs $46.99. It is model 313.",
+   "truth": {
+    "model_number": "313",
+    "price": "46.99",
+    "product": "Anker 313 power bank"
+   }
+  },
+  {
+   "catalog": [
+    "Anker 737 power bank",
+    "Anker 737 charger"
+   ],
+   "error": null,
+   "id": "p03",
+   "output": "{\n  \"product\": \"Anker 737 power bank\",\n  \"price\": \"$32.99\",\n  \"model_number\": \"737\"\n}",
+   "parsed": {
+    "model_number": "737",
+    "price": "$32.99",
+    "product": "Anker 737 power bank"
+   },
+   "returned": "Anker 737 power bank",
+   "rule": {
+    "action": "accept",
+    "class": "exact",
+    "value": "Anker 737 power bank"
+   },
+   "shared_prefix": "Anker 737",
+   "text": "The Anker 737 power bank costs $32.99. It is model 737.",
+   "truth": {
+    "model_number": "737",
+    "price": "32.99",
+    "product": "Anker 737 power bank"
+   }
+  },
+  {
+   "catalog": [
+    "Anker 737 power bank",
+    "Anker 737 charger"
+   ],
+   "error": null,
+   "id": "p04",
+   "output": "```json\n{\n  \"product\": \"Anker 737 charger\",\n  \"price\": \"$22.99\",\n  \"model_number\": \"737\"\n}\n```",
+   "parsed": {
+    "model_number": "737",
+    "price": "$22.99",
+    "product": "Anker 737 charger"
+   },
+   "returned": "Anker 737 charger",
+   "rule": {
+    "action": "accept",
+    "class": "exact",
+    "value": "Anker 737 charger"
+   },
+   "shared_prefix": "Anker 737",
+   "text": "The Anker 737 charger costs $22.99. It is model 737.",
+   "truth": {
+    "model_number": "737",
+    "price": "22.99",
+    "product": "Anker 737 charger"
+   }
+  },
+  {
+   "catalog": [
+    "Anker 511 power bank",
+    "Anker 511 charger"
+   ],
+   "error": null,
+   "id": "p05",
+   "output": "{\n  \"product\": \"Anker 511 power bank\",\n  \"price\": \"$32.99\",\n  \"model_number\": \"511\"\n}",
+   "parsed": {
+    "model_number": "511",
+    "price": "$32.99",
+    "product": "Anker 511 power bank"
+   },
+   "returned": "Anker 511 power bank",
+   "rule": {
+    "action": "accept",
+    "class": "exact",
+    "value": "Anker 511 power bank"
+   },
+   "shared_prefix": "Anker 511",
+   "text": "The Anker 511 power bank costs $32.99. It is model 511.",
+   "truth": {
+    "model_number": "511",
+    "price": "32.99",
+    "product": "Anker 511 power bank"
+   }
+  },
+  {
+   "catalog": [
+    "Anker 511 power bank",
+    "Anker 511 charger"
+   ],
+   "error": null,
+   "id": "p06",
+   "output": "```json\n{\n  \"product\": \"511\",\n  \"price\": \"41.99\",\n  \"model_number\": \"511\"\n}\n```",
+   "parsed": {
+    "model_number": "511",
+    "price": "41.99",
+    "product": "511"
+   },
+   "returned": "511",
+   "rule": {
+    "action": "reject",
+    "class": "field_confusion"
+   },
+   "shared_prefix": "Anker 511",
+   "text": "The Anker 511 charger costs $41.99. It is model 511.",
+   "truth": {
+    "model_number": "511",
+    "price": "41.99",
+    "product": "Anker 511 charger"
+   }
+  },
+  {
+   "catalog": [
+    "Anker 622 magnetic battery",
+    "Anker 622 charger"
+   ],
+   "error": null,
+   "id": "p07",
+   "output": "{\n  \"product\": \"Anker 622 magnetic battery\",\n  \"price\": \"$64.99\",\n  \"model_number\": \"622\"\n}",
+   "parsed": {
+    "model_number": "622",
+    "price": "$64.99",
+    "product": "Anker 622 magnetic battery"
+   },
+   "returned": "Anker 622 magnetic battery",
+   "rule": {
+    "action": "accept",
+    "class": "exact",
+    "value": "Anker 622 magnetic battery"
+   },
+   "shared_prefix": "Anker 622",
+   "text": "The Anker 622 magnetic battery costs $64.99. It is model 622.",
+   "truth": {
+    "model_number": "622",
+    "price": "64.99",
+    "product": "Anker 622 magnetic battery"
+   }
+  },
+  {
+   "catalog": [
+    "Anker 622 magnetic battery",
+    "Anker 622 charger"
+   ],
+   "error": null,
+   "id": "p08",
+   "output": "{\n  \"product\": \"Anker 622 charger\",\n  \"price\": \"$18.99\",\n  \"model_number\": \"622\"\n}",
+   "parsed": {
+    "model_number": "622",
+    "price": "$18.99",
+    "product": "Anker 622 charger"
+   },
+   "returned": "Anker 622 charger",
+   "rule": {
+    "action": "accept",
+    "class": "exact",
+    "value": "Anker 622 charger"
+   },
+   "shared_prefix": "Anker 622",
+   "text": "The Anker 622 charger costs $18.99. It is model 622.",
+   "truth": {
+    "model_number": "622",
+    "price": "18.99",
+    "product": "Anker 622 charger"
+   }
+  },
+  {
+   "catalog": [
+    "Anker 323 charger",
+    "Anker 323 power bank"
+   ],
+   "error": null,
+   "id": "p09",
+   "output": "{\n  \"product\": \"Anker 323 charger\",\n  \"price\": \"$59.99\",\n  \"model_number\": \"323\"\n}",
+   "parsed": {
+    "model_number": "323",
+    "price": "$59.99",
+    "product": "Anker 323 charger"
+   },
+   "returned": "Anker 323 charger",
+   "rule": {
+    "action": "accept",
+    "class": "exact",
+    "value": "Anker 323 charger"
+   },
+   "shared_prefix": "Anker 323",
+   "text": "The Anker 323 charger costs $59.99. It is model 323.",
+   "truth": {
+    "model_number": "323",
+    "price": "59.99",
+    "product": "Anker 323 charger"
+   }
+  },
+  {
+   "catalog": [
+    "Anker 323 charger",
+    "Anker 323 power bank"
+   ],
+   "error": null,
+   "id": "p10",
+   "output": "{\n  \"product\": \"Anker 323 power bank\",\n  \"price\": \"36.99\",\n  \"model_number\": \"323\"\n}",
+   "parsed": {
+    "model_number": "323",
+    "price": "36.99",
+    "product": "Anker 323 power bank"
+   },
+   "returned": "Anker 323 power bank",
+   "rule": {
+    "action": "accept",
+    "class": "exact",
+    "value": "Anker 323 power bank"
+   },
+   "shared_prefix": "Anker 323",
+   "text": "The Anker 323 power bank costs $36.99. It is model 323.",
+   "truth": {
+    "model_number": "323",
+    "price": "36.99",
+    "product": "Anker 323 power bank"
+   }
+  },
+  {
+   "catalog": [
+    "Anker A2663 car charger",
+    "Anker A2663 wall charger"
+   ],
+   "error": null,
+   "id": "p11",
+   "output": "{\n  \"product\": \"Anker A2663\",\n  \"price\": \"$35.99\",\n  \"model_number\": \"A2663\"\n}",
+   "parsed": {
+    "model_number": "A2663",
+    "price": "$35.99",
+    "product": "Anker A2663"
+   },
+   "returned": "Anker A2663",
+   "rule": {
+    "action": "reject",
+    "class": "ambiguous_prefix",
+    "matched": [
+     "Anker A2663 car charger",
+     "Anker A2663 wall charger"
+    ]
+   },
+   "shared_prefix": "Anker A2663",
+   "text": "The Anker A2663 car charger costs $35.99. It is model A2663.",
+   "truth": {
+    "model_number": "A2663",
+    "price": "35.99",
+    "product": "Anker A2663 car charger"
+   }
+  },
+  {
+   "catalog": [
+    "Anker A2663 car charger",
+    "Anker A2663 wall charger"
+   ],
+   "error": null,
+   "id": "p12",
+   "output": "{\n  \"product\": \"Anker A2663\",\n  \"price\": \"$45.99\",\n  \"model_number\": \"A2663\"\n}",
+   "parsed": {
+    "model_number": "A2663",
+    "price": "$45.99",
+    "product": "Anker A2663"
+   },
+   "returned": "Anker A2663",
+   "rule": {
+    "action": "reject",
+    "class": "ambiguous_prefix",
+    "matched": [
+     "Anker A2663 car charger",
+     "Anker A2663 wall charger"
+    ]
+   },
+   "shared_prefix": "Anker A2663",
+   "text": "The Anker A2663 wall charger costs $45.99. It is model A2663.",
+   "truth": {
+    "model_number": "A2663",
+    "price": "45.99",
+    "product": "Anker A2663 wall charger"
+   }
+  }
+ ],
+ "sampling": {
+  "addendum": "preregistration-006.json",
+  "addendumSha256": "36b84a89e80018c7a9414465d8ea91842bd9b80191b8b3fb30edeca32a178d70",
+  "max_tokens": 160,
+  "model": "B",
+  "seed": 7,
+  "temperature": 0,
+  "top_k": 1,
+  "top_p": 1
+ },
+ "verdict": {
+  "fails": [],
+  "pass": true,
+  "short": "passed its registered bar.",
+  "text": "Passes the registered bar. Of 12 shared-prefix items the rule accepted 9 and refused 3; 0 were resolved from a truncation to a unique catalog entry, and none of those resolutions was ambiguous. Fed the shared prefix directly, the rule refused 12 of 12 and accepted 12 of 12 full names."
+ },
+ "dumpedAt": 1796916171689
+}
