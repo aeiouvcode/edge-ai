@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>A rule cannot verify what a small model names · EDGE//AI</title>
+<meta name="theme-color" content="#F4F1EA">
+<meta name="description" content="A negative result: on-device extraction with a catalog validation layer cannot confirm that a 0.6B model named the right product. Pre-registered, measured, and reported with its misses.">
+<style>
+  :root{
+    --paper:#F4F1EA; --paper-2:#EDE8DD; --ink:#17140F; --muted:#6B6259;
+    --rule:#D5CEC0; --rust:#A8431E; --ok:#3F6B3A; --bad:#A8431E;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    --serif:ui-serif,"Iowan Old Style",Georgia,serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--paper); color:var(--ink);
+    font:400 16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+    padding:0 20px 90px; max-width:720px; margin:0 auto;
+  }
+  .brand{font:600 12px/1 var(--mono); letter-spacing:.18em; text-transform:uppercase; padding:28px 0 0; display:flex; align-items:baseline; gap:8px}
+  .brand .slash{color:var(--rust)}
+  .brand a{color:inherit; text-decoration:none}
+  .kicker{font:400 11px/1.4 var(--mono); letter-spacing:.2em; text-transform:uppercase; color:var(--muted); margin-top:12px}
+  h1{font:400 33px/1.14 var(--serif); letter-spacing:-.015em; margin:16px 0 0}
+  @media(min-width:520px){h1{font-size:43px}}
+  h2{font:400 23px/1.25 var(--serif); margin:40px 0 10px; letter-spacing:-.01em}
+  h3{font:600 13px/1.3 var(--mono); letter-spacing:.1em; text-transform:uppercase; margin:26px 0 8px; color:var(--muted)}
+  p{margin:0 0 14px}
+  .lede{font-size:17px; margin-top:16px}
+  .answer{border-left:3px solid var(--rust); padding:2px 0 2px 16px; margin:22px 0 0}
+  .answer p{margin:0 0 10px}
+  .answer p:last-child{margin-bottom:0}
+  ul,ol{margin:0 0 14px; padding-left:20px}
+  li{margin:0 0 7px}
+  table{width:100%; border-collapse:collapse; margin:14px 0 8px; font-size:14px}
+  th{text-align:left; font:600 10px/1.3 var(--mono); letter-spacing:.12em; text-transform:uppercase; color:var(--muted); padding:0 8px 7px 0; border-bottom:1px solid var(--rule); vertical-align:bottom}
+  td{padding:9px 8px 9px 0; border-bottom:1px solid var(--rule); vertical-align:top}
+  td.n{font-family:var(--mono); white-space:nowrap}
+  .num{font-family:var(--mono)}
+  .bad{color:var(--bad)} .ok{color:var(--ok)} .mut{color:var(--muted)}
+  .note{background:var(--paper-2); border-left:2px solid var(--rule); padding:12px 14px; margin:16px 0; font-size:14px; color:#3A342C}
+  .note b{font-weight:600}
+  code{font-family:var(--mono); font-size:13px; background:var(--paper-2); padding:1px 5px; border-radius:3px; word-break:break-all}
+  hr{border:0; border-top:1px solid var(--rule); margin:38px 0 0}
+  a{color:var(--rust)}
+  .foot{font-size:13px; color:var(--muted); margin-top:34px}
+  .foot a{color:var(--muted)}
+</style>
+</head>
+<body>
+
+<div class="brand"><a href="../lab/">EDGE<span class="slash">//</span>AI</a> <span class="mut" style="font-weight:400">finding</span></div>
+<div class="kicker">negative result · on-device extraction · December 2026</div>
+
+<h1>A rule cannot verify what a small model names.</h1>
+
+<p class="lede">A 0.6B model running in a browser was asked to read a product listing and name the matching entry from a 24-entry catalog. A validation layer was built to catch it when it named the wrong one. Measured against listings that describe a product instead of naming it, the layer cannot tell a right answer from a wrong one, and the reason is structural rather than a matter of model size.</p>
+
+<div class="answer">
+  <p><b>The finding.</b> Catalog validation answers "is this a thing we sell". The question is "is this the thing in the listing". On a listing that names the product, the two questions coincide and a containment rule looks perfect. Take the name away, which is what a description is for, and the rule can verify nothing: it accepted 0 of 20 records, correctly, because none of them could be checked.</p>
+  <p><b>The ceiling, as a number.</b> Of 20 paraphrased listings, 8 described an entry any attribute rule could identify at all. On a catalog built to look real, where two entries share a model number and a price, one entry in three was reachable. The refusals are the correct outcome, not the failure.</p>
+  <p><b>What this is not.</b> Not a claim about larger models. Not a rate for real catalogs, which were not sampled. Not a benchmark score: the model named the right entry on 4 of 20 paraphrases, and that number is reported here without being turned into a capability claim.</p>
+</div>
+
+<h2>What was actually run</h2>
+<p>Everything ran on a phone-sized viewport in a cloud browser, CPU only, with Qwen3-0.6B at Q8_0 through wllama 3.13.0, temperature 0, seed 7. Every round had a plan file committed and hashed into the page <i>before</i> the code that could measure it existed, and the page refuses to start a round whose plan does not match its hash.</p>
+
+<table>
+  <tr><th>round</th><th>what it asked</th><th>outcome</th></tr>
+  <tr><td>bench-007<br><span class="mut">20 listings, 24-entry catalog, names given</span></td><td>Does the model truncate names, and does the rule catch it?</td><td>The model returned a different but valid catalog entry for one listing. Membership validation accepted it. <span class="bad">That is the corruption the whole series exists to catch.</span></td></tr>
+  <tr><td>bench-008<br><span class="mut">rule test, no model</span></td><td>Would a rule that refuses prefix collisions catch that row?</td><td>No. The dropped word was in the middle, so the return was not a prefix. <span class="bad">The hypothesis was falsified before it was hashed.</span></td></tr>
+  <tr><td>bench-009<br><span class="mut">20 paraphrased listings</span></td><td>Can the model name an entry it was never handed, and can a containment rule verify it?</td><td>Right entry 4, wrong but valid entry 2, outside the catalog 14. Rule accepted 0, correctly.</td></tr>
+  <tr><td>bench-010<br><span class="mut">attribute rule, offline</span></td><td>Does matching the catalog's descriptive words against the listing work?</td><td>No. The control accepted 4 of 20 truth names against their own listings. <span class="bad">A rule that cannot pass its own control would refuse everything forever.</span></td></tr>
+  <tr><td>bench-011<br><span class="mut">numeric identity, offline</span></td><td>Do numbers survive paraphrase where words do not?</td><td>Yes: 12 of 24 entries identifiable by model number plus numeric tokens, 12 collapse into groups no number separates. Rule accepted 2 of 20, all correct.</td></tr>
+  <tr><td>bench-012<br><span class="mut">colliding catalog, offline</span></td><td>What if price does not separate either?</td><td>Two entries sharing model number and price are inseparable by any attribute in the catalog. Rule refused all three listings. Correct, and it is the ceiling.</td></tr>
+</table>
+
+<h2>The numbers, with the denominator that changes them</h2>
+<p>The bench-009 result reads as 2 of 20 if you stop at the ratio. The ratio is misleading, because most of those listings could not have been answered by any rule of this shape.</p>
+
+<table>
+  <tr><th></th><th>count</th></tr>
+  <tr><td>Paraphrased listings</td><td class="n">20</td></tr>
+  <tr><td>Listings describing an entry any attribute rule could identify</td><td class="n">8</td></tr>
+  <tr><td>Listings describing an entry that shares a model number with another entry</td><td class="n">12</td></tr>
+  <tr><td>Model named the right entry, of the 8 answerable</td><td class="n">2</td></tr>
+  <tr><td>Rule accepted, of the 8 answerable</td><td class="n">2</td></tr>
+  <tr><td>Wrong entries accepted</td><td class="n">0</td></tr>
+</table>
+
+<div class="note"><b>Read as 2 of 20</b> the round looks like a weak model. <b>Read as 2 of 8</b> it is a hard catalog, a rule that took everything it could verify, and twelve listings no rule could reach. The second reading is the true one, and it is only visible because the denominator is printed next to the score.</div>
+
+<h2>The misses, kept as prominent as the findings</h2>
+<ul>
+  <li><b>A prediction off by one.</b> Before bench-009 I wrote that the model would name the right entry on 5 of 20. It was 4. That is recorded as a miss, not rounded into a hit.</li>
+  <li><b>A control that failed.</b> The attribute rule in bench-010 accepted 4 of 20 truth names against their own listings. Its own control disproved it before any browser round was spent.</li>
+  <li><b>A clean sweep that means little.</b> bench-011 matched all seven predictions. Those predictions were written after reasoning about the same catalog names in the same session, so the sweep is a consistency check on the reasoning, not a test of a hypothesis. Its evidential weight is low and the page says so next to the number.</li>
+  <li><b>A corruption that a stricter rule cannot fix.</b> bench-007's wrong answer was a valid entry. Any rule that refuses valid entries to catch it also refuses honest ones: four of twenty legitimate names in that catalog are word-subsets of another entry.</li>
+  <li><b>A refusal that is not a failure.</b> Twelve of twenty listings were unanswerable by construction. Counting those as model errors would have produced a confident and false conclusion.</li>
+</ul>
+
+<h2>Four failures in the instruments themselves</h2>
+<p>These cost more time than the model did, and anyone building this will hit all four.</p>
+
+<h3>1. A rule that could not fail on the easy rows</h3>
+<p>The first validation rule accepted a returned name only if it appeared verbatim in the listing. Every correct answer in the first record was a verbatim copy of a name the model had been shown, so the rule scored zero errors. That was not a measurement. A rule that cannot fail on the honest rows has been described to them, not tested on them. The fix is to build the item set so the honest rows are hard, which is what the paraphrased round did.</p>
+
+<h3>2. A hypothesis tested after it was already dead</h3>
+<p>The obvious fix for the bench-007 corruption was to refuse a return that is a prefix of a longer catalog entry. Written down as a prediction and checked against the catalog offline, it failed immediately: the model had dropped a word from the middle of the name, so the return was not a prefix of anything. Hashing that hypothesis would have produced a confident pass that measured nothing. The offline check costs a minute; the browser round it saved costs a day.</p>
+
+<h3>3. Matching words against a paraphrase</h3>
+<p>The next rule required the catalog's descriptive words to appear in the listing. It failed on English: the catalog says "charger", the description says "charges one phone", and "car" appears as "car's 12V socket". Sixteen of twenty rows died on inflection, including two the model got exactly right. A paraphrase exists to avoid the catalog's own words, so this condition can never pass at scale. It is the wrong attribute, not an untuned one.</p>
+
+<h3>4. Verifying a deploy with a screenshot that was taken before it</h3>
+<p>A fix was pushed, a screenshot was captured, and the screenshot showed the old text. It was reported as fixed because the deployed HTML was checked with a grep rather than the rendered sentence. A screenshot proves the state at capture time and nothing about the build after it. The check that catches this is the one a person would do: read the words on the live page after the deploy, in the mode the reader will be in.</p>
+
+<h2>Why the answer is structural</h2>
+<p>Three relations were tried, and each one fails for a reason that does not go away with a bigger model.</p>
+<ul>
+  <li><b>Names do not survive paraphrase.</b> A description says what a thing does. A catalog name says what it is. Requiring the name's words in the description asks the description to stop being a description.</li>
+  <li><b>Numbers survive paraphrase and then stop separating.</b> A listing that never says "car charger" still says 30W, so numeric tokens are better evidence than words. But real catalogs contain families: 13 of the 24 entries here share a model number with another entry, and a rule that requires a unique numeric set can never accept those, however well the model reads.</li>
+  <li><b>Price separates only by accident of construction.</b> Every entry in this catalog carries a different price, so price looked like a universal discriminator. Build two entries with the same model number and the same price and it stops working. That catalog was built and the rule refused all of it, correctly.</li>
+</ul>
+
+<h2>What would change the answer</h2>
+<p>A catalog that carries per-entry facts, not just names: price, model number, and a category that is an enum rather than free text, so a rule can check a description against facts instead of against a copied string. That is a data problem, not a model problem, and it is the honest place to put the effort. Until a catalog carries attributes that a description can corroborate, the correct behaviour for a validator is to refuse, and the correct behaviour for the system around it is to ask rather than to accept.</p>
+
+<div class="note">The one thing this work does not say is that the model is bad. It named the right entry on 4 of 20 descriptions it was never given the name for, and 2 of the 8 that were answerable. It also returned bare model numbers on 14 of 20, which is extraction wearing the costume of identification. Both statements are true at once, and neither is a score.</div>
+
+<h2>Method and provenance</h2>
+<p>Every round had a plan committed before the code: addenda 008 through 012, each with a sha256 pinned into the page, which refuses to run a round whose plan file does not match. Predictions were written in the plan file, in the words they would be scored in, and a contradicted prediction is reported as contradicted. Controls were run for every rule and were allowed to fail, which is how bench-010 died.</p>
+<ul>
+  <li>Addendum 008, the identity rule: <code>077836d8fb0bc075…</code></li>
+  <li>Addendum 009, paraphrased listings: <code>19dae42797cad9ad…</code></li>
+  <li>Addendum 010, attribute catalog: <code>c6efbce7e1bd08c9…</code></li>
+  <li>Addendum 011, numeric identity: <code>fdc2d5d926d49cc0…</code></li>
+  <li>Addendum 012, colliding price: <code>26c5948203d2ff09…</code></li>
+</ul>
+<p>Records, as served: <a href="../lab/results/bench-007-real-catalog-2026-12-10.json">bench-007</a>, <a href="../lab/results/bench-009-paraphrased-2026-12-11.json">bench-009</a>, <a href="../lab/results/bench-010-stage1-offline.json">bench-010 stage 1</a>, <a href="../lab/results/bench-011-stage1-offline.json">bench-011 stage 1</a>, <a href="../lab/results/bench-012-colliding-price.json">bench-012</a>. The plans are in the same folder as <code>preregistration-0NN.json</code>.</p>
+<p>Environment for every number here: cloud browser, Chrome 159, 2 cores, no GPU, Qwen3-0.6B Q8_0 via wllama 3.13.0 (wasm sha256 <code>79ac5be917b71d50…</code>), temperature 0, top_k 1, seed 7, 160 max tokens. Container varies per session, so these are within-run comparisons and not device claims.</p>
+
+<hr>
+<p class="foot">The lab and its live rounds: <a href="../lab/">EDGE//AI Benchmark Lab</a>. This page is a standalone write-up of rounds 007 through 012 and needs no other page to make sense.</p>
+
+</body>
+</html>
