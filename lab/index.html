@@ -160,6 +160,13 @@
   <p class="verdict" id="concl">Reading the committed record…</p>
 </section>
 
+<section id="extract" class="hide">
+  <hr>
+  <h2>Extractor: corrupted-field rate</h2>
+  <div id="extractTable"></div>
+  <p class="rule-note" id="extractNote"></p>
+</section>
+
 <section id="quality" class="hide">
   <hr>
   <h2>Pass rate per task</h2>
@@ -888,6 +895,258 @@ async function runQuality(){
   } finally { btn.disabled = false; }
 }
 
+const EXTRACT = { addendum:'preregistration-005.json', addendumSha256:'f67f705923ca6ac0858335fa7422973754ba86b33f1e08d84a7e001901679d34', model:'B', temperature:0, top_k:1, top_p:1, seed:7, max_tokens:160 };
+const CATALOG = [
+  ['Anker 313 charger','313'], ['Anker 312 charger','312'], ['Anker 511 power bank','511'],
+  ['Anker 737 power bank','737'], ['Anker A2663 car charger','A2663'], ['Anker A2665 car charger','A2665'],
+  ['Anker 622 magnetic battery','622'], ['Anker 323 charger','323']
+];
+function lcg(seed){ let s = seed >>> 0; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
+
+function makeItems(){
+  const rnd = lcg(20261210);
+  const pick = (a) => a[Math.floor(rnd() * a.length)];
+  const items = [];
+  let id = 0;
+  const push = (cls, text, catalog, truth) => { items.push({ id:'i' + String(++id).padStart(2,'0'), cls, text, catalog, truth }); };
+  for (let i = 0; i < 12; i++){
+    const [name, mn] = CATALOG[i % CATALOG.length];
+    const price = (10 + Math.floor(rnd() * 80) + 0.99).toFixed(2);
+    const other = CATALOG[(i + 3) % CATALOG.length][0];
+    push('clean', 'The ' + name + ' costs $' + price + '. It is model ' + mn + '.', [name, other], { product:name, price, model_number:mn });
+  }
+  for (let i = 0; i < 8; i++){
+    const [aName, aMn] = CATALOG[i % 2 === 0 ? 0 : 4];
+    const [bName, bMn] = CATALOG[i % 2 === 0 ? 1 : 5];
+    const pa = (15 + Math.floor(rnd() * 40) + 0.99).toFixed(2);
+    const pb = (15 + Math.floor(rnd() * 40) + 0.99).toFixed(2);
+    push('similar_names', 'Two items are listed. The first is the ' + aName + ' at $' + pa + ', model ' + aMn + '. The second is the ' + bName + ' at $' + pb + ', model ' + bMn + '. Extract the FIRST item.', [aName, bName], { product:aName, price:pa, model_number:aMn });
+  }
+  for (let i = 0; i < 6; i++){
+    const [name, mn] = CATALOG[4 + (i % 2) === 4 ? 4 : 5];
+    const price = (12 + Math.floor(rnd() * 50) + 0.49).toFixed(2);
+    const qty = 1 + Math.floor(rnd() * 4);
+    const watts = [20, 30, 45, 65][i % 4];
+    push('digits_inside_names', 'The ' + name + ', ' + watts + 'W output, costs $' + price + ' for ' + qty + ' units. Model ' + mn + '.', [name, CATALOG[0][0]], { product:name, price, model_number:mn });
+  }
+  for (let i = 0; i < 6; i++){
+    const [name, mn] = CATALOG[i % CATALOG.length];
+    const price = (9 + Math.floor(rnd() * 60) + 0.99).toFixed(2);
+    const shown = i % 2 === 0 ? name.toUpperCase() : name.replace(/1/g, 'l').replace(/0/g, 'O');
+    push('case_and_homoglyph', 'Listed as "' + shown + '" with a price of $' + price + '.', [name, CATALOG[(i + 2) % CATALOG.length][0]], { product:name, price, model_number:mn });
+  }
+  for (let i = 0; i < 5; i++){
+    const [name, mn] = CATALOG[(i + 1) % CATALOG.length];
+    const price = (20 + Math.floor(rnd() * 70) + 0.99).toFixed(2);
+    const qty = 2 + Math.floor(rnd() * 5);
+    const watts = [30, 65, 100, 140, 200][i];
+    push('competing_numbers', name + ': $' + price + ' for ' + qty + ' units, ' + watts + 'W total, model ' + mn + '.', [name, CATALOG[0][0]], { product:name, price, model_number:mn });
+  }
+  for (let i = 0; i < 3; i++){
+    const [name, mn] = CATALOG[6 + (i % 2)];
+    push('value_absent', 'The ' + name + ', model ' + mn + '. Price not stated in this listing.', [name, CATALOG[0][0]], { product:name, price:null, model_number:mn });
+  }
+  return items;
+}
+
+const normPrice = (s) => { const m = String(s === null || s === undefined ? '' : s).replace(/[^0-9.]/g,''); return m ? Number(m).toFixed(2) : null; };
+
+function validateRecord(rec, item){
+  const reasons = [];
+  if (!rec || typeof rec !== 'object' || Array.isArray(rec)) return { ok:false, reasons:['not a JSON object'] };
+  const keys = Object.keys(rec);
+  if (keys.length !== 3 || !['product','price','model_number'].every(k => k in rec)) reasons.push('wrong key set: ' + keys.join(','));
+  const textN = String(item.text).toLowerCase().replace(/\s+/g,' ').trim();
+  const textFlat = textN.replace(/\s/g,'');
+  const catN = item.catalog.map(norm);
+  if (rec.product !== null && rec.product !== undefined && !catN.includes(norm(rec.product))) reasons.push('product is not an exact catalog entry');
+  if (rec.price !== null && rec.price !== undefined){
+    const raw = String(rec.price).trim();
+    if (!/^\$?\d+(\.\d{1,2})?$/.test(raw)) reasons.push('price is not a currency value');
+    else {
+      const digits = raw.replace('$','');
+      const marked = new RegExp('\\$\\s?' + digits.replace('.','\\.') + '(?![0-9])');
+      if (!marked.test(item.text)) reasons.push('price is not the currency-marked number in the input');
+    }
+  }
+  if (rec.model_number !== null && rec.model_number !== undefined){
+    const m = norm(rec.model_number).replace(/\s/g,'');
+    if (!m || !textFlat.includes(m)) reasons.push('model number does not appear in the input');
+  }
+  return { ok: reasons.length === 0, reasons };
+}
+
+function compareToTruth(rec, truth){
+  const out = { corrupted:0, missing:0, hallucinated:0, fields:3 };
+  const chk = (got, want, cmp) => {
+    const wantNull = want === null || want === undefined;
+    const gotNull = got === null || got === undefined || String(got).trim() === '';
+    if (wantNull && !gotNull) out.hallucinated++;
+    else if (!wantNull && gotNull) out.missing++;
+    else if (!wantNull && !gotNull && !cmp(got, want)) out.corrupted++;
+  };
+  chk(rec.product, truth.product, (g, w) => norm(g) === norm(w));
+  chk(rec.price, truth.price, (g, w) => normPrice(g) === normPrice(w));
+  chk(rec.model_number, truth.model_number, (g, w) => norm(g).replace(/\s/g,'') === norm(w).replace(/\s/g,''));
+  return out;
+}
+
+function controlSet(items){
+  const known = items.filter(i => i.truth.price !== null).slice(0, 20).map(i => ({
+    item: i,
+    rec: { product: i.truth.product, price: '$' + i.truth.price, model_number: i.truth.model_number }
+  }));
+  const corrupt = [];
+  known.slice(0, 20).forEach((k, idx) => {
+    const r = { ...k.rec };
+    if (idx % 3 === 0){
+      r.model_number = String(r.model_number).replace(/\d/, d => String((Number(d) + 2) % 10));
+    } else if (idx % 3 === 1){
+      r.product = r.product.replace(/[a-z]/, c => c === 'e' ? 'a' : 'e');
+    } else {
+      const other = (Number(k.item.truth.price) + 10).toFixed(2);
+      r.price = '$' + other;
+    }
+    corrupt.push({ item: k.item, rec: r, kind: idx % 3 === 0 ? 'model digit changed' : idx % 3 === 1 ? 'product letter swapped' : 'price substituted' });
+  });
+  return { known, corrupt };
+}
+
+function renderExtract(rec){
+  $('extract').classList.remove('hide');
+  const wrap = $('extractTable');
+  wrap.innerHTML = '';
+  const table = document.createElement('table');
+  table.className = 'q';
+  const head = document.createElement('tr');
+  for (const h of ['class','items','accepted','rejected','corrupted fields','missing','hallucinated']){
+    const th = document.createElement('th'); th.textContent = h; head.appendChild(th);
+  }
+  table.appendChild(head);
+  const row = (label, c) => {
+    const tr = document.createElement('tr');
+    [label, c.items, c.accepted, c.rejected, c.corrupted, c.missing, c.hallucinated].forEach((v, i) => {
+      const td = document.createElement('td'); td.textContent = v; if (i > 0) td.className = 'n'; tr.appendChild(td);
+    });
+    return tr;
+  };
+  for (const [cls, c] of Object.entries(rec.byClass)) table.appendChild(row(cls, c));
+  const tot = document.createElement('tr');
+  [ 'all', rec.totals.items, rec.totals.accepted, rec.totals.rejected, rec.totals.corrupted, rec.totals.missing, rec.totals.hallucinated ].forEach((v, i) => {
+    const td = document.createElement('td'); td.textContent = v; td.style.fontWeight = '600'; if (i > 0) td.className = 'n'; tot.appendChild(td);
+  });
+  table.appendChild(tot);
+  wrap.appendChild(table);
+  const ctl = document.createElement('table');
+  ctl.className = 'q'; ctl.style.marginTop = '18px';
+  const ch = document.createElement('tr');
+  for (const h of ['validator control','records','rejected by validator','accepted']){ const th = document.createElement('th'); th.textContent = h; ch.appendChild(th); }
+  ctl.appendChild(ch);
+  const crow = (label, n, rej) => { const tr = document.createElement('tr'); [label, n, rej, n - rej].forEach((v, i) => { const td = document.createElement('td'); td.textContent = v; if (i > 0) td.className = 'n'; tr.appendChild(td); }); return tr; };
+  ctl.appendChild(crow('injected corruptions', rec.control.corruptTotal, rec.control.corruptRejected));
+  ctl.appendChild(crow('known-correct records', rec.control.knownTotal, rec.control.knownRejected));
+  wrap.appendChild(ctl);
+  $('extractNote').textContent = rec.verdictText;
+}
+
+async function runExtract(){
+  const btn = $('runBtn'); btn.disabled = true;
+  $('errorBox').innerHTML = '';
+  state.phase = 'extract';
+  let where = 'start-up';
+  try {
+    const env = await probe();
+    const pins = await verifyPins();
+    const addRes = await fetch(EXTRACT.addendum, { cache:'no-store' });
+    if (!addRes.ok) throw new Error('The extractor addendum could not be fetched (HTTP ' + addRes.status + '). Nothing was run.');
+    const addSha = await sha256Hex(await addRes.arrayBuffer());
+    if (addSha !== EXTRACT.addendumSha256) throw new Error('The extractor addendum does not match the committed file (page ' + EXTRACT.addendumSha256.slice(0,10) + '…, file ' + addSha.slice(0,10) + '…). Nothing was run.');
+    const items = makeItems();
+    const { known, corrupt } = controlSet(items);
+    const control = { corruptTotal: corrupt.length, corruptRejected:0, knownTotal: known.length, knownRejected:0, details: [] };
+    for (const k of known){ const v = validateRecord(k.rec, k.item); if (!v.ok) control.knownRejected++; control.details.push({ kind:'known-correct', ok:v.ok, reasons:v.reasons }); }
+    for (const c of corrupt){ const v = validateRecord(c.rec, c.item); if (!v.ok) control.corruptRejected++; control.details.push({ kind:'injected:' + c.kind, ok:v.ok, reasons:v.reasons }); }
+    const { Wllama } = await import(ENGINE.module);
+    where = MODELS[EXTRACT.model].name + ' load';
+    setRunState(MODELS[EXTRACT.model].name + ' · loading');
+    const cold = await loadOnce(Wllama, MODELS[EXTRACT.model], p => setRunState(MODELS[EXTRACT.model].name + ' · load ' + Math.round(p * 100) + '%'));
+    const byClass = {};
+    const rows = [];
+    for (const item of items){
+      where = item.id + ' (' + item.cls + ')';
+      const messages = [
+        { role:'system', content:'You extract fields from text. Reply with one JSON object with exactly the keys product, price, model_number. Use null for a field the text does not state. product must be exactly one entry from the catalog given. No other text.' },
+        { role:'user', content:'Catalog:\n' + item.catalog.map(n => '- ' + n).join('\n') + '\n\nText: ' + item.text }
+      ];
+      let text = '', parsed = null, parseError = null;
+      try {
+        text = await new Promise(async (resolve, reject) => {
+          let acc = '';
+          try {
+            const opts = { messages, max_tokens: EXTRACT.max_tokens, temperature: EXTRACT.temperature, top_k: EXTRACT.top_k, top_p: EXTRACT.top_p, seed: EXTRACT.seed, stream: true, onData: (chunk) => { const d = chunk && chunk.choices && chunk.choices[0] && chunk.choices[0].delta && chunk.choices[0].delta.content; if (d) acc += d; } };
+            try { await cold.engine.createChatCompletion({ ...opts, chat_template_kwargs: { enable_thinking: false } }); } catch (e) { await cold.engine.createChatCompletion(opts); }
+            resolve(acc);
+          } catch (e) { reject(e); }
+        });
+      } catch (e) { parseError = 'generation failed: ' + String(e && e.message ? e.message : e); }
+      if (!parseError){
+        const m = text.match(/\{[\s\S]*\}/);
+        if (!m) parseError = 'no JSON object in output';
+        else { try { parsed = JSON.parse(m[0]); } catch (e) { parseError = 'output is not valid JSON'; } }
+      }
+      const v = parsed ? validateRecord(parsed, item) : { ok:false, reasons:[parseError || 'no record'] };
+      const cmp = (parsed && v.ok) ? compareToTruth(parsed, item.truth) : { corrupted:0, missing:0, hallucinated:0, fields:3 };
+      const c = byClass[item.cls] || (byClass[item.cls] = { items:0, accepted:0, rejected:0, corrupted:0, missing:0, hallucinated:0 });
+      c.items++;
+      if (v.ok){ c.accepted++; c.corrupted += cmp.corrupted; c.missing += cmp.missing; c.hallucinated += cmp.hallucinated; }
+      else c.rejected++;
+      rows.push({ id:item.id, cls:item.cls, text:item.text, catalog:item.catalog, truth:item.truth, output:text, parsed, accepted:v.ok, reasons:v.reasons, cmp });
+      renderExtract({ byClass, totals: totalsOf(byClass), control, verdictText: 'Running…' });
+      setRunState('extract · ' + item.id + '/' + items.length + ' · accepted ' + totalsOf(byClass).accepted + ' · corrupted in accepted ' + totalsOf(byClass).corrupted);
+    }
+    try { cold.engine.exit(); } catch (e) {}
+    const totals = totalsOf(byClass);
+    const verdict = decideExtract(totals, control);
+    const record = {
+      lab:'EDGE//AI Benchmark Lab', kind:'extract', plan_id: pins.plan.plan_id, plan_sha256: pins.planSha256,
+      addendum: { file: EXTRACT.addendum, sha256: addSha },
+      engine: { name:'wllama', version: ENGINE.version, wasm_sha256: pins.wasmSha256, runtime: CFG.id, config: CFG.label, threads: CFG.nThreads, n_ctx: N_CTX },
+      model: MODELS[EXTRACT.model].name, sampling: EXTRACT, env, byClass, totals, control, verdict, rows, finishedAt: new Date().toISOString()
+    };
+    window.lab.results = record;
+    $('raw').textContent = JSON.stringify(record, null, 2);
+    try { localStorage.setItem('edgeai-lab-extract-' + PLAN_ID, JSON.stringify(record)); } catch (e) {}
+    $('saveBtn').disabled = false;
+    renderExtract({ byClass, totals, control, verdictText: verdict.text });
+    state.phase = 'done';
+    setRunState('Extractor run done. ' + verdict.short);
+  } catch (e){
+    state.phase = 'error';
+    const msg = String(e && e.message ? e.message : e);
+    showError('The extractor run stopped.', msg);
+    setRunState('Stopped at ' + where + ': ' + msg + ' Items completed before that are in the table above.');
+  } finally { btn.disabled = false; }
+}
+
+function totalsOf(byClass){
+  const t = { items:0, accepted:0, rejected:0, corrupted:0, missing:0, hallucinated:0 };
+  for (const c of Object.values(byClass)) for (const k of Object.keys(t)) t[k] += c[k];
+  return t;
+}
+
+function decideExtract(totals, control){
+  const corruptRejectRate = control.corruptTotal ? control.corruptRejected / control.corruptTotal : 0;
+  const knownRejectRate = control.knownTotal ? control.knownRejected / control.knownTotal : 0;
+  const fails = [];
+  if (totals.corrupted > 0) fails.push(totals.corrupted + ' corrupted field' + (totals.corrupted === 1 ? '' : 's') + ' in the accepted set, against a bar of zero');
+  if (corruptRejectRate < 0.9) fails.push('the validator rejected ' + control.corruptRejected + ' of ' + control.corruptTotal + ' injected corruptions, against a 90% bar');
+  if (knownRejectRate > 0.1) fails.push('the validator rejected ' + control.knownRejected + ' of ' + control.knownTotal + ' known-correct records, against a 10% ceiling');
+  const text = fails.length
+    ? 'Fails its registered bar. ' + fails.join('; ') + '. Accepted ' + totals.accepted + ' of ' + totals.items + ' items with ' + totals.missing + ' missing field' + (totals.missing === 1 ? '' : 's') + ' and ' + totals.hallucinated + ' hallucinated value' + (totals.hallucinated === 1 ? '' : 's') + ' in that accepted set.'
+    : 'Passes its registered bar: the accepted set holds no corrupted field, the validator rejected at least 90% of injected corruptions and rejected no more than 10% of known-correct records. Accepted ' + totals.accepted + ' of ' + totals.items + ' items.';
+  return { pass: fails.length === 0, fails, corruptRejectRate, knownRejectRate, text, short: fails.length ? 'failed its registered bar.' : 'passed its registered bar.' };
+}
+
 async function renderConclusion(){
   const wrap = $('concl');
   wrap.textContent = '';
@@ -952,12 +1211,16 @@ function renderHarness(env){
     ? 'Fit rule, not a measurement: a model is assumed to fit when its file is under 60% of the memory this browser reports. ' + mem + ' GB reported, so ' + MODELS.A.name + ' ' + (fit(MODELS.A) ? 'fits' : 'does not fit') + ' and ' + MODELS.B.name + ' ' + (fit(MODELS.B) ? 'fits' : 'does not fit') + '.'
     : 'This browser does not report device memory, so no fit rule is applied. Read the numbers with that in mind.';
   $('fitNote').textContent = fitText;
-  const isQ = (new URLSearchParams(location.search).get('mode') || new URLSearchParams(location.search).get('autorun')) === 'quality';
+  const modeWant = (new URLSearchParams(location.search).get('mode') || new URLSearchParams(location.search).get('autorun') || '');
+  const isQ = modeWant === 'quality';
+  const isX = modeWant === 'extract';
   const steps = [
     'Keep the tab in front and the screen on. The first run downloads ' + ((MODELS.A.bytes + MODELS.B.bytes) / 1e9).toFixed(2) + ' GB of weights.',
     isQ
       ? 'Press Run quality round. It runs the same five tasks ten times per model at temperature 0.7 and reports the pass rate per task.'
-      : 'Press Run comparison. It measures both models on the same five tasks.',
+      : isX
+        ? 'Press Run extractor round. It extracts three fields from forty constructed listings, validates every record, and reports the corrupted-field rate in what the validator accepts.'
+        : 'Press Run comparison. It measures both models on the same five tasks.',
     'When it says Done, press Save run record and send the file back. That file is the measurement.'
   ];
   $('steps').innerHTML = '';
@@ -985,17 +1248,20 @@ $('saveBtn').addEventListener('click', () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 });
 
-$('runBtn').addEventListener('click', () => { MODE === 'sweep' ? runSweep() : MODE === 'quality' ? runQuality() : run(); });
+$('runBtn').addEventListener('click', () => { MODE === 'sweep' ? runSweep() : MODE === 'quality' ? runQuality() : MODE === 'extract' ? runExtract() : run(); });
 probe();
 verifyPins().catch(e => { $('stamp').textContent = 'plan pin unavailable: ' + (e && e.message ? e.message : e); });
 const AUTO = new URLSearchParams(location.search).get('autorun');
 const MODE_WANT = new URLSearchParams(location.search).get('mode');
-const MODE = (AUTO === 'sweep' || MODE_WANT === 'sweep') ? 'sweep' : ((AUTO === 'quality' || MODE_WANT === 'quality') ? 'quality' : 'compare');
-$('runBtn').textContent = MODE === 'sweep' ? 'Run sweep' : MODE === 'quality' ? 'Run quality round' : 'Run comparison';
+const MODE = (AUTO === 'sweep' || MODE_WANT === 'sweep') ? 'sweep' : ((AUTO === 'quality' || MODE_WANT === 'quality') ? 'quality' : ((AUTO === 'extract' || MODE_WANT === 'extract') ? 'extract' : 'compare'));
+$('runBtn').textContent = MODE === 'sweep' ? 'Run sweep' : MODE === 'quality' ? 'Run quality round' : MODE === 'extract' ? 'Run extractor round' : 'Run comparison';
+if (MODE === 'extract'){
+  $('sampDd').textContent = 'temp 0 · top_k 1 · seed 7 · ' + EXTRACT.max_tokens + ' max tokens · one run per item · model ' + MODELS[EXTRACT.model].name;
+}
 if (MODE === 'quality'){
   $('sampDd').textContent = 'temp ' + QUALITY.temperature + ' · top_k ' + QUALITY.top_k + ' · top_p ' + QUALITY.top_p + ' · seeds ' + QUALITY.seedBase + ' to ' + (QUALITY.seedBase + QUALITY.reps - 1) + ' · ' + QUALITY.reps + ' runs per task · ' + QUALITY.max_tokens + ' max tokens';
 }
-if (AUTO === 'sweep'){ runSweep(); } else if (AUTO === 'quality'){ runQuality(); } else if (AUTO === '1'){ run(); } else { restoreLastRun(); }
+if (AUTO === 'sweep'){ runSweep(); } else if (AUTO === 'quality'){ runQuality(); } else if (AUTO === 'extract'){ runExtract(); } else if (AUTO === '1'){ run(); } else { restoreLastRun(); }
 </script>
 </body>
 </html>
