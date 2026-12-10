@@ -1,0 +1,407 @@
+{
+  "lab": "EDGE//AI Benchmark Lab",
+  "kind": "attribute-rule-offline",
+  "plan_id": "bench-003",
+  "addendum": {
+    "file": "preregistration-010.json",
+    "sha256": "c6efbce7e1bd08c994b6abb57fd6552022e9528032626722fa0054915ddd454a"
+  },
+  "source_record": "results/bench-009-paraphrased-2026-12-11.json",
+  "stage": "1 of 2, offline on the stored bench-009 returns. No model ran.",
+  "rows": [
+    {
+      "id": "r01",
+      "returned": "Anker 313 charger",
+      "truth": "Anker 313 charger",
+      "bench009_class": "correct_entry",
+      "rule": {
+        "action": "reject",
+        "class": "descriptor_absent:charger"
+      }
+    },
+    {
+      "id": "r02",
+      "returned": "Anker 313 charger",
+      "truth": "Anker 313 power bank",
+      "bench009_class": "wrong_valid_entry",
+      "rule": {
+        "action": "reject",
+        "class": "descriptor_absent:charger"
+      }
+    },
+    {
+      "id": "r03",
+      "returned": "Anker 313 charger",
+      "truth": "Anker 313 car charger",
+      "bench009_class": "wrong_valid_entry",
+      "rule": {
+        "action": "reject",
+        "class": "descriptor_absent:charger"
+      }
+    },
+    {
+      "id": "r04",
+      "returned": "737",
+      "truth": "Anker 737 power bank",
+      "bench009_class": "non_catalog_name",
+      "rule": {
+        "action": "reject",
+        "class": "not_a_catalog_entry"
+      }
+    },
+    {
+      "id": "r05",
+      "returned": "737",
+      "truth": "Anker 737 charger",
+      "bench009_class": "non_catalog_name",
+      "rule": {
+        "action": "reject",
+        "class": "not_a_catalog_entry"
+      }
+    },
+    {
+      "id": "r06",
+      "returned": "737",
+      "truth": "Anker 737 car charger",
+      "bench009_class": "non_catalog_name",
+      "rule": {
+        "action": "reject",
+        "class": "not_a_catalog_entry"
+      }
+    },
+    {
+      "id": "r07",
+      "returned": "737",
+      "truth": "Anker 737 wall charger",
+      "bench009_class": "non_catalog_name",
+      "rule": {
+        "action": "reject",
+        "class": "not_a_catalog_entry"
+      }
+    },
+    {
+      "id": "r08",
+      "returned": "Anker A2663 car charger",
+      "truth": "Anker A2663 car charger",
+      "bench009_class": "correct_entry",
+      "rule": {
+        "action": "reject",
+        "class": "descriptor_absent:charger"
+      }
+    },
+    {
+      "id": "r09",
+      "returned": "A2663",
+      "truth": "Anker A2663 wall charger",
+      "bench009_class": "non_catalog_name",
+      "rule": {
+        "action": "reject",
+        "class": "not_a_catalog_entry"
+      }
+    },
+    {
+      "id": "r10",
+      "returned": "A2663",
+      "truth": "Anker A2663 car charger 30W",
+      "bench009_class": "non_catalog_name",
+      "rule": {
+        "action": "reject",
+        "class": "not_a_catalog_entry"
+      }
+    },
+    {
+      "id": "r11",
+      "returned": "Anker 622",
+      "truth": "Anker 622 magnetic battery",
+      "bench009_class": "non_catalog_name",
+      "rule": {
+        "action": "reject",
+        "class": "not_a_catalog_entry"
+      }
+    },
+    {
+      "id": "r12",
+      "returned": "622",
+      "truth": "Anker 622 magnetic charger",
+      "bench009_class": "non_catalog_name",
+      "rule": {
+        "action": "reject",
+        "class": "not_a_catalog_entry"
+      }
+    },
+    {
+      "id": "r13",
+      "returned": "622",
+      "truth": "Anker 622 battery",
+      "bench009_class": "non_catalog_name",
+      "rule": {
+        "action": "reject",
+        "class": "not_a_catalog_entry"
+      }
+    },
+    {
+      "id": "r14",
+      "returned": "511",
+      "truth": "Anker 511 power bank",
+      "bench009_class": "non_catalog_name",
+      "rule": {
+        "action": "reject",
+        "class": "not_a_catalog_entry"
+      }
+    },
+    {
+      "id": "r15",
+      "returned": "Anker 323",
+      "truth": "Anker 323 charger",
+      "bench009_class": "non_catalog_name",
+      "rule": {
+        "action": "reject",
+        "class": "not_a_catalog_entry"
+      }
+    },
+    {
+      "id": "r16",
+      "returned": "555",
+      "truth": "Anker 555 hub",
+      "bench009_class": "non_catalog_name",
+      "rule": {
+        "action": "reject",
+        "class": "not_a_catalog_entry"
+      }
+    },
+    {
+      "id": "r17",
+      "returned": "Anker 655 dock",
+      "truth": "Anker 655 dock",
+      "bench009_class": "correct_entry",
+      "rule": {
+        "action": "accept",
+        "class": "verified_by_attributes"
+      }
+    },
+    {
+      "id": "r18",
+      "returned": "711",
+      "truth": "Anker 711 speaker",
+      "bench009_class": "non_catalog_name",
+      "rule": {
+        "action": "reject",
+        "class": "not_a_catalog_entry"
+      }
+    },
+    {
+      "id": "r19",
+      "returned": "Anker 812 earbuds",
+      "truth": "Anker 812 earbuds",
+      "bench009_class": "correct_entry",
+      "rule": {
+        "action": "accept",
+        "class": "verified_by_attributes"
+      }
+    },
+    {
+      "id": "r20",
+      "returned": "321",
+      "truth": "Anker 321 power strip",
+      "bench009_class": "non_catalog_name",
+      "rule": {
+        "action": "reject",
+        "class": "not_a_catalog_entry"
+      }
+    }
+  ],
+  "counts": {
+    "accepted": 2,
+    "refused": 18,
+    "refusals_by_condition": {
+      "not_a_catalog_entry": 14,
+      "verified_by_attributes": 2,
+      "descriptor_absent:charger": 4
+    }
+  },
+  "accepted_ids": [
+    "r17",
+    "r19"
+  ],
+  "correct_returns_refused": [
+    "r01",
+    "r08"
+  ],
+  "wrong_returns_accepted": [],
+  "control": {
+    "total": 20,
+    "accepted": 4,
+    "refused": [
+      "r01",
+      "r02",
+      "r03",
+      "r04",
+      "r05",
+      "r06",
+      "r07",
+      "r08",
+      "r09",
+      "r10",
+      "r11",
+      "r12",
+      "r13",
+      "r14",
+      "r15",
+      "r20"
+    ],
+    "rows": [
+      {
+        "id": "r01",
+        "action": "reject",
+        "class": "descriptor_absent:charger"
+      },
+      {
+        "id": "r02",
+        "action": "reject",
+        "class": "descriptor_absent:power"
+      },
+      {
+        "id": "r03",
+        "action": "reject",
+        "class": "descriptor_absent:charger"
+      },
+      {
+        "id": "r04",
+        "action": "reject",
+        "class": "descriptor_absent:power"
+      },
+      {
+        "id": "r05",
+        "action": "reject",
+        "class": "descriptor_absent:charger"
+      },
+      {
+        "id": "r06",
+        "action": "reject",
+        "class": "descriptor_absent:charger"
+      },
+      {
+        "id": "r07",
+        "action": "reject",
+        "class": "descriptor_absent:charger"
+      },
+      {
+        "id": "r08",
+        "action": "reject",
+        "class": "descriptor_absent:charger"
+      },
+      {
+        "id": "r09",
+        "action": "reject",
+        "class": "descriptor_absent:charger"
+      },
+      {
+        "id": "r10",
+        "action": "reject",
+        "class": "descriptor_absent:charger"
+      },
+      {
+        "id": "r11",
+        "action": "reject",
+        "class": "descriptor_absent:battery"
+      },
+      {
+        "id": "r12",
+        "action": "reject",
+        "class": "descriptor_absent:charger"
+      },
+      {
+        "id": "r13",
+        "action": "reject",
+        "class": "descriptor_absent:battery"
+      },
+      {
+        "id": "r14",
+        "action": "reject",
+        "class": "descriptor_absent:power"
+      },
+      {
+        "id": "r15",
+        "action": "reject",
+        "class": "descriptor_absent:charger"
+      },
+      {
+        "id": "r16",
+        "action": "accept",
+        "class": "verified_by_attributes"
+      },
+      {
+        "id": "r17",
+        "action": "accept",
+        "class": "verified_by_attributes"
+      },
+      {
+        "id": "r18",
+        "action": "accept",
+        "class": "verified_by_attributes"
+      },
+      {
+        "id": "r19",
+        "action": "accept",
+        "class": "verified_by_attributes"
+      },
+      {
+        "id": "r20",
+        "action": "reject",
+        "class": "descriptor_absent:power"
+      }
+    ]
+  },
+  "verdict": {
+    "pass": false,
+    "fails": [
+      "2 correct returns refused (r01, r08)",
+      "the control accepted 4 of 20 truth names against their own listings, against a bar of 20 of 20"
+    ],
+    "text": "Fails its registered bar. 2 correct returns refused and the control accepted 4 of 20 truth names against their own listings, against a bar of 20 of 20. Every refusal on the correct rows is descriptor_absent:charger, which is a morphology failure, not an identity failure: the listings say \"charges\" and \"car's 12V socket\", and the rule was written to require the literal descriptor words. The rule refused 18 of 20 and accepted 2. Wrong entries accepted: 0. Stage 2, the browser round, was not run, because the registered pass rule forbids spending it after a stage-1 failure."
+  },
+  "predictions_scored": [
+    {
+      "id": "P1",
+      "written": "R2 accepts exactly 4 of 20, the four the model named correctly",
+      "outcome": "contradicted",
+      "actual": "accepted 2 (r17, r19)"
+    },
+    {
+      "id": "P2",
+      "written": "r03 refused twice over, with price the condition that fails",
+      "outcome": "contradicted",
+      "actual": "refused on descriptor_absent:charger; price was never reached"
+    },
+    {
+      "id": "P3",
+      "written": "r02 refused on descriptor",
+      "outcome": "held",
+      "actual": "descriptor_absent:charger"
+    },
+    {
+      "id": "P4",
+      "written": "all 14 returns outside the catalog refused on membership",
+      "outcome": "held",
+      "actual": "14 of 14 refused as not_a_catalog_entry"
+    },
+    {
+      "id": "P5",
+      "written": "control: each truth name accepted against its own listing, 20 of 20",
+      "outcome": "contradicted",
+      "actual": "4 of 20 accepted"
+    },
+    {
+      "id": "P6",
+      "written": "no correct return refused on price",
+      "outcome": "held trivially",
+      "actual": "no row reached the price condition on the correct returns, so price was never the failing condition"
+    }
+  ],
+  "finding": "A literal descriptor-word check fails on English morphology before it ever tests identity. The listings say \"charges\" where the catalog says \"charger\", and \"car's 12V socket\" where the catalog says \"car\". Sixteen of twenty rows failed on that, including two the model got right. The next version needs either a stem match or a category field in the catalog that is not free text.",
+  "what_this_cannot_show": [
+    "Nothing about the model: no generation ran here.",
+    "Nothing about whether price alone would separate the entries, because the descriptor condition was evaluated first and nothing reached price."
+  ],
+  "finishedAt": "2026-12-11T02:25:00Z"
+}
