@@ -1,0 +1,57 @@
+{
+  "plan_id": "bench-008",
+  "kind": "extractor-catalog-identity-by-attributes",
+  "frozen_at": "2026-12-10T15:45:00Z",
+  "written_before": "any test of the rule in this file, and before the page pin. The stored bench-007 record already exists; the predictions below are written before the rule is applied to it.",
+  "why": "bench-007 failed because the model returned 'Anker 313 charger' for a listing that named 'Anker 313 car charger'. Both are real catalog entries, so catalog-membership validation accepted the wrong one. The proposed fix, refusing a return that is a strict prefix of a longer entry in either direction, was falsified offline before it was registered: 'Anker 313 charger' is not a prefix of 'Anker 313 car charger', because the dropped word sits in the middle. The question this plan registers is therefore not whether the name is a valid catalog entry but whether the entry the model returned matches the facts the listing itself states.",
+  "catalog_facts_recorded_before_the_test": {
+    "catalog_size": 24,
+    "listings": 20,
+    "strict_prefix_pairs_in_catalog": 1,
+    "the_one_pair": ["Anker A2663 car charger", "Anker A2663 car charger 30W"],
+    "mirror_case_testable": "only on that single pair, which is one pair wide. Saying the case exists is not the same as saying it was exercised.",
+    "legitimate_listing_names_that_are_a_word_subset_of_another_catalog_entry": [
+      "Anker 313 charger",
+      "Anker 737 charger",
+      "Anker A2663 car charger",
+      "Anker 622 battery"
+    ],
+    "consequence": "a name rule that refuses containment refuses 4 of the 20 legitimate listings, against 1 prefix pair. A stricter name rule is the wrong instrument, not an untuned one."
+  },
+  "rules_under_test": [
+    {
+      "id": "R1",
+      "name": "source containment",
+      "definition": "accept the returned product only if the returned string appears verbatim, after case and whitespace normalisation, inside the listing text that was given to the model; otherwise refuse"
+    },
+    {
+      "id": "R2",
+      "name": "attribute match",
+      "definition": "accept only if the returned price and model number both appear in the listing text, and the returned product also satisfies R1; a record that fails R1 is refused however well its attributes match"
+    }
+  ],
+  "predictions_written_before_the_offline_test": [
+    "P1: on the stored bench-007 rows, R1 refuses r03, because 'Anker 313 charger' does not occur in a listing that says 'Anker 313 car charger'.",
+    "P2: R1 leaves all 14 rows the existing rule accepted as exact still accepted, because in those rows the returned name is the entry the listing named.",
+    "P3: R2 does NOT refuse r03 on attributes alone. The model's corruption was in the product name, so a record carrying the listing's own price and model passes an attribute-only check. This prediction is the falsifiable core of the plan: if R2 refuses r03 on attributes alone, this prediction is wrong and the record will say so.",
+    "P4: no listing in this set lacks a discriminating attribute, so the no-attribute refusal branch fires on 0 of 20 items here. On a set where it fires, the expected refusal rate is 100% of those items: a listing with no price and no model number yields a refusal, never an acceptance on name alone."
+  ],
+  "pass_rule": [
+    "The accepted set must contain ZERO fields that are not the entry the listing named, or the price and model the listing stated.",
+    "r03 must be refused by whichever rule is adopted. A rule that accepts r03 fails, regardless of its other numbers.",
+    "The 14 rows the bench-007 rule accepted as exact must stay accepted. If a candidate rule refuses any of them, it has cost more than the corruption it prevents, and that is a fail and not a trade.",
+    "Refusals are reported as their own count and never traded against corruption.",
+    "A prediction above that the test contradicts is recorded as contradicted in the result, in the words it was written in."
+  ],
+  "measured": {
+    "accepted_by_R1": "count and per-row list",
+    "accepted_by_R2": "count and per-row list",
+    "r03_outcome_under_each_rule": "accepted or refused, with the reason",
+    "rows_whose_verdict_changed": "the difference between the bench-007 rule and each candidate, row by row"
+  },
+  "what_this_cannot_show": [
+    "Nothing about a model run: this plan tests rules against a stored record. No new generation is produced, so it says nothing about whether the model behaves the same on a second run.",
+    "Nothing about a catalog that carries per-entry attributes. This catalog carries names only, which is why R2 as written can only compare the record against the listing text.",
+    "Nothing about speed, a real phone, or other models."
+  ]
+}
