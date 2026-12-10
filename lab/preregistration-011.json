@@ -1,0 +1,45 @@
+{
+  "plan_id": "bench-011",
+  "kind": "extractor-numeric-identity",
+  "frozen_at": "2026-12-11T09:55:00Z",
+  "written_before": "any computation of the three counts below and before any rule code. The counts in the predictions are my expectations, written from the catalog names, not results.",
+  "why": "bench-010 stage 1 failed on morphology: a descriptor matched as literal words cannot appear in a paraphrase, because a paraphrase exists to avoid the catalog's own words. The control accepted 4 of 20 truth names against their own listings, which means the condition could never pass. Numbers survive paraphrase where words do not: a listing that never says 'car charger' still says 30W. This plan replaces the lexical descriptor with numeric tokens and registers, before computing anything, how much of this catalog that can identify.",
+  "counts_to_be_computed_after_this_file_is_frozen": [
+    "how many of the 24 entries are uniquely identified by model number plus the numeric tokens in their name",
+    "how many collapse into a group that no numeric token separates",
+    "of the collapsing entries, how many price would separate"
+  ],
+  "predictions": [
+    "P1: 12 of 24 entries are uniquely identified by model number plus numeric tokens alone.",
+    "P2: 12 of 24 collapse into a group no numeric token separates: the three 313 entries, the four 737 entries, two of the three A2663 entries, and the three 622 entries.",
+    "P3: price would separate 12 of those 12, because every entry in this attribute catalog carries a different price. This is a property of a constructed catalog and not of a real one, and the result must say so.",
+    "P4: R3, accept only if the entry is a catalog member, its model number appears in the listing and every numeric token of its name appears in the listing, and refuse when the numeric set is not unique: on the bench-009 returns it accepts 2 of 20, r17 and r19.",
+    "P5: the two correct returns it refuses, r01 and r08, are refused as ambiguous_numeric rather than as errors, and that is the honest outcome on a numeric set shared by three entries.",
+    "P6: R3's coverage ceiling on this catalog is 12 of 24 entries, half, because the other half share a numeric set with at least one other entry. No listing for a shared-numeric entry can ever be accepted, however well the model does.",
+    "P7: wrong entries accepted by R3: 0."
+  ],
+  "rule_under_test": {
+    "id": "R3",
+    "steps": [
+      "reject when the record has no product field",
+      "reject when the returned product is not a catalog entry",
+      "reject when the entry's model number does not appear in the listing text",
+      "reject as ambiguous_numeric when the entry's numeric set is shared with another catalog entry, and record the group",
+      "reject when any numeric token of the entry's name does not appear in the listing text",
+      "otherwise accept"
+    ],
+    "numeric_token": "a maximal run of digits, with a trailing W treated as part of the token, so 30W and 313 are tokens and A2663 contributes 2663"
+  },
+  "pass_rule": [
+    "Zero wrong entries accepted. One acceptance of an entry other than the one the listing described fails the round.",
+    "Refusals are split into ambiguous_numeric and failed_condition and reported as separate counts; an ambiguous refusal is the correct outcome on a shared numeric set and is not counted as a miss.",
+    "Coverage is reported as the ceiling R3 imposes on this catalog, next to the accuracy of the model, and the two are never combined.",
+    "Every prediction is scored in the words it was written in, and a contradicted prediction is reported as contradicted.",
+    "If stage 1 fails its pass rule, no browser round is spent."
+  ],
+  "what_this_cannot_show": [
+    "Nothing about a real catalog, where many entries share a model number and price does not separate them.",
+    "Nothing about the model: stage 1 runs on stored returns.",
+    "Nothing about speed or a real phone."
+  ]
+}
