@@ -1,0 +1,120 @@
+{
+  "lab": "EDGE//AI Benchmark Lab",
+  "kind": "colliding-price-catalog-test",
+  "plan_id": "bench-012",
+  "addendum": {
+    "file": "preregistration-012.json",
+    "sha256": "26c5948203d2ff092c13162d46ee3fa6af353e356d20cf67f9b88daa1ae5ab6c"
+  },
+  "stage": "offline. No model ran. The rule is fed the truth name for each listing, so this measures the rule ceiling, not the model.",
+  "catalog": [
+    {
+      "name": "Anker 733 desk charger",
+      "model_number": "733",
+      "descriptor": "desk charger",
+      "price": "44.99"
+    },
+    {
+      "name": "Anker 733 travel charger",
+      "model_number": "733",
+      "descriptor": "travel charger",
+      "price": "44.99"
+    },
+    {
+      "name": "Anker 735 charger 65W",
+      "model_number": "735",
+      "descriptor": "charger 65W",
+      "price": "54.99"
+    }
+  ],
+  "rows": [
+    {
+      "id": "c01",
+      "truth": "Anker 733 desk charger",
+      "rule": {
+        "action": "reject",
+        "class": "ambiguous_numeric:Anker 733 desk charger|Anker 733 travel charger"
+      }
+    },
+    {
+      "id": "c02",
+      "truth": "Anker 733 travel charger",
+      "rule": {
+        "action": "reject",
+        "class": "ambiguous_numeric:Anker 733 desk charger|Anker 733 travel charger"
+      }
+    },
+    {
+      "id": "c03",
+      "truth": "Anker 735 charger 65W",
+      "rule": {
+        "action": "reject",
+        "class": "numeric_absent:65W"
+      }
+    }
+  ],
+  "accepted_ids": [],
+  "counts": {
+    "accepted": 0,
+    "refused": 3,
+    "refusals_by_condition": {
+      "numeric_absent": 1,
+      "ambiguous_numeric": 2
+    }
+  },
+  "price_separation": {
+    "733_pair_prices": [
+      "44.99",
+      "44.99"
+    ],
+    "separates": false
+  },
+  "coverage_ceiling": {
+    "entries": 3,
+    "reachable": 1,
+    "note": "only Anker 735 charger 65W has a unique numeric set, and it is reachable only if a listing states the wattage"
+  },
+  "verdict": {
+    "pass": true,
+    "text": "Holds its registered bar. With the truth name supplied for each listing, the rule accepted 0 of 3 and refused all three: the two 733 entries as ambiguous_numeric, because model number and price are identical and only the category separates them, and the 735 entry as numeric_absent:65W, because a plausible description of a laptop charger does not state its wattage. One of three entries in this catalog is reachable by any attribute rule of this shape, and that one only when the description volunteers the number."
+  },
+  "predictions_scored": [
+    {
+      "id": "P1",
+      "written": "R3 accepts 0 of 3",
+      "outcome": "held",
+      "actual": "0 accepted"
+    },
+    {
+      "id": "P2",
+      "written": "c01 and c02 refused as ambiguous_numeric on {733}",
+      "outcome": "held",
+      "actual": "both ambiguous_numeric, group named"
+    },
+    {
+      "id": "P3",
+      "written": "c03 refused as numeric_absent:65",
+      "outcome": "held",
+      "actual": "numeric_absent:65W, with the W carried on the token as the rule defines it"
+    },
+    {
+      "id": "P4",
+      "written": "price does not separate the 733 pair, both 44.99",
+      "outcome": "held",
+      "actual": "both 44.99, no separation"
+    },
+    {
+      "id": "P5",
+      "written": "coverage ceiling 1 of 3 reachable",
+      "outcome": "held",
+      "actual": "1 of 3, and only with the wattage stated"
+    }
+  ],
+  "finding": "When two entries share a model number and a price, no attribute in the catalog separates them, and the rule refuses both. That refusal is correct: a system that accepted either would be guessing between two real products. The ceiling this implies is the honest one, and it is what a real catalog looks like, not a defect in the rule.",
+  "what_this_cannot_show": [
+    "Nothing about how often real catalogs contain such a pair.",
+    "Nothing about a distinguishing attribute that is not numeric, such as colour or connector type.",
+    "Nothing about the model."
+  ],
+  "finishedAt": "2026-12-11T02:30:00Z"
+}
