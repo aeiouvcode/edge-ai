@@ -1213,16 +1213,22 @@ function renderExtract2(rec){
   const table = document.createElement('table');
   table.className = 'q';
   const head = document.createElement('tr');
-  for (const h of ['item','named in listing','returned product','rule','resolved to']){ const th = document.createElement('th'); th.textContent = h; head.appendChild(th); }
+  for (const h of ['item, and the name its listing gave','returned product','rule']){ const th = document.createElement('th'); th.textContent = h; head.appendChild(th); }
   table.appendChild(head);
   for (const r of rec.rows){
     const tr = document.createElement('tr');
-    const cells = [r.id, r.truth.product, r.returned === null ? '(null)' : r.returned, r.rule.class, r.rule.value || (r.rule.matched ? 'refused: ' + r.rule.matched.length + ' entries' : '–')];
-    cells.forEach((v, i) => {
-      const td = document.createElement('td'); td.textContent = v;
-      if (i === 3) td.style.color = (r.rule.action === 'accept' ? 'var(--ok)' : 'var(--bad)');
-      tr.appendChild(td);
-    });
+    const td1 = document.createElement('td');
+    td1.textContent = r.id;
+    const sub = document.createElement('span');
+    sub.style.cssText = 'display:block;font-size:11px;color:var(--muted)';
+    sub.textContent = r.truth.product;
+    td1.appendChild(sub);
+    const td2 = document.createElement('td');
+    td2.textContent = r.returned === null ? '(null)' : r.returned;
+    const td3 = document.createElement('td');
+    td3.textContent = r.rule.class + (r.rule.matched ? ': refused, ' + r.rule.matched.length + ' entries matched' : (r.rule.value && r.rule.class !== 'exact' ? ': ' + r.rule.value : ''));
+    td3.style.color = (r.rule.action === 'accept' ? 'var(--ok)' : 'var(--bad)');
+    tr.append(td1, td2, td3);
     table.appendChild(tr);
   }
   wrap.appendChild(table);
@@ -1288,7 +1294,7 @@ async function runExtract2(){
       rows.push({ id:item.id, text:item.text, catalog:item.catalog, shared_prefix:item.shared_prefix, truth:item.truth, output:text, parsed, returned: parsed ? parsed.product : null, rule:r, error:err });
       const refused = rows.filter(x => x.rule.action !== 'accept').length;
       renderExtract2({ rows, control, verdictText: 'Running…' });
-      setRunState('ambiguity · ' + item.id + '/12 · refused ' + refused + ' · resolved ' + (rows.length - refused));
+      setRunState('ambiguity · ' + item.id + '/12 · accepted ' + (rows.length - refused) + ' · refused ' + refused);
     }
     try { cold.engine.exit(); } catch (e) {}
     const accepted = rows.filter(r => r.rule.action === 'accept');
