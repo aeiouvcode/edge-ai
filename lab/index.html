@@ -74,6 +74,9 @@
   .err b{font-weight:600}
   footer{font:400 11px/1.7 var(--mono); color:var(--muted); margin-top:34px; padding-top:16px; border-top:1px solid var(--rule); letter-spacing:.02em}
   .hide{display:none !important}
+  .steps{margin:0 0 14px; padding-left:18px; font-size:14px; color:var(--ink)}
+  .steps li{margin:0 0 9px; padding-left:2px}
+  .steps li::marker{color:var(--rust); font-family:var(--mono); font-size:12px}
 </style>
 </head>
 <body>
@@ -117,6 +120,14 @@
 </section>
 
 <div id="errorBox"></div>
+
+<section id="harness">
+  <hr>
+  <h2>Run this on a phone</h2>
+  <ol class="steps" id="steps"></ol>
+  <p class="rule-note" id="fitNote">Reading this device…</p>
+  <button class="ghost" id="saveBtn" disabled>Save run record</button>
+</section>
 
 <details id="rawWrap">
   <summary>Raw run record</summary>
@@ -248,6 +259,7 @@ async function probe(){
     viewport: window.innerWidth + 'x' + window.innerHeight,
     at: new Date().toISOString()
   };
+  renderHarness(env);
   $('env').textContent = 'Env · ' + (navigator.userAgent.match(/Chrome\/[\d.]+/) || ['browser ?'])[0]
     + ' · cores ' + (env.cores ?? '?')
     + ' · webgpu ' + env.webgpu
@@ -511,6 +523,7 @@ async function run(){
     window.lab.results = record;
     $('raw').textContent = JSON.stringify(record, null, 2);
     try { localStorage.setItem('edgeai-lab-last-run-' + PLAN_ID, JSON.stringify(record)); } catch (e) {}
+    $('saveBtn').disabled = false;
     if (verdict){
       $('verdict').innerHTML = '';
       const line = document.createElement('span');
@@ -541,6 +554,7 @@ function restoreLastRun(){
     if (!rec || !rec.results || rec.plan_id !== PINNED_PLAN_ID) return;
     window.lab.results = rec;
     renderTable(rec.results);
+    $('saveBtn').disabled = false;
     $('raw').textContent = JSON.stringify(rec, null, 2);
     if (rec.verdict && rec.verdict.text){
       $('verdict').innerHTML = '';
@@ -554,6 +568,39 @@ function restoreLastRun(){
     setRunState('Showing the last run in this browser. Press Run to measure again.');
   } catch (e) {}
 }
+
+function renderHarness(env){
+  const url = location.origin + location.pathname + '?plan=' + PLAN_ID;
+  const mem = env.deviceMemoryGB;
+  const fit = (m) => mem ? ((m.bytes / 1e9) < mem * 0.6) : null;
+  const fitText = mem
+    ? 'Fit rule, not a measurement: a model is assumed to fit when its file is under 60% of the memory this browser reports. ' + mem + ' GB reported, so ' + MODELS.A.name + ' ' + (fit(MODELS.A) ? 'fits' : 'does not fit') + ' and ' + MODELS.B.name + ' ' + (fit(MODELS.B) ? 'fits' : 'does not fit') + '.'
+    : 'This browser does not report device memory, so no fit rule is applied. Read the numbers with that in mind.';
+  $('fitNote').textContent = fitText;
+  const steps = [
+    'Open ' + url + ' on the phone, with this plan selected.',
+    'Keep the tab in front and the screen on. The first run downloads ' + ((MODELS.A.bytes + MODELS.B.bytes) / 1e9).toFixed(2) + ' GB of weights.',
+    'Press Run comparison. It measures both models on the same five tasks.',
+    'When it says Done, press Save run record and send the file back. That file is the measurement.'
+  ];
+  $('steps').innerHTML = '';
+  for (const t of steps){
+    const li = document.createElement('li');
+    li.textContent = t;
+    $('steps').appendChild(li);
+  }
+}
+
+$('saveBtn').addEventListener('click', () => {
+  const rec = window.lab.results;
+  if (!rec) return;
+  const blob = new Blob([JSON.stringify(rec, null, 2)], { type:'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = String(rec.plan_id || 'bench') + '-' + new Date().toISOString().replace(/[:.]/g, '-') + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+});
 
 $('runBtn').addEventListener('click', run);
 probe();
