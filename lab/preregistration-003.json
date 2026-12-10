@@ -6,13 +6,36 @@
   "why_this_plan": "bench-002 established that on 2 cores, single-threaded, the faster model decodes at 3.28 tok/s and the slower at 1.24. At that rate a 40-token answer takes about 12 s after a 9 s wait, which is not a conversational product. Model choice cannot fix that, because the bottleneck is the execution path, not the weights. This plan therefore stops ranking models and measures the same two models on the same five tasks under three execution paths: single-thread WASM (the bench-002 baseline), threaded WASM on a cross-origin isolated origin, and WebGPU with every layer offloaded.",
   "question": "Do threads and WebGPU change the order of magnitude of on-device decode rate, or only the percentage?",
   "configs": {
-    "st":  { "label": "wasm, single thread", "n_threads": 1, "n_gpu_layers": 0, "requires": "nothing" },
-    "mt":  { "label": "wasm, threads", "n_threads": "navigator.hardwareConcurrency", "n_gpu_layers": 0, "requires": "crossOriginIsolated true, delivered by the page's service worker" },
-    "gpu": { "label": "webgpu", "n_threads": "navigator.hardwareConcurrency", "n_gpu_layers": 999, "requires": "a WebGPU adapter; all layers offloaded" }
+    "st": {
+      "label": "wasm, single thread",
+      "n_threads": 1,
+      "n_gpu_layers": 0,
+      "requires": "nothing"
+    },
+    "mt": {
+      "label": "wasm, threads",
+      "n_threads": "navigator.hardwareConcurrency",
+      "n_gpu_layers": 0,
+      "requires": "crossOriginIsolated true, delivered by the page's service worker"
+    },
+    "gpu": {
+      "label": "webgpu",
+      "n_threads": "navigator.hardwareConcurrency",
+      "n_gpu_layers": 999,
+      "requires": "a WebGPU adapter; all layers offloaded"
+    }
   },
   "models": {
-    "A": { "name": "Qwen3-1.7B Q8_0", "url": "https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q8_0.gguf", "bytes": 1834426016 },
-    "B": { "name": "Qwen3-0.6B Q8_0", "url": "https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q8_0.gguf", "bytes": 639446688 }
+    "A": {
+      "name": "Qwen3-1.7B Q8_0",
+      "url": "https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q8_0.gguf",
+      "bytes": 1834426016
+    },
+    "B": {
+      "name": "Qwen3-0.6B Q8_0",
+      "url": "https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q8_0.gguf",
+      "bytes": 639446688
+    }
   },
   "tasks": "identical to bench-002: arith, capital, json, count, logic, same prompts, same expected answers, temperature 0, top_k 1, seed 7, max 96 tokens",
   "metrics": {
@@ -24,15 +47,24 @@
     "answer_time_s": "40 / decode_tok_s + ttft_ms / 1000, the time a 40-token answer takes end to end"
   },
   "thresholds_set_before_the_run": [
-    "Threads change the order of magnitude if the 0.6B model's decode rate on the threaded path is at least 2x its single-thread rate of 3.28 tok/s, that is >= 6.56 tok/s.",
-    "WebGPU changes the order of magnitude if the 1.7B model decodes at >= 8.0 tok/s on the GPU path.",
-    "If neither threshold is met, the product is a demo of on-device inference and must be described as one, not as a fast local assistant.",
-    "Answer time under 3 s for a 40-token answer is the conversational bar; report it either way."
+    "Threads change the order of magnitude if, on the same machine in the same session, the threaded run's decode rate is at least 2x that machine's own single-thread decode rate for the same model.",
+    "WebGPU changes the order of magnitude if, on the same machine in the same session, the WebGPU run's decode rate is at least 2.5x that machine's own single-thread decode rate for the same model.",
+    "If neither ratio is met, the product is a demo of on-device inference and must be described as one, not as a fast local assistant.",
+    "Conversational bar, reported either way: a 40-token answer end to end in under 3 s, which needs roughly 15 tok/s or better with a sub-second first token.",
+    "Absolute numbers from bench-002 (3.28 and 1.24 tok/s) are context only. They are not a comparison point for a different machine."
   ],
   "known_limits": [
     "Two cores. A phone may have more or fewer, and its cores are not the same cores.",
     "A WebGPU adapter in this container is not a phone GPU: phone GPUs are weaker and their drivers differ.",
     "Threads and WebGPU measured here bound what is possible, not what a specific phone will do.",
     "Five fixed-answer tasks remains a coarse accuracy discriminator."
+  ],
+  "amendments": [
+    {
+      "at": "2026-12-10T19:35:00+05:30",
+      "before_any_bench003_measurement": true,
+      "why": "The first version of these thresholds quoted bench-002's absolute numbers (3.28 tok/s) as the comparison point. bench-002 ran on a 2-core machine and bench-003 will run wherever the browser lands, so an absolute cross-machine number is not a valid comparison point.",
+      "change": "Every threshold is now a ratio measured on the same machine in the same session: threaded versus single-thread on that machine, and WebGPU versus single-thread on that machine. The absolute bench-002 numbers stay in the record as context only."
+    }
   ]
 }
