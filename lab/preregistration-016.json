@@ -1,0 +1,28 @@
+{
+  "plan_id": "bench-016",
+  "kind": "engine-latency",
+  "frozen_at": "2026-12-11T16:50:00Z",
+  "written_before": "any generation on this page. The two prompts, the sample count, the metric and the pass condition were fixed before the model produced a token.",
+  "why": "Every number this lab has published so far is about a rule, not about an engine. This is the first measurement of the engine itself on the served page: how fast a small chat model actually produces tokens in a real browser, stated with its denominator and its environment so it cannot be read as a device claim.",
+  "model": "SmolLM2-135M-Instruct-ONNX, q4 ONNX, loaded by the page's own Models tab",
+  "engine": "transformers.js 4.3.0 (vendored on this origin, SHA-384 pinned) on the WebGPU backend, as chosen by the page",
+  "prompts": [
+    "Name the three primary colours in one short sentence.",
+    "Write one sentence about why a local model keeps data private."
+  ],
+  "sample_count": 2,
+  "sampling": "temperature 0 via the page's slider, max new tokens 32 via the page's slider, one run per prompt, one session",
+  "metric": "output tokens per second, as the page itself reports it in the transcript footer ('N tokens in Xs - Y tok/s on GPU'); wall seconds are the page's own measurement from first token to last",
+  "pass_condition": [
+    "PASS if both runs complete and the page reports a tokens/second value for each.",
+    "FAIL if either run fails to complete, or reports no value.",
+    "FAIL if the two runs differ by more than 2x, because a number that unstable cannot be published as a rate.",
+    "The reported figure is the mean of the two runs, with both individual values shown next to it and the spread stated."
+  ],
+  "environment_caveat": "Cloud browser, server-side Chrome, WebGPU in that environment is not a phone GPU and the machine is shared. This is a number about this browser session on this date. It is not a device number, not a phone number, and not a claim about any other machine.",
+  "what_this_cannot_show": [
+    "Nothing about a phone, a low-end device, or any hardware other than the one named.",
+    "Nothing about quality: two prompts is a latency test, not an accuracy test.",
+    "Nothing about the second engine. WebLLM is not in this repository - it lives in the dual-engine build delivered separately - so this table has one column and the reason is stated rather than the column being quietly omitted."
+  ]
+}
