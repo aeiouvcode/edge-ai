@@ -1,0 +1,49 @@
+{
+  "plan_id": "bench-017",
+  "kind": "engine-scaling-curve",
+  "addendum": "preregistration-017.json",
+  "addendum_sha256": "a7d737d92befb2974290e44cc1d49cb8ac26514b6e645caf74830e8c1dab8978",
+  "addendum_committed_before_run": "82cd4d0, committed before the 360M model produced a token.",
+  "ran_at": "2026-12-11T17:00:00Z",
+  "environment": "Same as bench-016: server-side Chrome, 390x844, 2026-12-11, shared machine. Not a phone.",
+  "result": {
+    "model_135M": {
+      "backend": "WebGPU",
+      "rate": "0.098 tok/s mean of two prompts",
+      "source": "bench-016",
+      "cold_load": "92.8s"
+    },
+    "model_360M": {
+      "backend": "CPU (WASM)",
+      "runs": [
+        {
+          "prompt": 1,
+          "tokens": 9,
+          "seconds": 9.6,
+          "tok_per_s": 0.938,
+          "footer": "9 tokens in 9.6s - 0.9 tok/s on CPU"
+        },
+        {
+          "prompt": 2,
+          "tokens": 16,
+          "seconds": 16.1,
+          "tok_per_s": 0.994,
+          "footer": "16 tokens in 16.1s - 1.0 tok/s on CPU"
+        }
+      ],
+      "mean_tok_per_s": 0.966,
+      "cold_load": "227.3s",
+      "note": "the page reported 'ready in 227.3s on CPU (WASM)' - it chose or fell back to WASM for this model, it was not forced"
+    }
+  },
+  "prediction_vs_result": "FALSIFIED, and in the direction the addendum named. I predicted 360M would land between 0.036 and 0.065 tok/s if cost were linear in parameters. It landed at 0.966, about 15x above the top of that band. My own addendum said a rate materially above 0.065 would mean 'the 135M number was depressed by something other than model size'. That is what happened.",
+  "finding": "A model 2.7 times larger ran about ten times faster. The difference is the backend, not the size: the 135M model ran on WebGPU at 0.098 tok/s and the 360M model ran on CPU/WASM at 0.966 tok/s. In this environment the WebGPU path is an order of magnitude slower than WASM, and the page prefers WebGPU whenever the device probe reports it. So the curve cannot be published as a scaling curve at all - the two points do not share a backend - and the useful result is the backend anomaly underneath it.",
+  "confound_stated": "The two points differ in backend AND size, so no scaling claim is made from them. A same-backend pair is what this needs, and it is not reachable through the page's UI: the device is chosen internally (devPick, and the worker's own fallback) and cannot be forced from the console because the state is module-scoped.",
+  "pass_condition_checked": "Not a pass and not a fail as written: the larger model loaded and produced rates on both prompts under the identical protocol, but the comparison is confounded by backend, so the curve is published with that stated rather than as a scaling result.",
+  "load_time_stated_separately": "Cold load: 135M 92.8s on WebGPU, 360M 227.3s on WASM. Both are long enough that the page is unusable until they finish, whatever the tokens per second afterwards.",
+  "what_this_cannot_show": [
+    "Nothing about a phone or any other device.",
+    "Nothing about scaling in parameters, because backend and size moved together.",
+    "Nothing about whether WebGPU is slow in general - only that it was slow here, on this date, in this shared server-side browser."
+  ]
+}
