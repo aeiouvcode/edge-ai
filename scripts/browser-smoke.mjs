@@ -49,7 +49,6 @@ async function open(){
 
 async function loadModel(mid, timeoutMs){
   const card = page.locator('.card[data-mid="' + mid + '"]');
-  await card.scrollIntoViewIfNeeded();
   await card.locator('.loadbtn').dispatchEvent('click');
   const note = card.locator('.loadnote');
   const started = Date.now();
