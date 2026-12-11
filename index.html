@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#191512">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=(), interest-cohort=()">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-0WHW4CHBqw5qv6sjzV2KhQ/MErPd5RurCFf/PxA57D4=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-fwRei5vI77manKecs8EU34LDcUkbc5jiMZI2b72h1l8=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -1040,23 +1040,39 @@ function warmUI(state){
     return;
   }
   text.innerHTML='<b>'+esc(m.name)+'</b> is '+esc(m.size)+'. It downloads once, into this browser, and after that it opens instantly - no download, nothing to set up again. Nothing about it leaves your device.';
+  /* The size goes on the button, because the button is the one thing a person reads.
+     Nothing starts until this is pressed. The metered check only adds a warning - it never
+     had the right to start a transfer, and navigator.connection is missing on iOS and coarse
+     everywhere else, so a guard built on it is absent exactly where it is needed most. */
+  go.textContent='Download '+m.size+' now';
   go.onclick=()=>startWarm();
   later.onclick=()=>{ box.style.display='none'; toast('Nothing downloaded. The model is on the shelf when you want it.',4000); };
   const conn=navigator.connection||{};
   const metered=conn.saveData===true || /2g|3g|slow-2g/.test(conn.effectiveType||'');
-  if(metered){ text.innerHTML+=' <b>This looks like a metered or slow connection, so it will not start on its own.</b>'; return; }
-  startWarm();
+  if(metered) text.innerHTML+=' <b>Your browser reports a metered or slow connection, so this is worth a thought before you start it.</b>';
+  go.focus();
 }
 async function startWarm(){
   const box=$('#warm'), text=$('#warmtext'), bar=$('#warmbar'), pct=$('#warmpct'), go=$('#warmgo'), later=$('#warmlater');
   if(S.busy) return;
   go.style.display='none'; later.style.display='none'; bar.style.display='block'; pct.style.display='block';
+  /* The download is fully accounted for; the compile is not. Once the bytes stop, the card says
+     "compiling / warming up" with the bar pinned at 100 percent and no clock, which is the one
+     stretch where a person cannot tell working from hung. A number that moves fixes that. */
+  const t0=performance.now();
+  const tick=setInterval(()=>{
+    const card2=document.querySelector('.card[data-mid="'+WARM_MODEL+'"]');
+    const n=card2&&card2.querySelector('.loadnote');
+    if(n&&/compiling|warming/i.test(n.textContent)) text.textContent='Compiling on this device - '+Math.round((performance.now()-t0)/1000)+'s elapsed. Nothing is downloading; this is the one-time setup.';
+  },1000);
   try{
     await loadModel(WARM_MODEL);
+    clearInterval(tick);
     $('#warmlabel').textContent='READY';
     text.textContent='Downloaded. It is instant from now on.';
     setTimeout(()=>{ box.style.display='none'; },6000);
   }catch(e){
+    clearInterval(tick);
     text.textContent='The download did not finish. You can start it again from the shelf below.';
     bar.style.display='none'; pct.style.display='none'; later.style.display='inline-flex';
   }
