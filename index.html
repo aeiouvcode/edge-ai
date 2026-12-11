@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#191512">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=(), interest-cohort=()">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-2c72KKxrjkPFFpNQbhTUW0IGnRXZd8rR82kzRFuB6zQ=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-MicNDxXkp5jaw8xHHEp90kJQrtFmGQkmBV4QNnhBFkg=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -887,23 +887,48 @@ async function makePipe(task, m, onp){
   if(task==='tts') return (await engine()).pipeline('text-to-speech', m.repo, {device:dev, dtype:'q8', progress_callback:onp});
   throw new Error('unknown task');
 }
-function progressUI(card){
+/* One progress value, painted everywhere it is shown. The card and the warm banner used to
+   compute their own numbers from separate reads of the same events, and they disagreed on screen:
+   the banner said 36.4 MB while the card said 41.4 MB at the same instant, and the banner's bar
+   never got a width at all because nothing set its fill. So the callback below builds a single
+   {file,loaded,total,pct,rate,eta} and hands it to paintProgress, which is the only writer of
+   both surfaces. If the two ever disagree again, it is one bug in one function, not two. */
+function fmtProg(v){
+  return fmtBytes(v.loaded)+' of '+fmtBytes(v.total)
+    +(v.rate?(' at '+fmtBytes(v.rate)+'/s'):'')+(v.eta?(' - about '+v.eta+'s left'):'');
+}
+function paintProgress(card,v){
   const bar=card.querySelector('.pbar'), fill=bar.querySelector('i'), pct=card.querySelector('.pct'), note=card.querySelector('.loadnote');
+  if(fill) fill.style.width=v.pct+'%';
+  if(pct) pct.textContent=v.pct+'%';
+  if(note) note.textContent='downloading '+v.file+' - '+fmtProg(v);
+  if(card.dataset.mid===WARM_MODEL) paintWarmProgress(v);
+}
+function paintWarmProgress(v){
+  const wb=$('#warmbar'), wp=$('#warmpct'), wt=$('#warmtext');
+  if(wb){ const f=wb.querySelector('i'); if(f) f.style.width=v.pct+'%'; }
+  if(wp) wp.textContent=v.pct+'%';
+  if(wt) wt.textContent='Downloading once: '+fmtProg(v);
+}
+function progressUI(card){
+  const bar=card.querySelector('.pbar'), pct=card.querySelector('.pct'), note=card.querySelector('.loadnote');
   const files={};
   bar.classList.add('on'); pct.classList.add('on');
   return p=>{
     if(p.status==='progress'&&p.total){ files[p.file]={loaded:p.loaded,total:p.total};
       let l=0,t=0; for(const k in files){l+=files[k].loaded;t+=files[k].total;}
-      const pc=t?Math.round(100*l/t):0; fill.style.width=pc+'%'; pct.textContent=pc+'%';
       const now=performance.now();
       if(!card._t0) card._t0=now;
       const secs=(now-card._t0)/1000, rate=secs>1.5?l/secs:0;
       const eta=rate>0&&t>l?Math.max(1,Math.round((t-l)/rate)):0;
-      note.textContent='downloading '+p.file+' - '+fmtBytes(l)+' of '+fmtBytes(t)
-        +(rate?(' at '+fmtBytes(rate)+'/s'):'')+(eta?(' - about '+eta+'s left'):'');
-    } else if(p.status==='ready'){ fill.style.width='100%'; pct.textContent='100%'; }
-    else if(p.status==='initiate'){ note.textContent='fetching '+p.file; }
-    else if(p.status==='done'){ note.textContent='compiling / warming up'; }
+      paintProgress(card,{file:p.file,loaded:l,total:t,pct:t?Math.round(100*l/t):0,rate,eta});
+    } else if(p.status==='ready'){
+      const fill=bar.querySelector('i'); if(fill) fill.style.width='100%';
+      pct.textContent='100%';
+      if(card.dataset.mid===WARM_MODEL) paintWarmProgress({file:'',loaded:0,total:0,pct:100,rate:0,eta:0});
+    }
+    else if(p.status==='initiate'){ if(note) note.textContent='fetching '+p.file; }
+    else if(p.status==='done'){ if(note) note.textContent='compiling / warming up'; }
   };
 }
 function chatWorker() {
@@ -1026,17 +1051,12 @@ async function startWarm(){
   const box=$('#warm'), text=$('#warmtext'), bar=$('#warmbar'), pct=$('#warmpct'), go=$('#warmgo'), later=$('#warmlater');
   if(S.busy) return;
   go.style.display='none'; later.style.display='none'; bar.style.display='block'; pct.style.display='block';
-  const card=document.querySelector('.card[data-mid="'+WARM_MODEL+'"]');
-  const note=card&&card.querySelector('.loadnote');
-  const iv=setInterval(()=>{ if(note&&/MB of/.test(note.textContent)) text.textContent='Downloading once: '+note.textContent.replace('downloading onnx/model_q4.onnx - ',''); },600);
   try{
     await loadModel(WARM_MODEL);
-    clearInterval(iv);
     $('#warmlabel').textContent='READY';
     text.textContent='Downloaded. It is instant from now on.';
     setTimeout(()=>{ box.style.display='none'; },6000);
   }catch(e){
-    clearInterval(iv);
     text.textContent='The download did not finish. You can start it again from the shelf below.';
     bar.style.display='none'; pct.style.display='none'; later.style.display='inline-flex';
   }
