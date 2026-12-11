@@ -59,7 +59,36 @@ async function loadModel(mid, timeoutMs){
   await card.locator('.loadbtn').dispatchEvent('click');
   const note = card.locator('.loadnote');
   const started = Date.now();
+  const seen = new Set();
   while (Date.now() - started < timeoutMs){
+    // One fact, three indicators. While the weights are transferring, the banner and the card must
+    // print the same string, and the card must not claim the model is cached. A download screen that
+    // contradicts itself reads as broken at the moment someone is deciding whether to wait.
+    // Regression cover for e52e1c3 (one progress value, one painter) and c6406e1 (cached means weights).
+    const prog = await page.evaluate(() => {
+      const q = s => document.querySelector(s);
+      const c = q('.card[data-mid="chat135"]');
+      if (!c) return null;
+      const n = (c.querySelector('.loadnote') || {}).textContent || '';
+      if (!/MB of/.test(n)) return null;
+      return {
+        banner: ((q('#warmtext') || {}).innerText || '').replace(/^Downloading once: /, '').trim(),
+        card: n.replace(/^downloading \S+ - /, '').trim(),
+        cached: c.classList.contains('iscached')
+      };
+    }).catch(() => null);
+    if (prog){
+      if (prog.banner !== prog.card && !seen.has('disagree')){
+        seen.add('disagree');
+        fails.push('progress disagrees: banner "' + prog.banner + '" vs card "' + prog.card + '"');
+        log('FAIL progress disagrees: banner "' + prog.banner + '" vs card "' + prog.card + '"');
+      }
+      if (prog.cached && !seen.has('cached')){
+        seen.add('cached');
+        fails.push('card says CACHED while weights are still downloading: ' + prog.card);
+        log('FAIL card says CACHED at ' + prog.card);
+      }
+    }
     const text = (await note.textContent() || '').trim();
     if (/ready in/i.test(text)) return {ok: true, text, seconds: Math.round((Date.now()-started)/1000)};
     if (/could not|not compatible|does not fit|missing|failed|interrupted/i.test(text)) return {ok: false, text};
