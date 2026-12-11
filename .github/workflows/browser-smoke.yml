@@ -1,0 +1,24 @@
+name: browser smoke
+
+# The static deploy smoke cannot see whether a model actually loads: that needs a
+# browser. This job loads one non-chat model and one chat model on the deployed
+# site, in a fresh profile and again in the same profile after a reload.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * *'
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm init -y >/dev/null 2>&1; npm install --no-save playwright@1.49.1
+      - run: npx playwright install --with-deps chromium
+      - name: browser smoke on the deployed site
+        run: node scripts/browser-smoke.mjs https://aeiouvcode.github.io/edge-ai/

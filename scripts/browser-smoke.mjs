@@ -1,0 +1,57 @@
+/* Browser smoke: load one non-chat model and one chat model on the DEPLOYED site,
+   twice - once in a fresh profile and once in the same profile after a reload,
+   which is the warm-cache case that served a broken worker to returning visitors.
+
+   Needs a real browser. In CI: npx playwright install --with-deps chromium.
+   Usage: node scripts/browser-smoke.mjs [baseUrl] [profileDir]
+*/
+import {chromium} from 'playwright';
+import {mkdtempSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+
+const BASE = (process.argv[2] || 'https://aeiouvcode.github.io/edge-ai/').replace(/\/?$/, '/');
+const PROFILE = process.argv[3] || mkdtempSync(join(tmpdir(), 'edge-profile-'));
+const fails = [];
+const log = m => console.log('  ' + m);
+
+const ctx = await chromium.launchPersistentContext(PROFILE, {viewport: {width: 390, height: 844}});
+const page = await ctx.newPage();
+
+async function open(){
+  await page.goto(BASE, {waitUntil: 'domcontentloaded'});
+  await page.waitForTimeout(1500);
+  const session = page.getByRole('button', {name: /session only/i});
+  if (await session.count()) { await session.first().click(); await page.waitForTimeout(500); }
+  const models = page.locator('.tabbar button', {hasText: 'Models'});
+  if (await models.count()) await models.first().click();
+  await page.waitForTimeout(500);
+}
+
+async function loadModel(mid, timeoutMs){
+  const card = page.locator('.card[data-mid="' + mid + '"]');
+  await card.locator('.loadbtn').click();
+  const note = card.locator('.loadnote');
+  const started = Date.now();
+  while (Date.now() - started < timeoutMs){
+    const text = (await note.textContent() || '').trim();
+    if (/ready in/i.test(text)) return {ok: true, text, seconds: Math.round((Date.now()-started)/1000)};
+    if (/could not|not compatible|does not fit|missing|failed|interrupted/i.test(text)) return {ok: false, text};
+    await page.waitForTimeout(2000);
+  }
+  return {ok: false, text: (await note.textContent() || '').trim() || 'no status after ' + Math.round(timeoutMs/1000) + 's'};
+}
+
+for (const passName of ['fresh profile', 'same profile after reload']){
+  if (passName !== 'fresh profile') { await page.reload({waitUntil: 'domcontentloaded'}); await page.waitForTimeout(2000); }
+  await open();
+  for (const [label, mid, timeout] of [['non-chat model', 'vis', 240000], ['chat model', 'chat135', 420000]]){
+    const r = await loadModel(mid, timeout);
+    if (r.ok) log('ok   ' + passName + ': ' + label + ' ' + r.text);
+    else { fails.push(passName + ': ' + label + ' -> ' + r.text); log('FAIL ' + passName + ': ' + label + ' -> ' + r.text); }
+  }
+}
+
+await ctx.close();
+console.log(fails.length ? '\n' + fails.length + ' failure(s)' : '\nboth models loaded in both profiles');
+process.exit(fails.length ? 1 : 0);
