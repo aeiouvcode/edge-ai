@@ -1,0 +1,29 @@
+{
+  "plan_id": "bench-017",
+  "kind": "engine-scaling-curve",
+  "frozen_at": "2026-12-11T17:00:00Z",
+  "written_before": "any generation from the larger model. The 135M rate it is compared against was measured under bench-016 and is already published.",
+  "why": "bench-016 is one point: 0.098 tok/s for a 135M model. One point cannot say whether this environment is uniformly slow or falls off a cliff, and it cannot say whether a bigger machine would help. A second point at 360M, same protocol, answers which.",
+  "protocol": "Identical to bench-016: the same two prompts, temperature 0, max new tokens 32, one run per prompt, one session, metric = the page's own reported tokens divided by its own wall time from first token to last.",
+  "models": [
+    {
+      "id": "chat135",
+      "params_millions": 135,
+      "rate_from": "bench-016, already published: 0.098 tok/s mean of two runs, cold load 92.8s"
+    },
+    {
+      "id": "chat360",
+      "params_millions": 360,
+      "rate_from": "this unit"
+    }
+  ],
+  "scaling_expectation": "Declared before the run, so the shape is falsifiable: if generation is compute-bound and roughly linear in parameter count, 360M should land between 1/2.7 and 1/1.5 of the 135M rate, that is between 0.036 and 0.065 tok/s. A rate materially below 0.036 means the fall-off is worse than linear (memory bandwidth or a backend fallback), and a rate materially above 0.065 means the 135M number was depressed by something other than model size.",
+  "session_budget_fallback": "The larger model may not finish two prompts inside one session. If the first prompt has not finished after 900 seconds, it is recorded as a bound - tokens emitted in 900 seconds, expressed as 'slower than X tok/s' - and the model is measured on prompt 1 only. That is a protocol deviation for that model and is recorded as one rather than silently averaged into a two-prompt mean.",
+  "pass_condition": [
+    "PASS if the 360M model produces a rate on at least one prompt under the identical protocol, and that rate is compared against the declared expectation with the deviation stated.",
+    "FAIL if the model cannot load at all in this environment, because then the curve has one point and the question stays open.",
+    "A bound is not a pass and is not a fail: it is reported as a bound, and the curve is published with a bounded second point."
+  ],
+  "environment_caveat": "Same environment as bench-016: server-side Chrome, 390x844, WebGPU in that environment, 2026-12-11, shared machine. Not a phone, not a device claim.",
+  "load_time_stated_separately": "Cold load time is reported beside each model's rate and also on its own, because a page that takes minutes to become usable is unusable whatever its tokens per second."
+}
