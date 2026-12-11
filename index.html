@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#191512">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=(), interest-cohort=()">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-MicNDxXkp5jaw8xHHEp90kJQrtFmGQkmBV4QNnhBFkg=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-KD0sRGn4AQdPcsPBS5f7tMegEBpHHXXeLRgsc07wpUQ=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -1098,12 +1098,18 @@ async function cacheKeys(){
   try{ for(const name of await caches.keys()){ const c=await caches.open(name); const ks=await c.keys(); out.push({name, urls:ks.map(r=>r.url)}); } }catch(e){}
   return out;
 }
+function hasWeightsFor(urls,repo){
+  return urls.some(u=>u.includes(repo)&&/\.(onnx|bin|safetensors)(\?|$)/i.test(u));
+}
 async function markCachedBadges(){
   const all=await cacheKeys();
   const urls=all.flatMap(c=>c.urls).join('\n');
   $$('.card[data-mid]').forEach(card=>{
     const m=findModel(card.dataset.mid);
-    card.classList.toggle('iscached',!!m&&urls.includes(m.repo));
+    /* Cached means the weights are here, not that a config or a tokenizer is. transformers.js writes
+       into Cache Storage as it downloads, so the old test - does any cached URL mention this repo -
+       lit the CACHED dot at 40 MB of a 175 MB transfer, while the banner was still counting bytes. */
+    card.classList.toggle('iscached',!!m&&hasWeightsFor(urls,m.repo));
   });
 }
 async function refreshCacheInfo(){
