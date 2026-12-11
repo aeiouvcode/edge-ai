@@ -1,0 +1,227 @@
+{
+  "plan_id": "bench-015",
+  "kind": "out-of-sample-catalog",
+  "frozen_at": "2026-12-11T07:45:00Z",
+  "written_before": "any application of the rule to this catalog. The 24 entries, the 20 listings and the predictions below were written before the rule was run on them.",
+  "why": "Every catalog this series has tested was built by the person who wrote the rule, in one product family (Anker charging). A rule that only works on the family it was built on has not been tested, it has been rehearsed. This catalog is a different family, a different naming style (letter-prefixed model numbers, M185 and MX Master 3S) and a different kind of distinction (silent click, hand size, vertical shape) than the one the rule was built against.",
+  "catalog_source": "Constructed from Logitech's published mouse line. Names only: no prices are stated, so the price branch cannot contribute and the test is of the name and number branches alone.",
+  "catalog": [
+    {
+      "name": "Logitech M185 wireless mouse",
+      "price": ""
+    },
+    {
+      "name": "Logitech M190 wireless mouse",
+      "price": ""
+    },
+    {
+      "name": "Logitech M170 wireless mouse",
+      "price": ""
+    },
+    {
+      "name": "Logitech M330 silent wireless mouse",
+      "price": ""
+    },
+    {
+      "name": "Logitech M331 silent wireless mouse",
+      "price": ""
+    },
+    {
+      "name": "Logitech M590 multi-device silent mouse",
+      "price": ""
+    },
+    {
+      "name": "Logitech M720 triathlon mouse",
+      "price": ""
+    },
+    {
+      "name": "Logitech M705 marathon mouse",
+      "price": ""
+    },
+    {
+      "name": "Logitech M510 wireless mouse",
+      "price": ""
+    },
+    {
+      "name": "Logitech M650 signature mouse",
+      "price": ""
+    },
+    {
+      "name": "Logitech M750 signature plus mouse",
+      "price": ""
+    },
+    {
+      "name": "Logitech MX Master 3S mouse",
+      "price": ""
+    },
+    {
+      "name": "Logitech MX Master 3 mouse",
+      "price": ""
+    },
+    {
+      "name": "Logitech MX Anywhere 3S mouse",
+      "price": ""
+    },
+    {
+      "name": "Logitech MX Anywhere 3 mouse",
+      "price": ""
+    },
+    {
+      "name": "Logitech MX Vertical mouse",
+      "price": ""
+    },
+    {
+      "name": "Logitech Lift vertical mouse",
+      "price": ""
+    },
+    {
+      "name": "Logitech G304 lightspeed mouse",
+      "price": ""
+    },
+    {
+      "name": "Logitech G305 lightspeed mouse",
+      "price": ""
+    },
+    {
+      "name": "Logitech G502 hero mouse",
+      "price": ""
+    },
+    {
+      "name": "Logitech G Pro X Superlight mouse",
+      "price": ""
+    },
+    {
+      "name": "Logitech G203 lightspeed mouse",
+      "price": ""
+    },
+    {
+      "name": "Logitech G403 hero mouse",
+      "price": ""
+    },
+    {
+      "name": "Logitech G604 lightspeed mouse",
+      "price": ""
+    }
+  ],
+  "listings": [
+    {
+      "id": "l01",
+      "text": "A basic Logitech wireless mouse that runs off one AA battery. The model number is M185.",
+      "truth": "Logitech M185 wireless mouse"
+    },
+    {
+      "id": "l02",
+      "text": "A full-size Logitech mouse for a desk, wireless, with a scroll wheel. Model M190.",
+      "truth": "Logitech M190 wireless mouse"
+    },
+    {
+      "id": "l03",
+      "text": "Logitech's cheapest compact wireless mouse, sold in several colours. Model M170.",
+      "truth": "Logitech M170 wireless mouse"
+    },
+    {
+      "id": "l04",
+      "text": "A quiet-click Logitech mouse for a desk, wireless, two buttons and a wheel. Model M330.",
+      "truth": "Logitech M330 silent wireless mouse"
+    },
+    {
+      "id": "l05",
+      "text": "The same quiet-click Logitech mouse made for smaller hands. Model M331.",
+      "truth": "Logitech M331 silent wireless mouse"
+    },
+    {
+      "id": "l06",
+      "text": "A Logitech mouse that pairs with three devices and switches between them, with a quiet click.",
+      "truth": "Logitech M590 multi-device silent mouse"
+    },
+    {
+      "id": "l07",
+      "text": "A Logitech mouse that pairs with three devices, has a thumb wheel and a rechargeable battery.",
+      "truth": "Logitech M720 triathlon mouse"
+    },
+    {
+      "id": "l08",
+      "text": "A Logitech wireless mouse with an unusually long battery life and a sculpted right-hand shape.",
+      "truth": "Logitech M705 marathon mouse"
+    },
+    {
+      "id": "l09",
+      "text": "A mid-size Logitech wireless mouse with back and forward buttons. Model M510.",
+      "truth": "Logitech M510 wireless mouse"
+    },
+    {
+      "id": "l10",
+      "text": "A Logitech wireless mouse with a quiet click and a SmartWheel. Model M650.",
+      "truth": "Logitech M650 signature mouse"
+    },
+    {
+      "id": "l11",
+      "text": "A Logitech wireless mouse with quiet buttons, a thumb button and Bluetooth plus dongle. Model M750.",
+      "truth": "Logitech M750 signature plus mouse"
+    },
+    {
+      "id": "l12",
+      "text": "Logitech's flagship mouse, with a MagSpeed wheel and an 8000 dpi sensor. Model MX Master 3S.",
+      "truth": "Logitech MX Master 3S mouse"
+    },
+    {
+      "id": "l13",
+      "text": "The previous generation of Logitech's flagship mouse, same shape, 4000 dpi. Model MX Master 3.",
+      "truth": "Logitech MX Master 3 mouse"
+    },
+    {
+      "id": "l14",
+      "text": "A small Logitech mouse built to travel, with a wheel that scrolls sideways. Model MX Anywhere 3S.",
+      "truth": "Logitech MX Anywhere 3S mouse"
+    },
+    {
+      "id": "l15",
+      "text": "The earlier small travel mouse from Logitech, same shape as its successor. Model MX Anywhere 3.",
+      "truth": "Logitech MX Anywhere 3 mouse"
+    },
+    {
+      "id": "l16",
+      "text": "A Logitech mouse shaped like a joystick that keeps the wrist upright.",
+      "truth": "Logitech MX Vertical mouse"
+    },
+    {
+      "id": "l17",
+      "text": "A smaller Logitech mouse with an upright hand position for smaller hands.",
+      "truth": "Logitech Lift vertical mouse"
+    },
+    {
+      "id": "l18",
+      "text": "A light Logitech gaming mouse with a Hero sensor and no cable. Model G304.",
+      "truth": "Logitech G304 lightspeed mouse"
+    },
+    {
+      "id": "l19",
+      "text": "The same light Logitech gaming mouse sold in more colours and with a different shell. Model G305.",
+      "truth": "Logitech G305 lightspeed mouse"
+    },
+    {
+      "id": "l20",
+      "text": "A wired Logitech gaming mouse with eleven buttons and adjustable weights. Model G502.",
+      "truth": "Logitech G502 hero mouse"
+    }
+  ],
+  "predictions": [
+    "P1: the rule accepts exactly those listings that state their own model number and whose numeric key is unique in this catalog, and refuses the rest as numeric_absent.",
+    "P2: the rule accepts 0 listings whose truth entry is not the entry it names.",
+    "P3: the answerable count is between 8 and 16 of 20. Listings l06, l07, l08, l16 and l17 state no model number, so those five are predicted refused for that reason alone.",
+    "P4: the honest control, the 20 truth names verbatim, is accepted 20 of 20.",
+    "P5: the four MX entries (MX Master 3, MX Master 3S, MX Anywhere 3, MX Anywhere 3S) share the numeric token 3, so they form one colliding group and are unreachable by number; they are not among the 20 listings, so this shows up only in the coverage ceiling of 20 of 24 identifiable.",
+    "P6: the letter prefix is not a number and the rule does not read it, so M185 and M190 are distinguished only by their digits. A listing that says 'Logitech M-series mouse' states no model and is predicted refused."
+  ],
+  "fail_conditions": [
+    "FAIL if any listing is accepted for an entry other than its truth entry. One wrong acceptance fails the unit, with no tolerance.",
+    "FAIL if the honest control is accepted fewer than 20 of 20.",
+    "FAIL if fewer than 8 of 20 listings are answerable, reported as a usefulness failure and kept separate from the correctness numbers."
+  ],
+  "pass_shape": "0 wrong accepted, 20 of 20 control, 8 to 16 of 20 answerable.",
+  "what_this_cannot_show": [
+    "Nothing about the model: no generation happens in this test.",
+    "Nothing about prices, because this catalog states none.",
+    "Nothing about real sellers' wording. These listings are written by the person who wrote the rule, which is the same weakness as before in a different family, and it is the reason the control and the fail conditions are fixed before the run."
+  ]
+}

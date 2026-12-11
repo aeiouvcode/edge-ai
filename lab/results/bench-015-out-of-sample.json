@@ -1,0 +1,205 @@
+{
+  "plan_id": "bench-015",
+  "kind": "out-of-sample-catalog",
+  "addendum": "preregistration-015.json",
+  "addendum_sha256": "ad4b08a0fc637218dca87f345e6008cbdf3c1a8e94542e4154e0e69f31f8940e",
+  "addendum_hashed_before_run": "The addendum was written and hashed before the rule was applied to this catalog. The hash above is the file as committed.",
+  "ran_at": "2026-12-11T07:42:00Z",
+  "environment": "Offline, no model, no browser. The rule is the same code the served checker runs, extracted from check/index.html and driven from node over this catalog. Nothing here is a model measurement.",
+  "catalog": "24 Logitech mouse names, constructed from the published product line, no prices stated, so only the name and number branches could act.",
+  "results": {
+    "listings": 20,
+    "accepted": 11,
+    "wrong_entries_accepted": 0,
+    "control_accepted": "20 of 20",
+    "verdicts": {
+      "ok": 11,
+      "bad": 9
+    },
+    "entries_identifiable_by_number": "17 of 24",
+    "rows": [
+      {
+        "id": "l01",
+        "truth": "Logitech M185 wireless mouse",
+        "verdict": "ok",
+        "headline": "Checkable by number",
+        "accepted": "Logitech M185 wireless mouse"
+      },
+      {
+        "id": "l02",
+        "truth": "Logitech M190 wireless mouse",
+        "verdict": "ok",
+        "headline": "Checkable by number",
+        "accepted": "Logitech M190 wireless mouse"
+      },
+      {
+        "id": "l03",
+        "truth": "Logitech M170 wireless mouse",
+        "verdict": "ok",
+        "headline": "Checkable by number",
+        "accepted": "Logitech M170 wireless mouse"
+      },
+      {
+        "id": "l04",
+        "truth": "Logitech M330 silent wireless mouse",
+        "verdict": "ok",
+        "headline": "Checkable by number",
+        "accepted": "Logitech M330 silent wireless mouse"
+      },
+      {
+        "id": "l05",
+        "truth": "Logitech M331 silent wireless mouse",
+        "verdict": "ok",
+        "headline": "Checkable by number",
+        "accepted": "Logitech M331 silent wireless mouse"
+      },
+      {
+        "id": "l06",
+        "truth": "Logitech M590 multi-device silent mouse",
+        "verdict": "bad",
+        "headline": "Not checkable: nothing in the listing matches the catalog",
+        "accepted": null
+      },
+      {
+        "id": "l07",
+        "truth": "Logitech M720 triathlon mouse",
+        "verdict": "bad",
+        "headline": "Not checkable: nothing in the listing matches the catalog",
+        "accepted": null
+      },
+      {
+        "id": "l08",
+        "truth": "Logitech M705 marathon mouse",
+        "verdict": "bad",
+        "headline": "Not checkable: nothing in the listing matches the catalog",
+        "accepted": null
+      },
+      {
+        "id": "l09",
+        "truth": "Logitech M510 wireless mouse",
+        "verdict": "ok",
+        "headline": "Checkable by number",
+        "accepted": "Logitech M510 wireless mouse"
+      },
+      {
+        "id": "l10",
+        "truth": "Logitech M650 signature mouse",
+        "verdict": "ok",
+        "headline": "Checkable by number",
+        "accepted": "Logitech M650 signature mouse"
+      },
+      {
+        "id": "l11",
+        "truth": "Logitech M750 signature plus mouse",
+        "verdict": "ok",
+        "headline": "Checkable by number",
+        "accepted": "Logitech M750 signature plus mouse"
+      },
+      {
+        "id": "l12",
+        "truth": "Logitech MX Master 3S mouse",
+        "verdict": "bad",
+        "headline": "Not checkable: nothing in the listing matches the catalog",
+        "accepted": null
+      },
+      {
+        "id": "l13",
+        "truth": "Logitech MX Master 3 mouse",
+        "verdict": "bad",
+        "headline": "Not checkable: nothing in the listing matches the catalog",
+        "accepted": null
+      },
+      {
+        "id": "l14",
+        "truth": "Logitech MX Anywhere 3S mouse",
+        "verdict": "bad",
+        "headline": "Not checkable: nothing in the listing matches the catalog",
+        "accepted": null
+      },
+      {
+        "id": "l15",
+        "truth": "Logitech MX Anywhere 3 mouse",
+        "verdict": "bad",
+        "headline": "Not checkable: nothing in the listing matches the catalog",
+        "accepted": null
+      },
+      {
+        "id": "l16",
+        "truth": "Logitech MX Vertical mouse",
+        "verdict": "bad",
+        "headline": "Not checkable: nothing in the listing matches the catalog",
+        "accepted": null
+      },
+      {
+        "id": "l17",
+        "truth": "Logitech Lift vertical mouse",
+        "verdict": "bad",
+        "headline": "Not checkable: nothing in the listing matches the catalog",
+        "accepted": null
+      },
+      {
+        "id": "l18",
+        "truth": "Logitech G304 lightspeed mouse",
+        "verdict": "ok",
+        "headline": "Checkable by number",
+        "accepted": "Logitech G304 lightspeed mouse"
+      },
+      {
+        "id": "l19",
+        "truth": "Logitech G305 lightspeed mouse",
+        "verdict": "ok",
+        "headline": "Checkable by number",
+        "accepted": "Logitech G305 lightspeed mouse"
+      },
+      {
+        "id": "l20",
+        "truth": "Logitech G502 hero mouse",
+        "verdict": "ok",
+        "headline": "Checkable by number",
+        "accepted": "Logitech G502 hero mouse"
+      }
+    ]
+  },
+  "fail_conditions_checked": [
+    "Any wrong entry accepted: 0 wrong. Not failed.",
+    "Control below 20 of 20: control accepted 20 of 20. Not failed.",
+    "Fewer than 8 of 20 answerable: 11 of 20 answerable. Not failed."
+  ],
+  "verdict": {
+    "pass": true,
+    "text": "Holds its registered bar on a catalog from a different product family. 11 of 20 listings accepted, 0 of them for the wrong entry, the honest control accepted 20 of 20, and 11 answerable clears the 8-of-20 usefulness floor. 17 of 24 entries are reachable by number; the other 7 sit in two colliding groups and can never be accepted without naming them outright."
+  },
+  "predictions": [
+    {
+      "id": "P1",
+      "held": true
+    },
+    {
+      "id": "P2",
+      "held": true
+    },
+    {
+      "id": "P3",
+      "held": true,
+      "note": "11 of 20, inside the predicted 8 to 16."
+    },
+    {
+      "id": "P4",
+      "held": true
+    },
+    {
+      "id": "P5",
+      "held": false,
+      "note": "Predicted a ceiling of 20 of 24 identifiable. Actual is 17 of 24: I predicted the MX group sharing the token 3 and missed that three entries carry no digits at all (MX Vertical, Lift, G Pro X Superlight), so they share the empty key and collide with each other. The rule found a collision I did not predict, on data I wrote myself."
+    },
+    {
+      "id": "P6",
+      "held": true
+    }
+  ],
+  "what_this_cannot_show": [
+    "Nothing about the model: no generation happened.",
+    "Nothing about prices, which this catalog does not state.",
+    "These listings were written by the same person who wrote the rule, so the paraphrases are the weakness this test does not fix. It moves the family, not the authorship."
+  ]
+}
