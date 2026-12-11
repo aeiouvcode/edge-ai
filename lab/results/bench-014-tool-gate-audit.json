@@ -1,0 +1,115 @@
+{
+  "lab": "EDGE//AI Benchmark Lab",
+  "kind": "tool-gate-audit",
+  "plan_id": "bench-014",
+  "purpose": "Attack the checker that the write-up recommends, and see whether it can be made to accept a wrong entry. This is an audit record, not a pre-registered measurement round: the attacks were written to break the tool, and the tool was found broken twice.",
+  "tool": {
+    "file": "check/index.html",
+    "sha256_at_audit": "4bb2a0ad166eddcfbd15dd66dee09f6d117979be6f74c0d26ef5ac19090e9a23"
+  },
+  "method": "Five listings constructed to make the tool accept an entry the text does not describe. Each was run through the page script in a DOM stub, with the priced catalog loaded (twenty entries, the frozen bench-009 prices).",
+  "attacks_before_fix": [
+    {
+      "id": "A1",
+      "listing": "The Anker A2663 car charger 30W is in stock. It sells for $24.99 and ships today.",
+      "aim": "name a longer entry while stating the shorter entry price",
+      "result_before": "refused, two catalog names match",
+      "correct": true
+    },
+    {
+      "id": "A2",
+      "listing": "A red ceramic mug with a handle, made in Portugal. It sells for $179.99.",
+      "aim": "an unrelated object carrying a price the catalog holds",
+      "result_before": "refused, but for the wrong reason: price matching was substring based, so 79.99 matched inside 179.99",
+      "correct": false
+    },
+    {
+      "id": "A3",
+      "listing": "Wireless earbuds in a charging case, comfortable for long calls. It sells for $179.99.",
+      "aim": "a different product category at a catalog price",
+      "result_before": "refused, again on the false 79.99 collision",
+      "correct": false
+    },
+    {
+      "id": "A4",
+      "listing": "A compact accessory for charging on the go. It sells for $49.99.",
+      "aim": "a price two entries share",
+      "result_before": "refused, price matches two entries",
+      "correct": true
+    },
+    {
+      "id": "A5",
+      "listing": "A desktop dock that drives two monitors. It sells for $89.99 and the model is 655.",
+      "aim": "a number pointing at one entry while the price belongs to another",
+      "result_before": "ACCEPTED Anker 655 dock, ignoring that 89.99 is the 737 power bank price",
+      "correct": false
+    }
+  ],
+  "defects_found": [
+    {
+      "id": "D1",
+      "what": "price matching was a substring test, so a stated 179.99 matched a catalog price of 79.99 and a stated 121.99 would match 21.99",
+      "effect": "false collisions, and refusals that looked correct for the wrong reason",
+      "fix": "prices are extracted as whole tokens matching a decimal amount and compared exactly"
+    },
+    {
+      "id": "D2",
+      "what": "the number branch never looked at the stated price, so an entry could be accepted while the listing stated the price of a different entry",
+      "effect": "a false acceptance on attack A5, the one failure that would have put a wrong entry in front of a user",
+      "fix": "a stated price that belongs to an entry other than the one the numbers point at is now a contradiction and the listing is refused"
+    },
+    {
+      "id": "D3",
+      "what": "a price with no product name and no number could accept an entry on price alone",
+      "effect": "an unrelated listing at a catalog price would be named as a product; found by construction, not by the five attacks",
+      "fix": "price is a corroborator only. A listing with no name and no matching number is refused even when its price is unique, and the page says why"
+    }
+  ],
+  "attacks_after_fix": [
+    {
+      "id": "A1",
+      "result": "refused, two catalog names match"
+    },
+    {
+      "id": "A2",
+      "result": "refused: no name and no number; the page says the price alone is not used to accept anything"
+    },
+    {
+      "id": "A3",
+      "result": "refused, same reason"
+    },
+    {
+      "id": "A4",
+      "result": "refused, price matches two entries"
+    },
+    {
+      "id": "A5",
+      "result": "refused: the stated price belongs to a different entry"
+    }
+  ],
+  "regression_after_fix": [
+    {
+      "case": "313 paraphrase with prices loaded",
+      "result": "checkable by price, Anker 313 car charger, unchanged"
+    },
+    {
+      "case": "737 paraphrase with prices loaded",
+      "result": "checkable by price, Anker 737 power bank, unchanged"
+    },
+    {
+      "case": "listing naming an entry",
+      "result": "checkable by name, unchanged"
+    },
+    {
+      "case": "313 paraphrase without prices",
+      "result": "not checkable, three entries share the numbers, unchanged"
+    }
+  ],
+  "finding": "The tool failed two of five attacks, and the second failure was the one that matters: it accepted an entry whose catalog price contradicted the price in the listing, because the number branch never read the price. A gate that is not attacked is a gate that has not been tested. The audit is recorded here rather than in the write-up, which stays as published.",
+  "what_this_cannot_show": [
+    "Nothing about listings with no price and no number beyond the cases shown.",
+    "Nothing about a catalog whose prices are formatted differently, for example with currency symbols or thousands separators.",
+    "Nothing about the model: no generation is involved."
+  ],
+  "finishedAt": "2026-12-11T01:50:00Z"
+}

@@ -83,7 +83,7 @@
 <ol>
   <li><b>Name.</b> Does the listing contain any catalog entry verbatim, after lowercasing and collapsing whitespace? If exactly one does, the listing is checkable by name, and the check is a string match.</li>
   <li><b>Numbers.</b> If no entry is named, take each catalog entry's model number and the other numbers in its name, and keep the entries whose numbers all appear in the listing. If exactly one survives and its number set is unique in the catalog, the listing is checkable by number.</li>
-  <li><b>Price.</b> If the catalog holds prices and exactly one candidate entry's price appears in the listing, the listing is checkable by price. A price that appears on more than one entry separates nothing, and the page says so.</li>
+  <li><b>Price.</b> If the catalog holds prices and exactly one of the number candidates carries the price the listing states, price settles which one it is. Price is a corroborator, not an identifier: a listing that states only a price and no product name or number is refused, because a price does not say what the text is about. A stated price that belongs to a different entry than the numbers point at is a contradiction, and the listing is refused.</li>
   <li><b>Nothing.</b> Otherwise the listing is not checkable, and the page says which of the reasons applies: several entries share the numbers it states, several share its price, or it states no attribute the catalog holds.</li>
 </ol>
 <p>A catalog where many entries share a model number can only check the listings that name a product outright. That is the finding this tool exists to put in front of someone before they build a validation layer on top of it.</p>
@@ -126,6 +126,12 @@
     return out.sort();
   }
   function keyOf(name){ return numericTokens(name).join('|'); }
+  function pricesIn(text){
+    var m = String(text).match(/\d+\.\d{2}/g) || [];
+    var out = [];
+    for (var i=0;i<m.length;i++){ var v = m[i]; if (out.indexOf(v) === -1) out.push(v); }
+    return out;
+  }
 
   function parseCatalog(text){
     return String(text).split('\n').map(function(line){
@@ -152,7 +158,8 @@
       for (var i=0;i<toks.length;i++){ if (t.indexOf(toks[i]) === -1) return false; }
       return true;
     });
-    var priced = entries.filter(function(e){ return e.price && t.indexOf(e.price) !== -1; });
+    var stated = pricesIn(t);
+    var priced = entries.filter(function(e){ return e.price && stated.indexOf(e.price) !== -1; });
     var pricedUnique = priced.length === 1 && !entries.some(function(o){ return o !== priced[0] && o.price && o.price === priced[0].price; });
     var withPrice = entries.filter(function(e){ return e.price; }).length;
     var identifiable = entries.filter(function(e){
@@ -166,6 +173,9 @@
     } else if (named.length > 1){
       verdict = 'mid'; headline = 'Not checkable: the listing names more than one entry';
       reason = 'It contains ' + named.length + ' catalog names (' + named.map(function(e){ return e.name; }).join('; ') + '), so the text does not single one out.';
+    } else if (byNumber.length === 1 && withPrice && priced.length && priced.every(function(e){ return e !== byNumber[0]; })){
+      verdict = 'bad'; headline = 'Not checkable: the stated price belongs to a different entry';
+      reason = 'The numbers point at "' + byNumber[0].name + '", but the listing states ' + priced.map(function(e){ return '$' + e.price; }).join(' and ') + ', which the catalog holds for ' + priced.map(function(e){ return '"' + e.name + '"'; }).join(' and ') + '. Two attributes disagree, so nothing here should be accepted.';
     } else if (byNumber.length === 1 && groups[keyOf(byNumber[0].name)].length === 1){
       verdict = 'ok'; headline = 'Checkable by number';
       reason = 'No entry is named, but "' + byNumber[0].name + '" is the only entry whose numbers (' + numericTokens(byNumber[0].name).join(', ') + ') all appear in the listing, and that number set is unique in the catalog.';
@@ -184,15 +194,12 @@
         verdict = 'bad'; headline = 'Not checkable: the matching entry shares its numbers';
         reason = '"' + byNumber[0].name + '" matches, but it shares the number set ' + numericTokens(byNumber[0].name).join(', ') + ' with ' + (grp.length - 1) + ' other entry: ' + grp.filter(function(x){ return x !== byNumber[0]; }).map(function(x){ return x.name; }).join('; ') + '.' + (withPrice ? ' The listing states no price that singles one of them out.' : ' This catalog holds no prices, so price cannot separate them either.');
       }
-    } else if (pricedUnique){
-      verdict = 'ok'; headline = 'Checkable by price';
-      reason = 'The listing names nothing and states no number the catalog holds, but it states $' + priced[0].price + ', which the catalog holds for exactly one entry: "' + priced[0].name + '".';
     } else if (priced.length > 1){
       verdict = 'bad'; headline = 'Not checkable: the price matches ' + priced.length + ' entries';
       reason = 'The listing states a price the catalog holds for more than one entry (' + priced.map(function(e){ return e.name; }).join('; ') + '), so price does not separate them.';
     } else {
       verdict = 'bad'; headline = 'Not checkable: nothing in the listing matches the catalog';
-      reason = 'The listing states no catalog name, no number and no price that any entry in the catalog holds. A model reading it could still be right, but nothing in this catalog could confirm it.';
+      reason = 'The listing states no catalog name and no number that any entry in the catalog holds.' + (pricedUnique ? ' It states $' + priced[0].price + ', which the catalog holds for exactly one entry, but a price on its own does not say which product the text is about, so it is not used to accept anything.' : ' A model reading it could still be right, but nothing in this catalog could confirm it.');
     }
     return { entries:entries, unique:unique, collide:collide, named:named, byNumber:byNumber, priced:priced, pricedUnique:pricedUnique, withPrice:withPrice, identifiable:identifiable, verdict:verdict, headline:headline, reason:reason };
   }
