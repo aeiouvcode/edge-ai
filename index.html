@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#191512">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=(), interest-cohort=()">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-lbW7eKOq9w7emkbvMlFToMEyNSByzZKZlp2w+q8jdts=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-KZrzVM8Kotc+40xlCm+UV8G8a6CGhv4skWkQkgfNrq4=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -756,7 +756,7 @@ function renderProbe(p){
   const gpuOk=p.webgpu, ram=p.mem;
   let big, sub, cls;
   if(gpuOk && (ram==null||ram>=4)){ cls='GPU CLASS'; big='This device runs chat models on its GPU.';
-    sub='WebGPU is live. Models up to ~1.5B parameters will feel usable; the small ones will feel instant. After download, everything works offline.'; }
+    sub='WebGPU is live, so models up to ~1.5B parameters should fit. How fast they run here is not known until one runs - the lab series has no phone rate for any of them. After download, everything works offline.'; }
   else if(gpuOk){ cls='GPU CLASS (TIGHT)'; big='GPU path works, memory is the ceiling.';
     sub='WebGPU is live but this device reports little RAM. Stay at 360M and below.'; }
   else { cls='CPU CLASS'; big='No GPU path - small models, patience required.';
@@ -809,10 +809,10 @@ window.addEventListener('online',renderHealth);window.addEventListener('offline'
 /* ---------- catalog ---------- */
 const CATALOG=[
  {group:'Chat - small language models', items:[
-  {id:'chat135', task:'chat', name:'SmolLM2 135M Instruct', repo:'onnx-community/SmolLM2-135M-Instruct-ONNX', params:'135M', size:'~180 MB', tier:1, blurb:'The sprinter. Answers in seconds even on modest phones. Expect simple, sometimes shaky reasoning.'},
-  {id:'chat360', task:'chat', name:'SmolLM2 360M Instruct', repo:'onnx-community/SmolLM2-360M-Instruct-ONNX', params:'360M', size:'~390 MB', tier:2, rec:true, blurb:'Best phone balance. Noticeably sharper than 135M for double the download.'},
+  {id:'chat135', task:'chat', name:'SmolLM2 135M Instruct', repo:'onnx-community/SmolLM2-135M-Instruct-ONNX', params:'135M', size:'~180 MB', tier:1, blurb:'Smallest on the shelf. Expect simple, sometimes shaky reasoning. No phone has been timed on this model, so the page makes no promise about pace.'},
+  {id:'chat360', task:'chat', name:'SmolLM2 360M Instruct', repo:'onnx-community/SmolLM2-360M-Instruct-ONNX', params:'360M', size:'~390 MB', tier:2, rec:true, blurb:'Double the download of 135M. Sharper is the expectation, not a measurement - no quality evaluation exists for either chat model.'},
   {id:'chatq05', task:'chat', name:'Qwen2.5 0.5B Instruct', repo:'onnx-community/Qwen2.5-0.5B-Instruct', params:'0.5B', size:'~790 MB', tier:3, blurb:'A real jump in instruction-following. No rate has been measured for this size yet, and in the one environment where both paths were timed the GPU path ran 27x slower than the CPU path (bench-018) - so neither path is safe to assume.'},
-  {id:'chatq15', task:'chat', name:'Qwen2.5 1.5B Instruct', repo:'onnx-community/Qwen2.5-1.5B-Instruct', params:'1.5B', size:'~2 GB', tier:4, blurb:'Strongest brain on this shelf. Big phones and laptops with WebGPU only - honest warning.'},
+  {id:'chatq15', task:'chat', name:'Qwen2.5 1.5B Instruct', repo:'onnx-community/Qwen2.5-1.5B-Instruct', params:'1.5B', size:'~2 GB', tier:4, blurb:'Biggest brain on the shelf. Big phones and laptops with a GPU path. No rate measured for this size.'},
  ]},
  {group:'Speech to text', items:[
   {id:'asrtiny', task:'asr', name:'Whisper tiny', repo:'onnx-community/whisper-tiny', params:'39M', size:'~120 MB', tier:1, blurb:'Multilingual. Fast enough everywhere, including CPU fallback.'},
@@ -844,7 +844,7 @@ function fitFor(tier){
   if(tier===2) return ['slow','slow'];
   return ['risky','risky'];
 }
-const FITTXT={smooth:'runs smoothly here',ok:'runs here',slow:'slow on this device',risky:'won\'t fit well'};
+const FITTXT={smooth:'GPU path, fits',ok:'GPU path, tight RAM',slow:'GPU path, slow fit',risky:'no GPU - CPU only'};
 function fitAll(){
   $$('.card[data-mid]').forEach(c=>{
     const m=findModel(c.dataset.mid); if(!m)return;
@@ -1607,7 +1607,7 @@ function renderTruth(p){
   const rows=[];
   const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent);
   const isAndroid=/Android/.test(navigator.userAgent);
-  if(p.webgpu) rows.push({you:true, sit:'This device, right now', eng:'WebGPU', real:'Everything on the shelf runs. Chat models up to ~1.5B feel usable; small ones feel instant.'});
+  if(p.webgpu) rows.push({you:true, sit:'This device, right now', eng:'WebGPU', real:'Everything on the shelf runs. Chat models up to ~1.5B should fit; how fast is unmeasured here.'});
   else rows.push({you:true, sit:'This device, right now', eng:'WASM CPU', real:'Everything except big chat and fast TTS works. Chat runs but slowly - use 135M or 360M.'});
   rows.push({sit:'Android, Chrome 121+', eng:'WebGPU', real:'Full shelf. This is the reference platform for phone edge AI.'});
   rows.push({sit:'iPhone, iOS 26+ Safari', eng:'WebGPU', real:'GPU path exists at last. Small and mid chat models run; thermals decide sustained speed.'});
