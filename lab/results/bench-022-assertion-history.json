@@ -1,0 +1,25 @@
+{
+  "plan_id": "bench-022",
+  "kind": "assertion-history-and-load-variance",
+  "ran_at": "2026-12-11T18:00:00Z",
+  "why": "bench-021 left two things owed: what the q4-only assertion was defending, and a decomposition of the cold load. One of the two is answered here and the other is not, and both are stated as they stand.",
+  "assertion_history": {
+    "where": "chat-worker.js, immediately above the dtype default",
+    "what_it_says": "'q4 is the default on WebGPU. q4f16 (fp16 math) is opt-in only: on some phone GPUs (garbage output reported on a Pixel 6 with Mali-G78; cause not confirmed on device) it loads fine but returns garbage tokens.'",
+    "when_introduced": "commit 2fac499, 'Chat: default WebGPU dtype q4, post-load output sanity probe with q4/wasm fallback'",
+    "what_else_that_commit_did": "added sanityProbe() and a fallback chain: on WebGPU it tries the requested dtype, checks the output, and falls back to q4 then to WASM if the check fails",
+    "significance": "The assertion was not a preference. It encodes a reported device failure - garbage tokens on a Pixel 6 with a Mali-G78 - whose cause was never confirmed on the device. bench-021's answer diff, where q4 said blue and q4f16 said orange and added an invented sentence, is consistent with that report without proving it."
+  },
+  "load_decomposition": {
+    "status": "NOT MEASURED THIS RUN",
+    "what_happened": "I started a cold load with a 700ms trace recorder on the model card and the session went wrong: the card reached a compile phase at 250.6s and then went back to downloading, so the trace contains two overlapping attempts and no clean download/compile boundary. The 910 transitions recorded are one attempt plus a restart, not one load.",
+    "the_number_that_did_survive": "Bandwidth in this session was about 0.3 MB/s against 2.7 MB/s in the bench-019 session - a ninefold difference between two sessions on the same machine, same model, same origin.",
+    "consequence": "A cold load cannot be attributed to compile or to download from a single session, because the download term itself moves by 9x between sessions. bench-019's split (about 65s download, about 20s compile at 2.7 MB/s) is one sample of a highly variable term, not a decomposition."
+  },
+  "what_this_means_for_the_next_unit": "The decomposition needs the download held constant or removed - serve the weights from a local cache with the network blocked, so only compile and warm-up remain - otherwise the measurement is mostly a measurement of the cloud browser's bandwidth on that day.",
+  "what_this_cannot_show": [
+    "Nothing about compile cost in isolation.",
+    "Nothing about a phone.",
+    "Nothing that closes bench-021's answer diff."
+  ]
+}
