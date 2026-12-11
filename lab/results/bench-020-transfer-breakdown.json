@@ -1,0 +1,62 @@
+{
+  "plan_id": "bench-020",
+  "kind": "transfer-breakdown",
+  "ran_at": "2026-12-11T17:34:00Z",
+  "why": "bench-019 showed three quarters of the cold-load wait is the network, so the lever is bytes. This unit asks which bytes: runtime or weights, and whether the quantisation the page loads is the smallest available.",
+  "environment": "Sizes from the Hugging Face API for the model repository (blobs=true) and from the vendored runtime files in this repository, 2026-12-11. No generation involved; this is a size accounting, not a timing run.",
+  "model_repo": "onnx-community/SmolLM2-135M-Instruct-ONNX",
+  "model_download": {
+    "total_reported_by_page": "175.6 MB",
+    "files": [
+      {
+        "name": "onnx/model_q4.onnx",
+        "MB": 172.22
+      },
+      {
+        "name": "tokenizer.json",
+        "MB": 3.36
+      },
+      {
+        "name": "vocab.json",
+        "MB": 0.76
+      },
+      {
+        "name": "merges.txt",
+        "MB": 0.44
+      },
+      {
+        "name": "configs",
+        "MB": "~0.01"
+      }
+    ],
+    "weights_share": "about 98 percent of the download is the q4 weights file"
+  },
+  "runtime_download": {
+    "served_from_this_origin": true,
+    "files": [
+      {
+        "name": "transformers.min.js.gz",
+        "MB": 0.16,
+        "note": "582 KB decompressed, SHA-384 pinned"
+      },
+      {
+        "name": "ort-wasm-simd-threaded.wasm",
+        "MB": 13.6
+      },
+      {
+        "name": "ort glue .mjs",
+        "MB": 0.02
+      }
+    ],
+    "total_MB": 13.78,
+    "share_of_first_visit": "about 7 percent of a first visit's 189 MB, and zero on any later visit because the service worker caches it"
+  },
+  "lever_found": "The quantisation the page loads is not the smallest one published for this model. Same repository, same model: model_q4f16.onnx is 111.83 MB against model_q4.onnx at 172.22 MB - 60 MB smaller, a 35 percent cut in the dominant file. Also published: uint8, int8 and quantized at 129.37 MB each.",
+  "why_the_page_uses_q4": "It is a deliberate choice, not an oversight: the surface check in this repository asserts the default WebGPU dtype must be q4 and must not be q4f16. That assertion exists for a reason I did not write and cannot evaluate from the record, so this unit reports the size difference and does not recommend a switch.",
+  "what_this_cannot_show": [
+    "Nothing about speed or quality of q4f16 - it was not run here, and a smaller file that is slower or worse would be no improvement.",
+    "Nothing about a phone's bandwidth.",
+    "Nothing about other models: these sizes are this repository's."
+  ],
+  "consequence": "If the load number is worth attacking, the biggest single byte is the weights file and the quantisation is the choice that sets it. The honest next unit is not a smaller runtime - the runtime is 13.8 MB once and cached - it is measuring q4f16 on the same protocol before touching anything."
+}
