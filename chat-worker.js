@@ -8,7 +8,7 @@ const errorText = e => String(e?.message || e || 'Unknown engine error').slice(0
 async function loadRuntime() {
   if (runtime) return runtime;
   const response = await fetch(ENGINE_GZ_URL, {credentials: 'omit', cache: 'force-cache'});
-  if (!response.ok) throw new Error('Engine download failed (' + response.status + ')');
+  if (!response.ok) throw new Error('Engine file missing on this site (HTTP ' + response.status + '): the page and this worker must load the same vendored engine');
   if (typeof DecompressionStream !== 'function') throw new Error('Engine unavailable: this browser has no DecompressionStream');
   const bytes = await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   const hash = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-384', bytes))));

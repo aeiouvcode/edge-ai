@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#191512">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=(), interest-cohort=()">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-2w8ZubxEX5qQ4ktF9pJF3c/c0w3gbKU1OaqFjs6DTDM=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-MKOU71LHWjEP1UF8u3tG706fdeq69sS7Ien+HaHhzKU=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -626,6 +626,7 @@ function esc(s){ return s.replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&g
 function fmtBytes(b){ if(b==null)return'?'; const u=['B','KB','MB','GB']; let i=0; while(b>=1024&&i<3){b/=1024;i++;} return b.toFixed(i?1:0)+' '+u[i]; }
 function humanError(e, where='task'){
   const m=(e&&e.message||e||'').toString();
+  if(/engine file missing|http 40[34]|\b404\b/i.test(m)) return 'The engine file is missing on this site, so the model cannot start. That is a fault in this deployment, not in your connection. Nothing was downloaded and nothing was lost.';
   if(/dynamically imported module|blob:|no available backend/i.test(m)) return 'The fast GPU engine could not start in this browser. EDGE//AI will use the slower CPU engine instead. Close other heavy tabs, then retry.';
   if(/failed to fetch|networkerror|load failed|fetch/i.test(m)) return 'The download was interrupted before the model was ready. Check the connection, keep this tab open, then retry. Finished files stay cached.';
   if(/out of memory|memory|allocation|buffer/i.test(m)) return 'This model does not fit in the memory available to this tab. Unload the current model or choose a smaller one.';
