@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#191512">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=(), interest-cohort=()">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-EaHRruPKIzUaZM2xwuNyoVIJ2AQJxXb9IdliwjRV1UM=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-Z8OYI3qcfeso8fxmfBnq7E4sVok2b0SUYw1DgdYTTwY=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -300,7 +300,7 @@ details.cloakbox>summary::after{content:'+';font-family:var(--mono);color:var(--
       <p>Every model here downloads once from Hugging Face into your browser cache, then runs entirely on this device. Sizes are honest - a big download on hotel wifi is a commitment.</p>
     </div>
     <div id="warm" class="card" style="display:none;margin:0 0 14px">
-      <div class="label">FIRST VISIT</div>
+      <div class="label" id="warmlabel">FIRST VISIT</div>
       <div id="warmtext" style="margin:6px 0 10px"></div>
       <div class="pbar" id="warmbar" style="display:none"><i></i></div>
       <div id="warmpct" class="pct" style="display:none"></div>
@@ -844,7 +844,7 @@ function fitFor(tier){
   if(tier===2) return ['slow','slow'];
   return ['risky','risky'];
 }
-const FITTXT={smooth:'smooth here',ok:'works here',slow:'slow here',risky:'won\'t fit well'};
+const FITTXT={smooth:'runs smoothly here',ok:'runs here',slow:'slow on this device',risky:'won\'t fit well'};
 function fitAll(){
   $$('.card[data-mid]').forEach(c=>{
     const m=findModel(c.dataset.mid); if(!m)return;
@@ -1008,7 +1008,8 @@ function warmUI(state){
   const m=findModel(WARM_MODEL);
   box.style.display='block';
   if(state==='cached'){
-    text.innerHTML='<b>'+esc(m.name)+'</b> is already downloaded on this device. It is ready in about five seconds.';
+    $('#warmlabel').textContent='READY';
+    text.innerHTML='<b>'+esc(m.name)+'</b> is already downloaded on this device, so it starts immediately - no download, nothing to set up.';
     go.style.display='none'; later.textContent='Dismiss';
     later.onclick=()=>{ box.style.display='none'; };
     return;
