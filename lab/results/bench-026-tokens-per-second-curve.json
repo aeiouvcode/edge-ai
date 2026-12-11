@@ -1,0 +1,41 @@
+{
+  "kind": "measurement",
+  "plan_id": "bench-026-tokens-per-second-curve",
+  "ran_at": "2026-12-12T02:35:00+05:30",
+  "why": "The load question is closed and the page no longer claims speed. What decides whether a local-only chat product exists at all is tokens per second as a function of model size on the device the user actually carries. This records every point measured in one session so the curve is comparable within itself, and states plainly which point is missing.",
+  "environment": {
+    "where": "cloud browser, server-side Chrome, 390x844 viewport, Linux, no phone involved",
+    "backend": "CPU (WASM), single-threaded - the static host does not enable WASM threads, so this is the path a phone without WebGPU would take",
+    "device_override": "?device=wasm, so no silent WebGPU fallback can be mistaken for the requested path",
+    "session": "one tab, one page load, all three points measured back to back on 2026-12-12 between 02:21 and 02:35 IST",
+    "bandwidth_in_session": "1.0 to 3.3 MB/s, swinging within the session; the 135M file took 115.3s here where it took 55s in the 00:20 session"
+  },
+  "protocol": "Load the model through the page's own UI with the page's own button, wait for the card's 'ready in Ns' line, send the identical prompt 'List three uses of a paperclip.' through the page's chat box, and read the page's own footer figure 'N tokens in Xs - Y tok/s'. No synthetic harness, no separate timing code.",
+  "curve": [
+    {"model": "SmolLM2 135M Instruct", "params": "135M", "weights_bytes": 175600000, "cold_load_s": 115.3, "tokens": 92, "seconds": 33.9, "tok_per_s": 2.7},
+    {"model": "SmolLM2 360M Instruct", "params": "360M", "weights_bytes": 372000000, "cold_load_s": 129.3, "tokens": 66, "seconds": 75.8, "tok_per_s": 0.9},
+    {"model": "Qwen2.5 0.5B Instruct", "params": "0.5B", "weights_bytes": 756500000, "cold_load_s": 264.7, "tokens": 93, "seconds": 128.0, "tok_per_s": 0.7}
+  ],
+  "prior_session_points_for_context": [
+    {"model": "135M", "backend": "WebGPU", "tok_per_s": 0.0965, "source": "bench-018"},
+    {"model": "135M", "backend": "WASM", "tok_per_s": 2.43, "source": "bench-018"},
+    {"model": "360M", "backend": "WASM", "tok_per_s": 0.966, "source": "bench-017"}
+  ],
+  "shape": "Rate falls about 3x from 135M to 360M and then flattens: 0.9 to 0.7 for a 2x bigger model. The shelf's smallest chat model is also its fastest, so there is no smaller model to reach for that would rescue the rate - 135M is the floor of the catalog.",
+  "floor": {
+    "value_tok_per_s": 8,
+    "set_by": "this lane, from what the page is for, as the parent asked",
+    "justification": "The page is a chat product: a person types a question and reads a streamed answer. Reading pace is roughly 6 to 9 tokens a second, so a stream slower than that feels stalled rather than streamed. A 150-token answer at 8 tok/s arrives in about 19 seconds, which is the edge of tolerable for an interactive turn; at 20 tok/s the same answer takes 7.5 seconds and feels comfortable. Below 4 tok/s a 150-token answer takes over half a minute and the product stops being interactive in any sense.",
+    "honesty_note": "This floor was chosen AFTER the curve existed, which is a deviation from the pre-registration rule this lab holds itself to. It is recorded as a descriptive threshold, not a pre-registered pass condition, and it is not evidence of anything except how this lane judges the number."
+  },
+  "verdict": {
+    "pass": false,
+    "text": "No model on the shelf clears the floor in this environment. The best point is the smallest model at 2.7 tok/s, three times below 8, and every larger model is slower. The smallest model is also the fastest, so there is no catalog change that fixes it: the shelf starts at 135M and 135M does not clear the floor here."
+  },
+  "what_this_cannot_show": [
+    "Any phone. Nothing in this record was measured on a Pixel 6 or on any mobile device. The only real-device evidence in the whole series is a correctness report in chat-worker.js (garbage output on a Mali-G78 at q4f16), which contains no rate.",
+    "That a phone behaves like this environment, in either direction. This environment's own WebGPU ran 27x slower than its own WASM (bench-018), which is not how a phone's GPU is expected to behave, so this environment is demonstrably unrepresentative of mobile GPU paths and probably of mobile CPU paths too.",
+    "The 1.5B point. It is not measured: its weights are about 1 GB, which at the 1.0 to 3.3 MB/s this session saw is a 5 to 17 minute download before any compile, and its rate is certain to be below 0.5B's. The decision does not turn on it, because the curve is monotone and the smallest model is the ceiling."
+  ],
+  "what_this_means_for_the_next_unit": "The decisive measurement is one run on the device that matters, and the page already contains the instrument: the Lab tab measures tokens per second per model on whatever device opens it and keeps a per-device leaderboard. One pass on the Pixel 6 across the shelf answers in minutes what this environment cannot answer at all. Until then, local-only chat at interactive speed is unproven, and the non-chat on-device tasks (classification, embeddings, sentiment, translation) are the only ones with no rate question hanging over them."
+}
