@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#191512">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=(), interest-cohort=()">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-KZrzVM8Kotc+40xlCm+UV8G8a6CGhv4skWkQkgfNrq4=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-Uqz273ztsVFXdjPPE5N02kahHVE3lDAdoEdpVwd+nQI=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -871,6 +871,13 @@ function renderCatalog(){
 }
 
 /* ---------- engine loader ---------- */
+/* Cross-origin isolation arrives with the service worker, so the very first document of a
+   visit is not isolated and the WASM runtime silently runs single-threaded. Reload once, after
+   the worker controls the page, so inference gets SharedArrayBuffer. Guarded so a browser that
+   never becomes isolated cannot loop. */
+if(!self.crossOriginIsolated && !sessionStorage.getItem('coiReloaded') && 'serviceWorker' in navigator){
+  navigator.serviceWorker.ready.then(()=>{ if(!self.crossOriginIsolated){ sessionStorage.setItem('coiReloaded','1'); location.reload(); } }).catch(()=>{});
+}
 const DEVICE_OVERRIDE=(new URLSearchParams(location.search).get('device')||'').toLowerCase();
 const DTYPE_OVERRIDE=(new URLSearchParams(location.search).get('dtype')||'').toLowerCase();
 function devPick(){ if(DEVICE_OVERRIDE==='wasm'||DEVICE_OVERRIDE==='webgpu') return DEVICE_OVERRIDE; return (S.probe&&S.probe.webgpu)?'webgpu':'wasm'; }

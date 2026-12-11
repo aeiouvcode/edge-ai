@@ -15,8 +15,18 @@ self.addEventListener('fetch', e => {
     // Navigations/index are network-first so fixes are not trapped behind a stale shell.
     // Offline falls back to the last verified shell.
     if (e.request.mode === 'navigate' || /\/index\.html$/.test(url.pathname)) {
+      /* GitHub Pages cannot send COOP/COEP. Without them the document is not cross-origin
+         isolated, SharedArrayBuffer is unavailable, and the WASM runtime runs single-threaded -
+         the page's own probe reported "WASM THREADS: no (static host)" while the lab page, which
+         does patch these headers, ran multithreaded configs. Same trick as lab/sw.js. */
+      const withCOI = res => { try {
+        const h = new Headers(res.headers);
+        h.set('Cross-Origin-Opener-Policy', 'same-origin');
+        h.set('Cross-Origin-Embedder-Policy', 'credentialless');
+        return new Response(res.body, {status: res.status, statusText: res.statusText, headers: h});
+      } catch(_) { return res; } };
       e.respondWith(fetch(e.request).then(res => {
-        if (res.ok && (url.pathname.endsWith('/edge-ai/') || url.pathname.endsWith('/edge-ai/index.html'))) {const copy=res.clone(); caches.open(SHELL).then(c=>c.put('./index.html',copy));} return res;
+        if (res.ok && (url.pathname.endsWith('/edge-ai/') || url.pathname.endsWith('/edge-ai/index.html'))) {const copy=res.clone(); caches.open(SHELL).then(c=>c.put('./index.html',copy));} return withCOI(res);
       }).catch(()=>{const path=url.pathname;return path.endsWith('/edge-ai/')||path.endsWith('/edge-ai/index.html')?caches.match('./index.html'):caches.match('./404.html');}));
     } else {
       e.respondWith(caches.match(e.request).then(hit=>hit||fetch(e.request).then(res=>{const copy=res.clone();caches.open(SHELL).then(c=>c.put(e.request,copy));return res;})));
