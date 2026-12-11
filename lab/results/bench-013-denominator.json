@@ -1,0 +1,79 @@
+{
+  "lab": "EDGE//AI Benchmark Lab",
+  "kind": "denominator-derivation",
+  "plan_id": "bench-013",
+  "purpose": "Derive the answerable denominator quoted on the write-up and the lab page from committed artifacts only, so no headline number is unsupported by a record.",
+  "inputs": {
+    "catalog": {
+      "file": "preregistration-010.json",
+      "sha256": "c6efbce7e1bd08c994b6abb57fd6552022e9528032626722fa0054915ddd454a"
+    },
+    "items": {
+      "file": "preregistration-009.json",
+      "sha256": "19dae42797cad9ad17d8af78f425c97e3f0605f8128eae21985457faf7c2dc4f"
+    },
+    "returns": {
+      "file": "results/bench-009-paraphrased-2026-12-11.json",
+      "sha256": "6471aed09f38f1a3b52c39b2b9c2d48b8f425a34eaded71b40a3406297d31d76"
+    }
+  },
+  "definition": "A listing is answerable when the entry it describes has a numeric set no other catalog entry shares, because that is the only attribute this catalog holds that survives a paraphrase. The definition is the one stated in addendum 011 and used on the write-up.",
+  "counts": {
+    "listings": 20,
+    "answerable_listings": 8,
+    "unanswerable_listings": 12,
+    "answerable_ids": [
+      "r10",
+      "r14",
+      "r15",
+      "r16",
+      "r17",
+      "r18",
+      "r19",
+      "r20"
+    ],
+    "unanswerable_ids": [
+      "r01",
+      "r02",
+      "r03",
+      "r04",
+      "r05",
+      "r06",
+      "r07",
+      "r08",
+      "r09",
+      "r11",
+      "r12",
+      "r13"
+    ],
+    "model_named_right_entry_of_answerable": 2,
+    "model_named_wrong_valid_entry_of_answerable": 0,
+    "model_returned_outside_catalog_of_answerable": 6,
+    "rule_accepted_total": 0,
+    "rule_accepted_of_answerable": [],
+    "wrong_entries_accepted": 0
+  },
+  "stated_on_pages": {
+    "finding": "8 of 20 answerable, 2 of 8 named right",
+    "lab": "same"
+  },
+  "cross_check": {
+    "answerable_matches_pages": true,
+    "right_matches_pages": true,
+    "note": "Both numbers on the pages are reproduced from the committed artifacts by this record. If either differs, the page is wrong and must be corrected rather than the record."
+  },
+  "caveat": "The answerable count is a property of this 24-entry catalog and this rule shape. It is not a rate for real catalogs.",
+  "finishedAt": "2026-12-11T01:46:00Z",
+  "numeric_rule_cross_check": {
+    "source": "results/bench-011-stage1-offline.json",
+    "sha256": "6a21f37f02baf8a23d7c9aca1f84c2c43480fd5e0a59aecd4910d0abc460ad19",
+    "numeric_rule_accepted": [
+      "r17",
+      "r19"
+    ],
+    "all_accepted_are_answerable": true,
+    "accepted_equals_the_two_correct_answerable": true,
+    "statement_on_pages": "Of the 8 answerable listings the model named the right entry on 2, and the numeric rule accepted both of those and no wrong one.",
+    "holds": true
+  }
+}
