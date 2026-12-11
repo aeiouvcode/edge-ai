@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#191512">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=(), interest-cohort=()">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-Z8OYI3qcfeso8fxmfBnq7E4sVok2b0SUYw1DgdYTTwY=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-2c72KKxrjkPFFpNQbhTUW0IGnRXZd8rR82kzRFuB6zQ=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -1014,7 +1014,7 @@ function warmUI(state){
     later.onclick=()=>{ box.style.display='none'; };
     return;
   }
-  text.innerHTML='<b>'+esc(m.name)+'</b> is '+esc(m.size)+'. It downloads once, into this browser, and then it is instant - about five seconds every time after. Nothing about it leaves your device.';
+  text.innerHTML='<b>'+esc(m.name)+'</b> is '+esc(m.size)+'. It downloads once, into this browser, and after that it opens instantly - no download, nothing to set up again. Nothing about it leaves your device.';
   go.onclick=()=>startWarm();
   later.onclick=()=>{ box.style.display='none'; toast('Nothing downloaded. The model is on the shelf when you want it.',4000); };
   const conn=navigator.connection||{};
@@ -1032,6 +1032,7 @@ async function startWarm(){
   try{
     await loadModel(WARM_MODEL);
     clearInterval(iv);
+    $('#warmlabel').textContent='READY';
     text.textContent='Downloaded. It is instant from now on.';
     setTimeout(()=>{ box.style.display='none'; },6000);
   }catch(e){
