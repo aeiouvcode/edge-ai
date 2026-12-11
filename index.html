@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#191512">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=(), interest-cohort=()">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-KD0sRGn4AQdPcsPBS5f7tMegEBpHHXXeLRgsc07wpUQ=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-lbW7eKOq9w7emkbvMlFToMEyNSByzZKZlp2w+q8jdts=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -811,7 +811,7 @@ const CATALOG=[
  {group:'Chat - small language models', items:[
   {id:'chat135', task:'chat', name:'SmolLM2 135M Instruct', repo:'onnx-community/SmolLM2-135M-Instruct-ONNX', params:'135M', size:'~180 MB', tier:1, blurb:'The sprinter. Answers in seconds even on modest phones. Expect simple, sometimes shaky reasoning.'},
   {id:'chat360', task:'chat', name:'SmolLM2 360M Instruct', repo:'onnx-community/SmolLM2-360M-Instruct-ONNX', params:'360M', size:'~390 MB', tier:2, rec:true, blurb:'Best phone balance. Noticeably sharper than 135M for double the download.'},
-  {id:'chatq05', task:'chat', name:'Qwen2.5 0.5B Instruct', repo:'onnx-community/Qwen2.5-0.5B-Instruct', params:'0.5B', size:'~790 MB', tier:3, blurb:'A real jump in instruction-following. Fine on WebGPU, slow on CPU fallback.'},
+  {id:'chatq05', task:'chat', name:'Qwen2.5 0.5B Instruct', repo:'onnx-community/Qwen2.5-0.5B-Instruct', params:'0.5B', size:'~790 MB', tier:3, blurb:'A real jump in instruction-following. No rate has been measured for this size yet, and in the one environment where both paths were timed the GPU path ran 27x slower than the CPU path (bench-018) - so neither path is safe to assume.'},
   {id:'chatq15', task:'chat', name:'Qwen2.5 1.5B Instruct', repo:'onnx-community/Qwen2.5-1.5B-Instruct', params:'1.5B', size:'~2 GB', tier:4, blurb:'Strongest brain on this shelf. Big phones and laptops with WebGPU only - honest warning.'},
  ]},
  {group:'Speech to text', items:[
