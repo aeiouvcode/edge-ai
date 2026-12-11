@@ -1,0 +1,65 @@
+{
+  "plan_id": "bench-016",
+  "kind": "engine-latency",
+  "addendum": "preregistration-016.json",
+  "addendum_sha256": "b55379af70f6fbfe3eb83702ff120685ddb90c363938b931f4507f2c6e918372",
+  "addendum_committed_before_run": "f9a2e0d, committed before the model produced a token in this session.",
+  "ran_at": "2026-12-11T16:50:00Z",
+  "environment": {
+    "browser": "cloud browser, server-side Chrome, 390x844 viewport, config-c profile",
+    "backend": "WebGPU, as chosen by the page (reported by the page as 'on GPU (WebGPU)')",
+    "engine": "transformers.js 4.3.0, vendored on the origin, SHA-384 pinned, loaded through the page's own engine loader",
+    "model": "SmolLM2-135M-Instruct-ONNX, q4 ONNX, loaded through the page's Models tab, ready in 92.8s on a cold cache in this session",
+    "date": "2026-12-11"
+  },
+  "method": {
+    "prompts": [
+      "Name the three primary colours in one short sentence.",
+      "Write one sentence about why a local model keeps data private."
+    ],
+    "sample_count": 2,
+    "sampling": "temperature 0 and max new tokens 32, set through the page's own sliders before the first run",
+    "metric_definition": "output tokens per second as the page reports it: the count of streamed tokens divided by the page's own wall time from first token to last",
+    "how_read": "copied verbatim from the transcript footer the page renders under each reply"
+  },
+  "runs": [
+    {
+      "prompt": 1,
+      "tokens": 18,
+      "seconds": 201.4,
+      "tokens_per_second": 0.0894,
+      "footer": "18 tokens in 201.4s - 0.1 tok/s on GPU",
+      "note": "stopped at 18 tokens, before the 32-token cap, so the model emitted its end token"
+    },
+    {
+      "prompt": 2,
+      "tokens": 22,
+      "seconds": 207.6,
+      "tokens_per_second": 0.106,
+      "footer": "22 tokens in 207.6s - 0.1 tok/s on GPU",
+      "note": "stopped at 22 tokens, before the cap"
+    }
+  ],
+  "result": {
+    "mean_tokens_per_second": 0.098,
+    "individual": [
+      "0.0894",
+      "0.1060"
+    ],
+    "spread_ratio": "1.19x between runs",
+    "seconds_per_token": "9.4s to 11.2s",
+    "tokens_total": 40,
+    "seconds_total": 409.0
+  },
+  "verdict": {
+    "pass": true,
+    "text": "Holds its registered bar. Both runs completed and the page reported a tokens/second value for each; the two values differ by 1.19x, inside the 2x stability bar fixed in the addendum. The number is 0.098 tokens per second, mean of 0.0894 and 0.1060, or about 9.4 to 11.2 seconds per token, on a 135M-parameter model on the WebGPU backend of a server-side Chrome."
+  },
+  "second_engine": "WebLLM is not in this repository - it lives in the dual-engine build delivered separately - so this table has one engine column. The column is named and left empty on purpose rather than omitted, because a comparison table with a missing column is a fact about the build and a table that silently has one column is not.",
+  "what_this_cannot_show": [
+    "Nothing about a phone or any real device. This is one shared server-side browser on one date, and its WebGPU is not a phone GPU.",
+    "Nothing about quality: two prompts is a latency measurement, not an accuracy one.",
+    "Nothing about the second engine, for the reason above.",
+    "Nothing about a warm session. The model had to be downloaded and compiled in this session (92.8s to ready), which is stated because a warm start would have changed the load time, though not the per-token rate."
+  ]
+}
