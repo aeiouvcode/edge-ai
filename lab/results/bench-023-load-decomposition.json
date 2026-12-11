@@ -1,0 +1,29 @@
+{
+  "plan_id": "bench-023",
+  "kind": "load-decomposition-within-session",
+  "ran_at": "2026-12-11T18:05:00Z",
+  "why": "bench-022 could not decompose the cold load because the download term moved 9x between sessions. This unit holds the session fixed: the same page, the same model, the same dtype, loaded cold and then loaded again warm in the same tab after UNLOAD. The difference between the two is the compile, parse and warm-up term, measured directly rather than inferred.",
+  "environment": "Cloud browser, server-side Chrome, 390x844, ?device=wasm, transformers-cache cleared at the start of the session, 2026-12-11. Not a phone.",
+  "model": "SmolLM2-135M-Instruct-ONNX q4, 175.6 MB of weights",
+  "measurement": {
+    "cold_load": "ready in 187.2s on CPU (WASM) - weights downloaded in this session",
+    "warm_load": "ready in 5.4s on CPU (WASM) - after UNLOAD, same tab, same session, weights already in Cache Storage",
+    "compile_and_warmup_term": "about 5.4 seconds, and that is the whole of it",
+    "download_term": "about 182 seconds in this session, at roughly 0.95 MB/s",
+    "generation_after_warm_load": "18 tokens in 7.5s = 2.4 tok/s on CPU, matching bench-018's 2.43 within noise"
+  },
+  "bandwidth_variance_across_sessions": [
+    "bench-019 session: 2.7 MB/s",
+    "this session: about 0.95 MB/s",
+    "bench-022 session: about 0.3 MB/s",
+    "ninefold between the fastest and slowest, same machine, same model, same origin, hours apart"
+  ],
+  "retraction": "bench-021 read q4f16's 327.7s cold load against q4's 92.8s as a 3.5x penalty for the dtype. This unit makes that reading untenable: the same dtype, q4, took 92.8s in one session and 187.2s in this one, a 2x swing with nothing changed but the day's network. The dtype comparison's load numbers are not comparable and are hereby withdrawn; its rate numbers (0.0894 against 0.0902 on the same backend in the same session) stand, because those were measured against each other rather than against an earlier session.",
+  "answer_to_the_priority_question": "Compile is not the problem. Five seconds of compile and warm-up against 180 seconds of download means the runtime is not what to change and the weights are. That reverses the finding I expected to make and it is the useful result of the night.",
+  "not_measured": "First-token latency. My detector matched the prompt text in the user's own bubble, so the 103ms it reported is an artefact of the detector, not a measurement, and it is reported here as a failed measurement rather than as a number.",
+  "what_this_cannot_show": [
+    "Nothing about a phone's bandwidth, which is the term that decides everything here.",
+    "One session, one model. The 5.4s compile figure is this machine's.",
+    "Nothing about q4f16, which is closed."
+  ]
+}
