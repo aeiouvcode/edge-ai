@@ -1,0 +1,45 @@
+{
+  "plan_id": "bench-021",
+  "kind": "quantisation-comparison",
+  "addendum": "preregistration-021.json",
+  "addendum_sha256": "2c95d8f652f8a1aa7f028e385a3e6bb2d51f5e937ab2e9b0add5c23c073e11c1",
+  "addendum_committed_before_run": "e79d992, committed before any q4f16 run.",
+  "ran_at": "2026-12-11T17:40:00Z",
+  "environment": "Cloud browser, server-side Chrome, 390x844, 2026-12-11, ?device=webgpu&dtype=q4f16. Not a phone.",
+  "adapter_evidence": {
+    "navigator_gpu": true,
+    "adapter_present": true,
+    "shader_f16": "true, read from adapter.features before the run",
+    "maxBufferSize": 2147483648
+  },
+  "downloads": {
+    "q4": "175.6 MB as the page reported it (bench-019)",
+    "q4f16": "115.2 MB as the page reported it in this run: 'downloading onnx/model_q4f16.onnx - 69.2 MB of 115.2 MB at 1.5 MB/s'",
+    "saving": "34 percent, matching the file sizes in bench-020 (172.22 MB against 111.83 MB)"
+  },
+  "runs": {
+    "q4_webgpu": {
+      "load": "ready in 92.8s",
+      "prompt_1": "18 tokens in 199.6s = 0.0902 tok/s",
+      "answer": "The three primary colours: red, blue and yellow."
+    },
+    "q4f16_webgpu": {
+      "load": "ready in 327.7s",
+      "prompt_1": "18 tokens in 201.3s = 0.0894 tok/s",
+      "answer": "The three primary colours: red, orange, and yellow. They're all the most common colors found on Earth's surface."
+    }
+  },
+  "execution_provider_check": "The q4f16 rate is 0.0894 tok/s against q4's 0.0902 on the same backend, and 34 times below the WASM rate of 2.63 measured in bench-018. A silent fallback to the CPU path would have landed near 2.6, so the work ran on the WebGPU path. The evidence is a timing signature, not the session's own EP report, and that is stated as the weaker of the two.",
+  "answer_diff": "The answers differ, and not by punctuation: q4 lists blue, q4f16 lists orange and adds a sentence about Earth's surface. Both are wrong about the primary colours in the same way a 135M model is wrong, but they are not the same answer, so the quantisation changed the output on this prompt.",
+  "verdict": {
+    "pass": false,
+    "text": "Does not support switching to q4f16, and does not prove the q4-only assertion right either. The saving is real - 34 percent off the dominant file - but on WebGPU the rate was unchanged (0.0894 against 0.0902 tok/s), the cold load got 3.5 times worse (327.7s against 92.8s, almost all of it compile and warm-up), and the answer changed on the one prompt run. Nothing here says q4f16 is better; the only thing it says is smaller."
+  },
+  "not_run": "q4f16 on WASM, and prompt 2 on either configuration. The session budget ran out during the 327.7s load and the 201.3s generation. The addendum asked for both devices and both prompts; this unit delivered one device and one prompt, and says so rather than implying the matrix was completed.",
+  "what_this_cannot_show": [
+    "Nothing about q4f16 on the CPU path, which is where the page's faster numbers live.",
+    "Nothing about quality beyond one prompt.",
+    "Nothing about a phone."
+  ],
+  "next": "The unfinished half is the interesting half: q4f16 on WASM, where q4 runs at 2.63 tok/s. If q4f16 lands near that with the same answer, the saving is worth taking on the CPU path only - which is the outcome that keeps the q4 default for WebGPU and still cuts the download for everyone else."
+}
