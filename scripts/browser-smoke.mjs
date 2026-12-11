@@ -2,7 +2,10 @@
    twice - once in a fresh profile and once in the same profile after a reload,
    which is the warm-cache case that served a broken worker to returning visitors.
 
-   Needs a real browser. In CI: npx playwright install --with-deps chromium.
+   Needs a real browser, and it needs a network Hugging Face will serve. From a GitHub
+   runner it does not work: HF answers 405 to the model config GET from those addresses
+   (three runs on 2026-12-11, both model classes), while the same commit loads fine in a
+   real browser. Run it by hand from a normal network.
    Usage: node scripts/browser-smoke.mjs [baseUrl] [profileDir]
 */
 import {chromium} from 'playwright';
