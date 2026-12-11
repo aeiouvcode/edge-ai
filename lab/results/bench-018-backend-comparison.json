@@ -1,0 +1,62 @@
+{
+  "plan_id": "bench-018",
+  "kind": "backend-comparison",
+  "addendum": "preregistration-018.json",
+  "addendum_sha256": "9a18d29edcc765b537a090021d38d6cf0d2f66e38cb9e05d55ae571442555bea",
+  "addendum_committed_before_run": "41acad1, committed before either run.",
+  "ran_at": "2026-12-11T17:12:00Z",
+  "environment": "Cloud browser, server-side Chrome, 390x844, config-c profile, 2026-12-11. Same machine for both runs, one after the other in the same browser session.",
+  "protocol": "Two fixed prompts, temperature 0, max new tokens 32, one run per prompt per backend, the page's own tokens/second footer. Backend pinned with ?device=wasm and ?device=webgpu, a parameter added to the page for this measurement.",
+  "model": "SmolLM2-135M-Instruct-ONNX q4, the same model in both runs",
+  "runs": {
+    "wasm": {
+      "load": "ready in 5.5s on CPU (WASM), model already in cache",
+      "prompts": [
+        {
+          "tokens": 18,
+          "seconds": 7.4,
+          "tok_per_s": 2.43,
+          "footer": "18 tokens in 7.4s - 2.4 tok/s on CPU"
+        },
+        {
+          "tokens": 22,
+          "seconds": 7.8,
+          "tok_per_s": 2.82,
+          "footer": "22 tokens in 7.8s - 2.8 tok/s on CPU"
+        }
+      ],
+      "mean_tok_per_s": 2.63
+    },
+    "webgpu": {
+      "load": "ready in 53.8s on GPU (WebGPU), model already in cache",
+      "prompts": [
+        {
+          "tokens": 18,
+          "seconds": 199.6,
+          "tok_per_s": 0.0902,
+          "footer": "18 tokens in 199.6s - 0.1 tok/s on GPU"
+        },
+        {
+          "tokens": 22,
+          "seconds": 214.1,
+          "tok_per_s": 0.1028,
+          "footer": "22 tokens in 214.1s - 0.1 tok/s on GPU"
+        }
+      ],
+      "mean_tok_per_s": 0.0965
+    }
+  },
+  "result": {
+    "ratio": "WASM ran 27x faster than WebGPU on the same model, same prompts, same session: 2.63 vs 0.0965 tok/s.",
+    "reproduction": "bench-016's 0.098 tok/s on WebGPU was reproduced here at 0.0965 in a different session, so that number was a property of the backend in this environment, not of one lucky session."
+  },
+  "prediction_vs_result": "HELD. Predicted 135M on WASM would land between 1.0 and 3.0 tok/s; measured 2.63. The reproduction half also held: run B came in within 2% of bench-016's WebGPU figure.",
+  "pass_condition_checked": "Pass. Both runs completed and reported rates, and the override took effect - the page's own footer says CPU (WASM) for one and GPU (WebGPU) for the other.",
+  "consequence": "The page prefers WebGPU whenever the device probe reports it. In this environment that preference costs a factor of 27. The preference is not wrong in general - on a real phone WebGPU is usually the faster path - so the fix is a runtime check rather than an inversion, and one is now in the page: below 1 tok/s on WebGPU after a reply, it names the rate and offers a Switch to CPU link.",
+  "load_times": "WASM 5.5s, WebGPU 53.8s from cache. The cold-load figures from earlier units are 92.8s and 227.3s and they are the worse usability number either way.",
+  "what_this_cannot_show": [
+    "Nothing about a phone.",
+    "Nothing about other hardware: this is one shared server-side browser on one date, and its WebGPU is software-grade.",
+    "Nothing about scaling in parameters - the model is held fixed here on purpose."
+  ]
+}
