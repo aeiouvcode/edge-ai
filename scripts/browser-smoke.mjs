@@ -20,6 +20,9 @@ const page = await ctx.newPage();
 const consoleErrors = [];
 page.on('console', m => { if (m.type() === 'error') consoleErrors.push(m.text().slice(0, 200)); });
 page.on('pageerror', e => consoleErrors.push('pageerror: ' + String(e.message).slice(0, 200)));
+const badResponses = [];
+page.on('response', r => { if (r.status() >= 400) badResponses.push(r.request().method() + ' ' + r.status() + ' ' + r.url().slice(0, 160)); });
+page.on('requestfailed', r => badResponses.push(r.method() + ' FAILED ' + (r.failure()?.errorText || '') + ' ' + r.url().slice(0, 160)));
 
 async function open(){
   await page.goto(BASE, {waitUntil: 'domcontentloaded'});
@@ -57,7 +60,7 @@ async function loadModel(mid, timeoutMs){
     toast: (document.querySelector('#toast') || {}).textContent || ''
   })).catch(() => ({}));
   return {ok: false, text: (await note.textContent() || '').trim() || 'no status after ' + Math.round(timeoutMs/1000) + 's',
-          state, errors: consoleErrors.slice(-4)};
+          state, errors: consoleErrors.slice(-4), bad: badResponses.slice(-6)};
 }
 
 for (const passName of ['fresh profile', 'same profile after reload']){
@@ -71,6 +74,7 @@ for (const passName of ['fresh profile', 'same profile after reload']){
       log('FAIL ' + passName + ': ' + label + ' -> ' + r.text);
       log('     state: ' + JSON.stringify(r.state || {}));
       if (r.errors && r.errors.length) log('     console: ' + r.errors.join(' || '));
+      if (r.bad && r.bad.length) log('     http: ' + r.bad.join(' || '));
     }
   }
 }
