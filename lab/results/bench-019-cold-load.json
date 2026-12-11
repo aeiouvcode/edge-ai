@@ -1,0 +1,22 @@
+{
+  "plan_id": "bench-019",
+  "kind": "cold-load-decomposition",
+  "ran_at": "2026-12-11T17:29:00Z",
+  "declared_before_measuring": "Stated in the commit that shipped the progress change (6c692b5), before this measurement: a cold load is dominated by the download, so the useful product change is to show the rate and the time left rather than a percentage. This unit tests that claim on the served page.",
+  "environment": "Cloud browser, server-side Chrome, 390x844, ?device=wasm, transformers-cache cleared before the load, 2026-12-11.",
+  "model": "SmolLM2-135M-Instruct-ONNX q4, 175.6 MB of weights",
+  "measurement": {
+    "total_to_ready": "85.3s, the page's own figure: 'ready in 85.3s on CPU (WASM)'",
+    "download_sample": "at 25s the page reported '50.6 MB of 175.6 MB at 2.7 MB/s - about 47s left'",
+    "download_seconds_implied": "about 65s at 2.7 MB/s for 175.6 MB",
+    "compile_seconds_implied": "about 20s, the remainder between the end of the download and ready",
+    "share_of_load": "roughly three quarters of the wait is the network, one quarter is compile and warm-up"
+  },
+  "result": "The claim held: the wait is mostly download. For the 360M model measured earlier today the same arithmetic gives 372 MB at roughly 1.7 to 2.7 MB/s, which is the 227.3s cold load recorded in bench-017. So the lever on the load number is bytes over bandwidth, not engine work.",
+  "shipped_with_it": "The download line now reports bytes per second and an estimate of seconds remaining, alongside the percentage. A user who is told 'about 47s left' can decide to wait; a user who is shown a percentage bar for a minute and a half mostly leaves.",
+  "what_this_cannot_show": [
+    "Nothing about a phone's bandwidth, which is the variable that decides this on a real device.",
+    "Nothing about whether the page could avoid the download: the weights are cached after the first load, and that is the only mechanism the page has today.",
+    "One run, one model, one session."
+  ]
+}
