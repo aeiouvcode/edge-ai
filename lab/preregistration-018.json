@@ -1,0 +1,33 @@
+{
+  "plan_id": "bench-018",
+  "kind": "backend-comparison",
+  "frozen_at": "2026-12-11T17:12:00Z",
+  "written_before": "any generation with the device override in place.",
+  "why": "bench-017 could not be a scaling curve because its two points sat on different backends: 135M on WebGPU at 0.098 tok/s, 360M on CPU/WASM at 0.966. The page now takes ?device=wasm and ?device=webgpu, so the same model can be run twice on the two backends and the size question can wait until the backend is held fixed.",
+  "protocol": "Identical to bench-016: the two fixed prompts, temperature 0, max new tokens 32, one run per prompt, one session per backend, metric = the page's own tokens/second footer.",
+  "runs": [
+    {
+      "id": "A",
+      "model": "SmolLM2-135M q4",
+      "backend": "wasm",
+      "url": "?device=wasm"
+    },
+    {
+      "id": "B",
+      "model": "SmolLM2-135M q4",
+      "backend": "webgpu",
+      "url": "?device=webgpu",
+      "note": "reproduces bench-016's 0.098 on the same session if the override works"
+    }
+  ],
+  "prediction": "Declared before the run: the 135M model on WASM should land between 1.0 and 3.0 tok/s, because the 360M model already reached 0.966 on WASM and a model 2.7x smaller should not be slower than that. If run A comes in below 0.5, then WASM is not size-driven either and the whole comparison needs a different instrument. If run B does not reproduce roughly 0.098, then bench-016's number was a property of that session and not of the backend.",
+  "pass_condition": [
+    "PASS if both runs complete and report a rate, and the two rates are reported side by side for the same model, same prompts, same session.",
+    "FAIL if the override does not take effect, which shows as both runs reporting the same backend in the page's own footer."
+  ],
+  "environment_caveat": "Same cloud browser as bench-016 and bench-017: server-side Chrome, 390x844, 2026-12-11, shared machine. Not a phone.",
+  "what_this_cannot_show": [
+    "Nothing about a phone.",
+    "Nothing about scaling in parameters - this unit holds the model fixed and moves the backend, which is the opposite question and the one that has to be answered first."
+  ]
+}
