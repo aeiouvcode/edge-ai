@@ -17,6 +17,9 @@ const log = m => console.log('  ' + m);
 
 const ctx = await chromium.launchPersistentContext(PROFILE, {viewport: {width: 390, height: 844}});
 const page = await ctx.newPage();
+const consoleErrors = [];
+page.on('console', m => { if (m.type() === 'error') consoleErrors.push(m.text().slice(0, 200)); });
+page.on('pageerror', e => consoleErrors.push('pageerror: ' + String(e.message).slice(0, 200)));
 
 async function open(){
   await page.goto(BASE, {waitUntil: 'domcontentloaded'});
@@ -39,7 +42,7 @@ async function open(){
 async function loadModel(mid, timeoutMs){
   const card = page.locator('.card[data-mid="' + mid + '"]');
   await card.scrollIntoViewIfNeeded();
-  await card.locator('.loadbtn').click({timeout: 15000, force: true});
+  await card.locator('.loadbtn').dispatchEvent('click');
   const note = card.locator('.loadnote');
   const started = Date.now();
   while (Date.now() - started < timeoutMs){
@@ -48,7 +51,13 @@ async function loadModel(mid, timeoutMs){
     if (/could not|not compatible|does not fit|missing|failed|interrupted/i.test(text)) return {ok: false, text};
     await page.waitForTimeout(2000);
   }
-  return {ok: false, text: (await note.textContent() || '').trim() || 'no status after ' + Math.round(timeoutMs/1000) + 's'};
+  const state = await page.evaluate(() => ({
+    isolated: self.crossOriginIsolated,
+    controlled: !!navigator.serviceWorker.controller,
+    toast: (document.querySelector('#toast') || {}).textContent || ''
+  })).catch(() => ({}));
+  return {ok: false, text: (await note.textContent() || '').trim() || 'no status after ' + Math.round(timeoutMs/1000) + 's',
+          state, errors: consoleErrors.slice(-4)};
 }
 
 for (const passName of ['fresh profile', 'same profile after reload']){
@@ -57,7 +66,12 @@ for (const passName of ['fresh profile', 'same profile after reload']){
   for (const [label, mid, timeout] of [['non-chat model', 'vis', 240000], ['chat model', 'chat135', 420000]]){
     const r = await loadModel(mid, timeout);
     if (r.ok) log('ok   ' + passName + ': ' + label + ' ' + r.text);
-    else { fails.push(passName + ': ' + label + ' -> ' + r.text); log('FAIL ' + passName + ': ' + label + ' -> ' + r.text); }
+    else {
+      fails.push(passName + ': ' + label + ' -> ' + r.text);
+      log('FAIL ' + passName + ': ' + label + ' -> ' + r.text);
+      log('     state: ' + JSON.stringify(r.state || {}));
+      if (r.errors && r.errors.length) log('     console: ' + r.errors.join(' || '));
+    }
   }
 }
 
