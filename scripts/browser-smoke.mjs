@@ -80,5 +80,7 @@ for (const passName of ['fresh profile', 'same profile after reload']){
 }
 
 await ctx.close();
+const hf405 = badResponses.some(b => /405/.test(b) && /huggingface\.co/.test(b));
+if (hf405) console.log('\nnote: Hugging Face answered 405 to this runner for a model config fetch. That is an upstream refusal to this network, not a fault in the served page.');
 console.log(fails.length ? '\n' + fails.length + ' failure(s)' : '\nboth models loaded in both profiles');
 process.exit(fails.length ? 1 : 0);
