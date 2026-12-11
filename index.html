@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#191512">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=(), interest-cohort=()">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-V4uIRbMvxo16xG3ATKV7MKrupE0Q1FGBKnsZhNJDBy4=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-9ghMiD/WWFZ8I6c8gNhPbVWrb1k0AQSMUIDe5sU94S8=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -884,7 +884,12 @@ function progressUI(card){
     if(p.status==='progress'&&p.total){ files[p.file]={loaded:p.loaded,total:p.total};
       let l=0,t=0; for(const k in files){l+=files[k].loaded;t+=files[k].total;}
       const pc=t?Math.round(100*l/t):0; fill.style.width=pc+'%'; pct.textContent=pc+'%';
-      note.textContent='downloading '+p.file+' - '+fmtBytes(l)+' of '+fmtBytes(t);
+      const now=performance.now();
+      if(!card._t0) card._t0=now;
+      const secs=(now-card._t0)/1000, rate=secs>1.5?l/secs:0;
+      const eta=rate>0&&t>l?Math.max(1,Math.round((t-l)/rate)):0;
+      note.textContent='downloading '+p.file+' - '+fmtBytes(l)+' of '+fmtBytes(t)
+        +(rate?(' at '+fmtBytes(rate)+'/s'):'')+(eta?(' - about '+eta+'s left'):'');
     } else if(p.status==='ready'){ fill.style.width='100%'; pct.textContent='100%'; }
     else if(p.status==='initiate'){ note.textContent='fetching '+p.file; }
     else if(p.status==='done'){ note.textContent='compiling / warming up'; }
@@ -1151,10 +1156,13 @@ async function sendChat(){
     // The preference is WebGPU, which is right on most real phones and wrong where a
     // software WebGPU is behind the probe. A static choice cannot tell the two apart, so
     // measure: below SLOW_TOK_PER_S on WebGPU, name it and offer the CPU path.
+    // Informational only, and only for a small model: on a real phone WebGPU is normally the
+    // faster path and CPU would be worse, so this must never read as a recommendation.
+    const smallModel=(findModel($('#unloadbtn').dataset.task?S.engines[$('#unloadbtn').dataset.task]?.model?.id:'')||{}).params==null;
     if(result.metrics.engine==='webgpu' && result.metrics.tokens_per_second < 1 && !S._slowWarned){
       S._slowWarned=true;
       const t=$('#toast');
-      t.replaceChildren(document.createTextNode('WebGPU is running at '+result.metrics.tokens_per_second.toFixed(2)+' tok/s here, slower than CPU usually is. '));
+      t.replaceChildren(document.createTextNode('WebGPU is running at '+result.metrics.tokens_per_second.toFixed(2)+' tok/s in this browser. You can also try the CPU path; the page makes no claim about which is faster on your device. '));
       const a=document.createElement('a');
       a.href=location.pathname+'?device=wasm'; a.textContent='Switch to CPU';
       a.style.cssText='color:inherit;text-decoration:underline;font-weight:600';
