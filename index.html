@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#191512">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=(), interest-cohort=()">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-38BxA3GSLa0MAd/n/p4R20TxDg2aMsvrE5R4JNzBcWs=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-V4uIRbMvxo16xG3ATKV7MKrupE0Q1FGBKnsZhNJDBy4=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -861,7 +861,8 @@ function renderCatalog(){
 }
 
 /* ---------- engine loader ---------- */
-function devPick(){ return (S.probe&&S.probe.webgpu)?'webgpu':'wasm'; }
+const DEVICE_OVERRIDE=(new URLSearchParams(location.search).get('device')||'').toLowerCase();
+function devPick(){ if(DEVICE_OVERRIDE==='wasm'||DEVICE_OVERRIDE==='webgpu') return DEVICE_OVERRIDE; return (S.probe&&S.probe.webgpu)?'webgpu':'wasm'; }
 async function makePipe(task, m, onp){
   const dev=devPick();
   if(task==='chat') throw new Error('Chat models load in the dedicated worker');
@@ -1147,6 +1148,19 @@ async function sendChat(){
     });
     bubble.textContent=result.text;
     stats.textContent=result.metrics.tokens+' tokens in '+result.metrics.seconds.toFixed(1)+'s - '+result.metrics.tokens_per_second.toFixed(1)+' tok/s on '+(result.metrics.engine==='webgpu'?'GPU':'CPU');
+    // The preference is WebGPU, which is right on most real phones and wrong where a
+    // software WebGPU is behind the probe. A static choice cannot tell the two apart, so
+    // measure: below SLOW_TOK_PER_S on WebGPU, name it and offer the CPU path.
+    if(result.metrics.engine==='webgpu' && result.metrics.tokens_per_second < 1 && !S._slowWarned){
+      S._slowWarned=true;
+      const t=$('#toast');
+      t.replaceChildren(document.createTextNode('WebGPU is running at '+result.metrics.tokens_per_second.toFixed(2)+' tok/s here, slower than CPU usually is. '));
+      const a=document.createElement('a');
+      a.href=location.pathname+'?device=wasm'; a.textContent='Switch to CPU';
+      a.style.cssText='color:inherit;text-decoration:underline;font-weight:600';
+      t.append(a); t.classList.add('on'); clearTimeout(t._h);
+      t._h=setTimeout(()=>t.classList.remove('on'), 15000);
+    }
     S.history.push({role:'assistant', content:result.text});
     if(S.saveMode==='enc'){ S.store.history[chatKey()]=S.history.slice(-40); persist(); }
   }catch(e){
