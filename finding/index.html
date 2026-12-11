@@ -121,6 +121,9 @@
 <h3>5. A tool that repeated the mistake in its own advice</h3>
 <p>The checker on this site tells a reader to add a distinguishing attribute so the unidentifiable entries become checkable. The first version said that adding a price to each of the twelve would make every listing checkable. Loading the prices it recommends produced 19 identifiable entries out of 20, not 20: two entries share the price $49.99. The tool then measured itself and contradicted its own advice on the same page. The advice is now what the measurement supports: an attribute helps only if it is unique across the whole catalog, so check uniqueness before relying on one, and re-run the check afterwards rather than assuming the count went up. A tool that corrects its own claim is worth more than one that never made a claim.</p>
 
+<h3>6. A tool whose own gate failed the audit</h3>
+<p>The checker recommended on this site was attacked with nine listings built to make it accept an entry the text does not describe. It accepted four. A listing naming one entry while quoting another entry's price passed, and so did a listing naming one entry while declaring another's model number, because the name branch accepted on a substring and never read the other attributes. The price test was also a substring test, so a stated $179.99 matched a catalog price of 79.99. Two of the refusals that looked correct were correct for the wrong reason. All nine now refuse, with the contradicting attribute named, and the four honest cases still pass. A tool that failed its own audit and then passed it is worth more than a tool nobody attacked.</p>
+
 <h2>Why the answer is structural</h2>
 <p>Three relations were tried, and each one fails for a reason that does not go away with a bigger model.</p>
 <ul>

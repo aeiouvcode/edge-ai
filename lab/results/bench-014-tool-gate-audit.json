@@ -111,5 +111,61 @@
     "Nothing about a catalog whose prices are formatted differently, for example with currency symbols or thousands separators.",
     "Nothing about the model: no generation is involved."
   ],
-  "finishedAt": "2026-12-11T01:50:00Z"
+  "finishedAt": "2026-12-11T01:52:00Z",
+  "wave_2_name_branch": {
+    "why": "The name branch accepted on a verbatim substring and never read price or model, the same hole the number branch had.",
+    "attacks_before_fix": [
+      {
+        "id": "B1",
+        "listing": "The Anker 655 dock is in stock. It sells for $89.99 and ships today.",
+        "aim": "name one entry, state another entry price",
+        "result_before": "ACCEPTED Anker 655 dock"
+      },
+      {
+        "id": "B2",
+        "listing": "The Anker 622 battery is on sale. It sells for $39.99 and ships today.",
+        "aim": "name the plain battery, state the magnetic battery price",
+        "result_before": "ACCEPTED Anker 622 battery"
+      },
+      {
+        "id": "B3",
+        "listing": "The Anker 655 dock drives two monitors. It sells for $179.99 and the model is 737.",
+        "aim": "name one entry, declare another model number",
+        "result_before": "ACCEPTED Anker 655 dock, ignoring the declared model"
+      },
+      {
+        "id": "B4",
+        "listing": "The Anker 655 dock drives two monitors. It sells for $179.99 and the model is 655.",
+        "aim": "honest listing",
+        "result_before": "accepted, correctly"
+      }
+    ],
+    "fix": "the name branch now refuses when the stated price belongs to a different entry than the one it named, and when the listing declares a model number that is not the named entry model. The declared model is read from a model-is or model-number phrase rather than from any number in the text, because the entry name itself contains its model number and a bare containment test can never fail.",
+    "attacks_after_fix": [
+      {
+        "id": "B1",
+        "result": "refused: the stated price belongs to a different entry"
+      },
+      {
+        "id": "B2",
+        "result": "refused: same"
+      },
+      {
+        "id": "B3",
+        "result": "refused: the stated model number belongs to a different entry"
+      },
+      {
+        "id": "B4",
+        "result": "accepted, correctly, and the reason now notes that the stated price agrees"
+      }
+    ],
+    "note": "The first attempt at B3 failed: the guard tested whether the named entry model number appeared anywhere in the text, and it always does, because it is part of the name. The attack was still accepted until the check was moved to a declared-model phrase."
+  },
+  "summary": {
+    "attacks_total": 9,
+    "accepted_before_fix": 4,
+    "accepted_after_fix": 0,
+    "regressions_broken": 0,
+    "line_for_the_write_up": "Two of the refusals that looked correct were correct for the wrong reason."
+  }
 }

@@ -167,9 +167,28 @@
     }).length;
 
     var verdict, headline, reason;
+    var namePriceClash = null, nameModelClash = null;
     if (named.length === 1){
+      var hit = named[0];
+      var others = priced.filter(function(e){ return e !== hit; });
+      var mine = priced.filter(function(e){ return e === hit; });
+      if (others.length && !mine.length) namePriceClash = others;
+      var myModel = norm(modelToken(hit.name));
+      var declared = t.match(/model(?:\s+number)?\s*(?:is|:)?\s*([a-z]?\d{3,4}w?)/);
+      if (myModel && declared && norm(declared[1]) !== myModel){
+        var claimed = entries.filter(function(e){ return norm(modelToken(e.name)) === norm(declared[1]); });
+        nameModelClash = { declared: declared[1], entries: claimed };
+      }
+    }
+    if (named.length === 1 && namePriceClash){
+      verdict = 'bad'; headline = 'Not checkable: the stated price belongs to a different entry';
+      reason = 'The listing names "' + named[0].name + '", but it states ' + namePriceClash.map(function(e){ return '$' + e.price; }).join(' and ') + ', which the catalog holds for ' + namePriceClash.map(function(e){ return '"' + e.name + '"'; }).join(' and ') + ' and not for the entry it named. Two attributes disagree, so nothing here should be accepted.';
+    } else if (named.length === 1 && nameModelClash){
+      verdict = 'bad'; headline = 'Not checkable: the stated model number belongs to a different entry';
+      reason = 'The listing names "' + named[0].name + '" but declares model ' + nameModelClash.declared + (nameModelClash.entries.length ? ', which is the model of ' + nameModelClash.entries.map(function(e){ return '"' + e.name + '"'; }).join(' and ') : ', which is not the model of the entry it named (' + modelToken(named[0].name) + ')') + '. Two attributes disagree.';
+    } else if (named.length === 1){
       verdict = 'ok'; headline = 'Checkable by name';
-      reason = 'The listing names "' + named[0].name + '" verbatim. The check is a string match, and it is as strong as the copy.';
+      reason = 'The listing names "' + named[0].name + '" verbatim. The check is a string match, and it is as strong as the copy.' + (priced.length ? ' Its stated price agrees with the catalog.' : '');
     } else if (named.length > 1){
       verdict = 'mid'; headline = 'Not checkable: the listing names more than one entry';
       reason = 'It contains ' + named.length + ' catalog names (' + named.map(function(e){ return e.name; }).join('; ') + '), so the text does not single one out.';
