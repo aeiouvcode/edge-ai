@@ -1,0 +1,27 @@
+name: deploy smoke
+
+# Checks the DEPLOYED site, not the tree. Three defects shipped today that the
+# tree could not show: a vendored file deleted by a blanket add, a worker asking
+# for a file that was never shipped, and a service worker serving the broken
+# worker to returning visitors. The first two are caught here; the third needs a
+# warm profile and a browser, which this workflow does not do yet.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: static surface checks
+        run: node scripts/check-surface.mjs
+      - name: wait for Pages to publish this commit
+        run: sleep 60
+      - name: deployed smoke
+        run: node scripts/deploy-smoke.mjs https://aeiouvcode.github.io/edge-ai/
