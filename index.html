@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#191512">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=(), interest-cohort=()">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-RRvqyz+jbIyTt6e4F5dJI2/W9wT0m5KjpFeeVIkzdcI=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-EaHRruPKIzUaZM2xwuNyoVIJ2AQJxXb9IdliwjRV1UM=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -298,6 +298,16 @@ details.cloakbox>summary::after{content:'+';font-family:var(--mono);color:var(--
       <div class="label">MODEL SHELF</div>
       <h1>Small models, <em>real</em> AI.</h1>
       <p>Every model here downloads once from Hugging Face into your browser cache, then runs entirely on this device. Sizes are honest - a big download on hotel wifi is a commitment.</p>
+    </div>
+    <div id="warm" class="card" style="display:none;margin:0 0 14px">
+      <div class="label">FIRST VISIT</div>
+      <div id="warmtext" style="margin:6px 0 10px"></div>
+      <div class="pbar" id="warmbar" style="display:none"><i></i></div>
+      <div id="warmpct" class="pct" style="display:none"></div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="btn sm solid" id="warmgo">Download it now</button>
+        <button class="btn sm ghost" id="warmlater">Not now</button>
+      </div>
     </div>
     <div id="catalog"></div>
     <div class="note"><h3>Small-model limits</h3><p>These models are tiny. They can be wrong at arithmetic and at facts, and they sound sure when they are. Plain sums typed in Work are answered by a built-in calculator instead (no model, no network). Check anything that matters.</p></div>
@@ -976,6 +986,61 @@ async function loadModel(mid){
     card.querySelector('.pbar').classList.remove('on'); card.querySelector('.pct').classList.remove('on');
   }
 }
+/* ---------- cache-first first visit ----------
+   The download is the whole load: about 182s of a 187s cold start on a measured connection,
+   and 5.4s once the weights are in Cache Storage (bench-023, bench-025). So the honest design
+   is to fetch them once, visibly, while the person is reading the page - not to hide three
+   minutes behind a button they press when they want to type. It never starts silently on a
+   metered or data-saver connection: there the size is stated and the start is theirs. */
+const WARM_MODEL='chat135';
+function warmModelURL(){ const m=findModel(WARM_MODEL); return m?('https://huggingface.co/'+m.repo+'/resolve/main/onnx/model_q4.onnx'):''; }
+async function warmState(){
+  try{
+    if(!('caches' in window)) return 'unknown';
+    const url=warmModelURL(); if(!url) return 'unknown';
+    const c=await caches.open('transformers-cache');
+    return (await c.match(url)) ? 'cached' : 'missing';
+  }catch(_){ return 'unknown'; }
+}
+function warmUI(state){
+  const box=$('#warm'), text=$('#warmtext'), go=$('#warmgo'), later=$('#warmlater');
+  if(!box) return;
+  const m=findModel(WARM_MODEL);
+  box.style.display='block';
+  if(state==='cached'){
+    text.innerHTML='<b>'+esc(m.name)+'</b> is already downloaded on this device. It is ready in about five seconds.';
+    go.style.display='none'; later.textContent='Dismiss';
+    later.onclick=()=>{ box.style.display='none'; };
+    return;
+  }
+  text.innerHTML='<b>'+esc(m.name)+'</b> is '+esc(m.size)+'. It downloads once, into this browser, and then it is instant - about five seconds every time after. Nothing about it leaves your device.';
+  go.onclick=()=>startWarm();
+  later.onclick=()=>{ box.style.display='none'; toast('Nothing downloaded. The model is on the shelf when you want it.',4000); };
+  const conn=navigator.connection||{};
+  const metered=conn.saveData===true || /2g|3g|slow-2g/.test(conn.effectiveType||'');
+  if(metered){ text.innerHTML+=' <b>This looks like a metered or slow connection, so it will not start on its own.</b>'; return; }
+  startWarm();
+}
+async function startWarm(){
+  const box=$('#warm'), text=$('#warmtext'), bar=$('#warmbar'), pct=$('#warmpct'), go=$('#warmgo'), later=$('#warmlater');
+  if(S.busy) return;
+  go.style.display='none'; later.style.display='none'; bar.style.display='block'; pct.style.display='block';
+  const card=document.querySelector('.card[data-mid="'+WARM_MODEL+'"]');
+  const note=card&&card.querySelector('.loadnote');
+  const iv=setInterval(()=>{ if(note&&/MB of/.test(note.textContent)) text.textContent='Downloading once: '+note.textContent.replace('downloading onnx/model_q4.onnx - ',''); },600);
+  try{
+    await loadModel(WARM_MODEL);
+    clearInterval(iv);
+    text.textContent='Downloaded. It is instant from now on.';
+    setTimeout(()=>{ box.style.display='none'; },6000);
+  }catch(e){
+    clearInterval(iv);
+    text.textContent='The download did not finish. You can start it again from the shelf below.';
+    bar.style.display='none'; pct.style.display='none'; later.style.display='inline-flex';
+  }
+}
+warmState().then(s=>{ if(s==='missing'||s==='cached') warmUI(s); });
+
 async function dropEngine(task){
   const e=S.engines[task]; if(!e)return;
   if(task==='chat'){ stopChatEngine(); return; }
