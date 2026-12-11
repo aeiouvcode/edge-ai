@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#191512">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=(), interest-cohort=()">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-DQssNpwZSAz71CKzHiVh19Me0QXMqTq4LOWj4CmD7Xk=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-QP63KbmwEJFjdiNCm6lPcgvAXYALdUU9stvaUKPB+Kk=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -631,7 +631,7 @@ function humanError(e, where='task'){
   if(/out of memory|memory|allocation|buffer/i.test(m)) return 'This model does not fit in the memory available to this tab. Unload the current model or choose a smaller one.';
   if(/not found|404|no such file|unsupported|dtype/i.test(m)) return 'This model package is not compatible with the selected engine or quantization. Try q4, or choose a verified shelf model.';
   if(/permission|denied|notallowed/i.test(m)) return 'Permission was not granted. Allow access in the browser and try again.';
-  return 'The '+where+' could not finish on this device. Nothing left the phone. Retry once, or choose a smaller model.';
+  return 'The '+where+' did not finish on this attempt. Nothing left the phone. Press Load again, or choose a smaller model if it repeats.';
 }
 function friendlyLoadError(e){ return humanError(e,'model load'); }
 let confirmCb=null;
@@ -948,6 +948,17 @@ async function loadModel(mid){
     announceToolReady(); if(S.toolQueue.length){const q=S.toolQueue.shift();if(BRIDGE_NAME==='openmuse')handleBridgeInfer({edgeai:'infer',id:'url-'+Date.now(),nonce:BRIDGE_NONCE,messages:[{role:'user',content:q.prompt}],stream:true},q.source);else handleLegacyToolCall({type:'edge-ai:prompt',id:'url-'+Date.now(),prompt:q.prompt},q.source);}
     markCachedBadges();
   }catch(e){
+    // A load started before the service worker finished making this tab cross-origin
+    // isolated fails once and then works after a reload. That is a startup race, not a
+    // statement about the device, so say so and retry once by itself.
+    const notReady = !self.crossOriginIsolated || !navigator.serviceWorker.controller;
+    if(notReady && !S._retriedAfterStartup){
+      S._retriedAfterStartup=true;
+      card.querySelector('.loadnote').textContent='This tab was still finishing its one-time setup. Retrying the load now.';
+      toast('One-time setup was still finishing. Retrying this load.', 5000);
+      setTimeout(()=>{ S.busy=false; card.classList.remove('loading'); card.querySelector('.loadbtn').disabled=false; loadModel(mid); }, 2500);
+      return;
+    }
     card.querySelector('.loadnote').textContent=humanError(e,'model load');
     setPill('idle','IDLE');
     toast('Load failed: '+friendlyLoadError(e), 7000);

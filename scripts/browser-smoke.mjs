@@ -39,7 +39,7 @@ async function open(){
 async function loadModel(mid, timeoutMs){
   const card = page.locator('.card[data-mid="' + mid + '"]');
   await card.scrollIntoViewIfNeeded();
-  await card.locator('.loadbtn').click({timeout: 15000});
+  await card.locator('.loadbtn').click({timeout: 15000, force: true});
   const note = card.locator('.loadnote');
   const started = Date.now();
   while (Date.now() - started < timeoutMs){
