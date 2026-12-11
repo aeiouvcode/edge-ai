@@ -1,0 +1,49 @@
+{
+  "plan_id": "bench-025",
+  "kind": "warm-load-guard-and-size-table",
+  "ran_at": "2026-12-11T18:25:00Z",
+  "why": "bench-023's 5.4s warm load now carries the conclusion that compile is negligible, so it needs a guard against the one failure mode that would fake it: a warm load that was really a service-worker response. This unit also turns the measured endpoints into the table the deployment decision needs.",
+  "warm_load_guard": {
+    "claim_under_guard": "a warm load reads the weights from Cache Storage, not from the network and not from the service worker",
+    "leg_1_service_worker_cannot_serve_it": "sw.js handles only same-origin requests: its fetch handler tests url.origin === self.location.origin, and for anything else it returns without calling respondWith, with the comment 'Model downloads pass through'. A huggingface.co response therefore cannot come from this site's service worker.",
+    "leg_2_cache_storage_holds_it": "read from the page: caches has transformers-cache, and its keys include onnx-community/SmolLM2-135M-Instruct-ONNX/resolve/main/onnx/model_q4.onnx plus config.json, tokenizer_config.json, tokenizer.json and generation_config.json, and the two ORT runtime files from this origin.",
+    "leg_3_arithmetic": "175.6 MB in 5.4s is 32.5 MB/s. The fastest rate observed on this machine tonight was 2.7 MB/s, so the warm load ran 12x faster than the fastest possible network delivery here. It cannot have come over the wire.",
+    "verdict": "The 5.4s figure is a cache read plus compile and warm-up. The guard holds on all three legs, and none of them is a flag that says 'blocked' - the third is arithmetic the network cannot satisfy."
+  },
+  "first_visit_table": {
+    "assumption": "first-visit seconds = weights MB / bandwidth MB/s + 5.4s compile, using the linearity bench-023 demonstrated (175.6 MB at 0.95 MB/s predicted 190s, measured 187.2s)",
+    "rows": [
+      {
+        "weights_MB": 40,
+        "1_MBps_s": 45.4,
+        "3_MBps_s": 18.7,
+        "10_MBps_s": 9.4
+      },
+      {
+        "weights_MB": 60,
+        "1_MBps_s": 65.4,
+        "3_MBps_s": 25.4,
+        "10_MBps_s": 11.4
+      },
+      {
+        "weights_MB": 100,
+        "1_MBps_s": 105.4,
+        "3_MBps_s": 38.7,
+        "10_MBps_s": 15.4
+      },
+      {
+        "weights_MB": 175.6,
+        "1_MBps_s": 181.0,
+        "3_MBps_s": 63.9,
+        "10_MBps_s": 23.0
+      }
+    ],
+    "note": "These are arithmetic from measured endpoints, not new runs. The compile term is this machine's 5.4s and would differ on a phone; the bandwidth column is the variable that decides everything."
+  },
+  "the_trade_stated": "At 1 MB/s - a slow mobile connection - nothing at or above 40 MB becomes ready in under 45 seconds, and the 175.6 MB model takes about three minutes. At 3 MB/s a 40 MB model is about 19s and the 175.6 MB model about 64s. At 10 MB/s everything in the table is under 25s. So on a slow connection there is no model size that makes a first visit good, and the honest conclusion is that this belongs behind a cache-first path: warm the weights on first page load rather than on first use, or accept that only returning users get a usable experience.",
+  "what_this_cannot_show": [
+    "Nothing about a phone's bandwidth distribution - the table is per-connection, not per-user.",
+    "Nothing about which model's quality is acceptable; that needs a quality measure this lab has not built.",
+    "The compile term is this machine's, and a phone's will differ."
+  ]
+}
