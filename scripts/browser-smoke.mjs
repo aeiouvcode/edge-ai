@@ -6,6 +6,13 @@
    runner it does not work: HF answers 405 to the model config GET from those addresses
    (three runs on 2026-12-11, both model classes), while the same commit loads fine in a
    real browser. Run it by hand from a normal network.
+   THIS HARNESS OPENS NO VAULT AND CLICKS NOTHING THAT REQUIRES VISIBILITY. Every
+   interaction is a dispatched event. Three bugs on 2026-12-11 were all the same shape -
+   a step that waited for an element to be visible inside a page still behind the vault
+   gate - and each produced a red that looked like a product failure. The general form:
+   the harness assumed a state it never established. Visibility, isolation, a service
+   worker controller, a cache entry - if the harness did not set it up, it cannot need it.
+
    Usage: node scripts/browser-smoke.mjs [baseUrl] [profileDir]
 */
 import {chromium} from 'playwright';
