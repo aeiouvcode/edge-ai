@@ -1,0 +1,32 @@
+{
+  "plan_id": "bench-024",
+  "kind": "wire-compression",
+  "ran_at": "2026-12-11T18:15:00Z",
+  "why": "bench-023 established that the download is the whole load: about 182s of a 187s cold load, with compile at 5.4s. So the only lever left on this axis is bytes on the wire, with the bytes themselves unchanged. Two questions: is the model file served compressed, and does it compress.",
+  "environment": "curl from this sandbox against huggingface.co, and gzip on the same machine, 2026-12-11. No browser involved. Not a phone.",
+  "file": "onnx-community/SmolLM2-135M-Instruct-ONNX onnx/model_q4.onnx",
+  "served_compressed": {
+    "result": "No",
+    "evidence": "a ranged GET returns HTTP 206 with content-type application/octet-stream and content-length equal to the byte count requested, and no Content-Encoding header. The bytes on the wire are the bytes in the file.",
+    "transfer": "180,581,125 bytes downloaded in 1.6s for the whole file, matching the 172.22 MB the API reports"
+  },
+  "compresses_to": {
+    "original_bytes": 180581125,
+    "original_MB": 172.22,
+    "gzip_6_bytes": 109607821,
+    "gzip_6_MB": 104.53,
+    "gzip_6_ratio": "63.6 percent of the original",
+    "saving": "36.4 percent, 68 MB off the wire for identical bytes after decompression",
+    "sample_caution": "a 20 MB head sample compressed to 43.4 percent, which would have overstated the saving at 57 percent. The full-file figure is 63.6 percent. The sample was wrong by a factor of 1.5 and the full file is the number."
+  },
+  "what_this_means": "The q4 weights can travel 36 percent smaller with no dtype change, no accuracy risk and no generator work - the page already decompresses a gzip bundle for its engine, so the machinery exists. The constraint is serving: Hugging Face does not compress this file, and self-hosting a 104.53 MB gzip on GitHub Pages runs into the host's per-file limit, which needs verifying before it is planned around rather than assumed.",
+  "status_of_the_lever": "Not implemented. This unit measures the opportunity and names the constraint; the choice of where to host compressed weights is a deployment decision, not a lab measurement.",
+  "owed_and_not_done": [
+    "The guard on bench-023's 5.4s warm load: proving it read Cache Storage rather than a service-worker response. That number now carries the conclusion, so the guard matters.",
+    "Brotli, which is not installed here. gzip is the conservative figure; brotli would likely be smaller and is unmeasured."
+  ],
+  "what_this_cannot_show": [
+    "Nothing about a phone's network or its decompression cost.",
+    "Nothing about whether a host will serve these bytes compressed - that is the open question."
+  ]
+}
