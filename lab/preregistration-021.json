@@ -1,0 +1,28 @@
+{
+  "plan_id": "bench-021",
+  "kind": "quantisation-comparison",
+  "frozen_at": "2026-12-11T17:40:00Z",
+  "written_before": "any q4f16 run. The q4 outputs and rates it is compared against were measured earlier tonight (bench-016, bench-018).",
+  "why": "bench-020 found the same repository publishes model_q4f16.onnx at 111.83 MB against the q4 file the page loads at 172.22 MB. If q4f16 is not slower and does not change the answer, the cold load drops by about a third for free. A surface check in this repo asserts the default must be q4 and not q4f16, and that assertion is what this unit tests rather than overrides.",
+  "protocol": "Two fixed prompts, temperature 0, max new tokens 32, one run per prompt per configuration, the page's own tokens/second footer. Configurations: {q4, q4f16} x {wasm, webgpu}, pinned with ?dtype= and ?device=.",
+  "mandatory_evidence_before_any_rate_counts": [
+    "The WebGPU adapter's shader-f16 support, read from the adapter itself.",
+    "Which execution provider actually ran. A q4f16 rate on webgpu that lands near the WASM rate is a silent fallback and is recorded as one, not as a result."
+  ],
+  "declared_expectation": {
+    "download": "q4f16 should download about 112 MB against q4's 176 MB, so a cold load roughly a third shorter at the same bandwidth.",
+    "rate_wasm": "q4f16 on WASM should be within 2x of q4 on WASM (2.63 tok/s), either direction, because the quantisation changes memory traffic and dequantisation cost in ways I cannot predict from the file size.",
+    "rate_webgpu": "q4f16 on WebGPU either runs and beats q4's 0.0965 tok/s materially, or falls back to the CPU path - and a fallback is the outcome the q4-only assertion was probably written for."
+  },
+  "pass_condition": [
+    "PASS if both configurations run on both devices with the execution provider evidenced, and the outputs are compared as a diff rather than a judgement.",
+    "The strongest result is identical output at a materially smaller download; a changed answer is the signal that the assertion was protecting something real.",
+    "FAIL if a rate is reported without evidence of which path produced it."
+  ],
+  "environment": "Same cloud browser as tonight's other units: server-side Chrome, 390x844, 2026-12-11. Not a phone.",
+  "what_this_cannot_show": [
+    "Nothing about a phone.",
+    "Nothing about quality beyond two prompts.",
+    "Nothing about other models or other quantisations."
+  ]
+}
