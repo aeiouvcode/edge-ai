@@ -26,6 +26,8 @@ page.on('pageerror', e => consoleErrors.push('pageerror: ' + String(e.message).s
 const badResponses = [];
 page.on('response', r => { if (r.status() >= 400) badResponses.push(r.request().method() + ' ' + r.status() + ' ' + r.url().slice(0, 160)); });
 page.on('requestfailed', r => badResponses.push(r.method() + ' FAILED ' + (r.failure()?.errorText || '') + ' ' + r.url().slice(0, 160)));
+const configHits = [];
+page.on('request', r => { if (r.url().includes('/config.json')) configHits.push({at: Date.now(), method: r.method(), url: r.url().slice(0, 140)}); });
 
 async function open(){
   await page.goto(BASE, {waitUntil: 'domcontentloaded'});
@@ -83,6 +85,11 @@ for (const passName of ['fresh profile', 'same profile after reload']){
 }
 
 await ctx.close();
+if (configHits.length){
+  const t0 = configHits[0].at;
+  console.log('\nconfig.json requests: ' + configHits.length);
+  for (const h of configHits) console.log('  +' + (h.at - t0) + 'ms ' + h.method + ' ' + h.url);
+} else console.log('\nconfig.json requests: none seen');
 const hf405 = badResponses.some(b => /405/.test(b) && /huggingface\.co/.test(b));
 if (hf405) console.log('\nnote: Hugging Face answered 405 to this runner for a model config fetch. That is an upstream refusal to this network, not a fault in the served page.');
 console.log(fails.length ? '\n' + fails.length + ' failure(s)' : '\nboth models loaded in both profiles');
