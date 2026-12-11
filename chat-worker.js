@@ -1,4 +1,4 @@
-const ENGINE_URL = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.0/dist/transformers.min.js';
+const ENGINE_URL = new URL('./vendor/transformers-4.3.0/transformers.min.js', self.location.href).href;
 const ENGINE_SHA384 = 'qgXJ7dcf8bYoYbel57c9rhOd7qRdLSraaF9XvjXERQll0Pf5e/HV8CDccvn3xgTp';
 const ORT_DIR = new URL('./vendor/ort-1.31.0-dev.20260914-8d85527a0/', self.location.href).href;
 let runtime, pipe, model, device, current;
@@ -7,7 +7,7 @@ const errorText = e => String(e?.message || e || 'Unknown engine error').slice(0
 
 async function loadRuntime() {
   if (runtime) return runtime;
-  const response = await fetch(ENGINE_URL, {mode: 'cors', credentials: 'omit', cache: 'force-cache'});
+  const response = await fetch(ENGINE_URL, {credentials: 'omit', cache: 'force-cache'});
   if (!response.ok) throw new Error('Engine download failed (' + response.status + ')');
   const bytes = await response.arrayBuffer();
   const hash = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-384', bytes))));

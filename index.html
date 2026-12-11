@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#191512">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=(), interest-cohort=()">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-ronwrR5LutSiVSddSslSczCuA62sCQhOdJP+kUPWoQ0=' 'sha256-PW3j3dHrj+XvKUOT2TCWJ6K16HtG1EQZg85sT7ZVNh4=' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.0/dist/transformers.min.js; style-src 'unsafe-inline'; connect-src 'self' https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.0/dist/transformers.min.js https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-V7Tr6k4hHTr8FkYMZu6gV8i31lDcfIMUqndNEhDbZO8=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -540,7 +540,7 @@ Same origin only.</div></div>
       <div class="note"><h3>Gemini cloud option</h3><p>Gemini is an opt-in cloud escape hatch using a free Google AI Studio key. EDGE//AI calls Google directly, requires a cloak preview before each send, and leaves the on-device path unchanged as the default.</p></div>
       <div class="note"><h3>NVIDIA NIM container</h3><p>Browsers cannot call NVIDIA's hosted integrate API from this site: NVIDIA allows build.nvidia.com only, and NVCF has no OpenAI-compatible /v1 routes. EDGE//AI instead supports a NIM container you run at localhost or another endpoint you control. The key is optional and memory-only unless saved in the encrypted vault.</p></div>
       <div class="note"><h3>Cloud cloak</h3><p>Cloud routing is off by default. When enabled, the optional cloak replaces detected private details with consistent synthetic twins before a request leaves, then restores them in the reply locally. The encrypted vault holds the mapping. Preview remains mandatory because local pattern detection cannot identify every name or secret.</p></div>
-      <div class="note"><h3>Security posture</h3><p>The AI engine, Transformers.js 4.3.0, loads from jsDelivr at one exact file path, locked to its SHA-384 hash: if a single byte changes, the browser refuses to run it. Its ONNX Runtime WebAssembly is served from this site, byte-identical to the npm release. The page policy allows scripts only from this site, that one pinned file and two hashed inline blocks, and network calls only to the hash-checked jsDelivr engine, Hugging Face (model downloads), Google's Gemini API (only after you connect a key) and your own localhost. There is no analytics, telemetry or tracking. The page refuses to run inside another site's frame. Microphone access is used only when you press Record. Vault history uses PBKDF2-SHA-256 (250,000 rounds, random 128-bit salt) and AES-256-GCM with a fresh 96-bit nonce per write; Lock reloads the page so keys and decrypted history leave memory. Limits: this app shares the aeiouvcode.github.io origin with other projects by the same author, model weights are public third-party data, and a malicious browser extension can still observe any page you open.</p></div>
+      <div class="note"><h3>Security posture</h3><p>The AI engine, Transformers.js 4.3.0, is served from this site and loaded only when you first run a model, never on page load: no third-party script runs in the tab that asks for your passphrase. The vendored engine file is byte-identical to the npm release (SHA-384 qgXJ7dcf8bYoYbel57c9rhOd7qRdLSraaF9XvjXERQll0Pf5e/HV8CDccvn3xgTp), and its ONNX Runtime WebAssembly is served from this site too. The page policy allows scripts only from this site and two hashed inline blocks, and network calls only to this site, Hugging Face (model downloads), Google's Gemini API (only after you connect a key) and your own localhost. There is no analytics, telemetry or tracking. The page refuses to run inside another site's frame. Microphone access is used only when you press Record. Vault history uses PBKDF2-SHA-256 (250,000 rounds, random 128-bit salt) and AES-256-GCM with a fresh 96-bit nonce per write; Lock reloads the page so keys and decrypted history leave memory. Limits: this app shares the aeiouvcode.github.io origin with other projects by the same author, model weights are public third-party data, and a malicious browser extension can still observe any page you open.</p></div>
     </div>
     <div class="footnote">EDGE//AI - on-device inference for any phone<br>Engine: Transformers.js (Hugging Face) + ONNX Runtime Web, WebGPU with WASM fallback<br>No backend. No account. On-device needs no key; optional NIM connects to your own container.</div>
   </section>
@@ -562,23 +562,28 @@ Same origin only.</div></div>
 </div>
 <div class="toast" id="toast"></div>
 
-<script type="importmap">{"integrity":{"https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.0/dist/transformers.min.js":"sha384-qgXJ7dcf8bYoYbel57c9rhOd7qRdLSraaF9XvjXERQll0Pf5e/HV8CDccvn3xgTp"}}</script>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.0/dist/transformers.min.js" integrity="sha384-qgXJ7dcf8bYoYbel57c9rhOd7qRdLSraaF9XvjXERQll0Pf5e/HV8CDccvn3xgTp" crossorigin="anonymous">
 <script type="module">
-import { pipeline, env, TextStreamer } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.0/dist/transformers.min.js';
 
 /* ---------- frame guard: meta frame-ancestors is ignored, so refuse cross-origin embedding here ---------- */
 if(window.top!==window){let same=false;try{same=window.top.location.origin===location.origin;}catch(_){}
   if(!same){document.body.replaceChildren();const a=document.createElement('a');a.href=location.origin+location.pathname;a.target='_top';a.rel='noopener';a.textContent='EDGE//AI cannot run inside another site. Open it directly.';a.style.cssText='display:block;padding:24px;color:#ece3d0;font:14px system-ui';document.body.append(a);throw new Error('cross-origin frame refused');}}
 
-/* ---------- runtime is served from this site: point ONNX Runtime at the vendored, hash-verified wasm ---------- */
+/* ---------- engine: vendored on this origin, loaded on first use, never on page load ----------
+   Nothing from a third party is in the execution path of this page. The passphrase prompt does
+   not depend on any network fetch, and script-src below allows this origin only. */
 const ORT_DIR=new URL('./vendor/ort-1.31.0-dev.20260914-8d85527a0/',location.href).href;
-{const w=env.backends?.onnx?.wasm,cdn=/^https:\/\/cdn\.jsdelivr\.net\/npm\/onnxruntime-web@[^/]+\/dist\//;
+const ENGINE_URL=new URL('./vendor/transformers-4.3.0/transformers.min.js',location.href).href;
+let ENGINE=null;
+async function engine(){
+  if(ENGINE) return ENGINE;
+  const mod=await import(ENGINE_URL);
+  const w=mod.env.backends?.onnx?.wasm,cdn=/^https:\/\/cdn\.jsdelivr\.net\/npm\/onnxruntime-web@[^/]+\/dist\//;
   if(w&&w.wasmPaths&&typeof w.wasmPaths==='object')for(const k of ['mjs','wasm'])w.wasmPaths[k]=String(w.wasmPaths[k]).replace(cdn,ORT_DIR);
-  else if(w)w.wasmPaths=ORT_DIR;}
-
-env.allowLocalModels = false;
-env.useBrowserCache = true;
+  else if(w)w.wasmPaths=ORT_DIR;
+  mod.env.allowLocalModels = false;
+  mod.env.useBrowserCache = true;
+  ENGINE=mod; return mod;
+}
 
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
@@ -840,13 +845,13 @@ async function makePipe(task, m, onp){
   const dev=devPick();
   if(task==='chat') throw new Error('Chat models load in the dedicated worker');
   if(task==='asr'){
-    return await pipeline('automatic-speech-recognition', m.repo, {device:dev, dtype:{encoder_model:'fp32', decoder_model_merged:'q4'}, progress_callback:onp});
+    return (await engine()).pipeline('automatic-speech-recognition', m.repo, {device:dev, dtype:{encoder_model:'fp32', decoder_model_merged:'q4'}, progress_callback:onp});
   }
-  if(task==='translate') return await pipeline('translation', m.repo, {device:dev, dtype:'q8', progress_callback:onp});
-  if(task==='embed') return await pipeline('feature-extraction', m.repo, {device:dev, dtype:'q8', progress_callback:onp});
-  if(task==='vision') return await pipeline('image-classification', m.repo, {device:dev, dtype:'q8', progress_callback:onp});
-  if(task==='sentiment') return await pipeline('sentiment-analysis', m.repo, {device:dev, dtype:'q8', progress_callback:onp});
-  if(task==='tts') return await pipeline('text-to-speech', m.repo, {device:dev, dtype:'q8', progress_callback:onp});
+  if(task==='translate') return (await engine()).pipeline('translation', m.repo, {device:dev, dtype:'q8', progress_callback:onp});
+  if(task==='embed') return (await engine()).pipeline('feature-extraction', m.repo, {device:dev, dtype:'q8', progress_callback:onp});
+  if(task==='vision') return (await engine()).pipeline('image-classification', m.repo, {device:dev, dtype:'q8', progress_callback:onp});
+  if(task==='sentiment') return (await engine()).pipeline('sentiment-analysis', m.repo, {device:dev, dtype:'q8', progress_callback:onp});
+  if(task==='tts') return (await engine()).pipeline('text-to-speech', m.repo, {device:dev, dtype:'q8', progress_callback:onp});
   throw new Error('unknown task');
 }
 function progressUI(card){
@@ -1240,7 +1245,7 @@ function reorderShelfFromHistory(){
 }
 async function timedBench(pipe,m,runIndex){
   let ticks=0, first=null;const mem0=memoryMB(),t0=performance.now();
-  const streamer=new TextStreamer(pipe.tokenizer,{skip_prompt:true,skip_special_tokens:true,callback_function:()=>{if(first==null)first=performance.now();ticks++;}});
+  const streamer=new (await engine()).TextStreamer(pipe.tokenizer,{skip_prompt:true,skip_special_tokens:true,callback_function:()=>{if(first==null)first=performance.now();ticks++;}});
   await pipe([{role:'user',content:'In plain language, explain why local AI privacy matters.'}],{max_new_tokens:64,do_sample:false,streamer});
   const end=performance.now(),sec=(end-t0)/1000;
   return {run:runIndex,tps:ticks/Math.max(sec,.001),seconds:sec,tokens:ticks,ttftMs:first==null?null:Math.round(first-t0),memoryDeltaMB:mem0==null?null:memoryMB()-mem0};

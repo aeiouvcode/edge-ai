@@ -1,7 +1,7 @@
 /* EDGE//AI service worker: network-first shell updates, offline fallback.
    Model files are cached separately by Transformers.js. */
-const SHELL = 'edge-shell-v23';
-const SHELL_URLS = ['./', './index.html', './chat-worker.js', './favicon.svg', './404.html'];
+const SHELL = 'edge-shell-v24';
+const SHELL_URLS = ['./', './index.html', './chat-worker.js', './favicon.svg', './404.html', './vendor/transformers-4.3.0/transformers.min.js'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(SHELL).then(c => c.addAll(SHELL_URLS)).then(() => self.skipWaiting()));
 });
