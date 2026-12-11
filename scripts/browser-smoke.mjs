@@ -20,6 +20,14 @@ const page = await ctx.newPage();
 
 async function open(){
   await page.goto(BASE, {waitUntil: 'domcontentloaded'});
+  // The page installs a service worker that adds COOP/COEP and reloads once so the
+  // document is cross-origin isolated. Clicking Load before that reload lands fails
+  // the load with a generic error, which is what the first CI run showed.
+  for (let i = 0; i < 20; i++){
+    const iso = await page.evaluate(() => !!(window.crossOriginIsolated && navigator.serviceWorker.controller)).catch(() => false);
+    if (iso) break;
+    await page.waitForTimeout(1000);
+  }
   await page.waitForTimeout(1500);
   const session = page.getByRole('button', {name: /session only/i});
   if (await session.count()) { await session.first().click(); await page.waitForTimeout(500); }
@@ -30,7 +38,8 @@ async function open(){
 
 async function loadModel(mid, timeoutMs){
   const card = page.locator('.card[data-mid="' + mid + '"]');
-  await card.locator('.loadbtn').click();
+  await card.scrollIntoViewIfNeeded();
+  await card.locator('.loadbtn').click({timeout: 15000});
   const note = card.locator('.loadnote');
   const started = Date.now();
   while (Date.now() - started < timeoutMs){
