@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#191512">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=(), interest-cohort=()">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-vgCDnuW/YxPRpl0DI/DYHyy6w0gp9JG0AWDELvqdFgs=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-1lZHTT9lZP0uueV98Hx+Xg8AEXIQKEwMpLXUnQoEIDw=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -792,7 +792,7 @@ function showProbeOffer(){
   const conn=navigator.connection||{};
   const metered=conn.saveData===true || /2g|3g|slow-2g/.test(conn.effectiveType||'');
   text.innerHTML='<b>'+esc(m.name)+'</b> runs entirely on this device: '+esc(m.size)+' downloaded once, '
-    +'then it opens instantly and works offline. Nothing about it leaves the device.'
+    +'then it works offline and there is nothing to set up again. Nothing about it leaves the device.'
     +(metered?' <b>Your browser reports a metered or slow connection, so this is worth a thought before you start it.</b>':'');
   go.textContent='Download '+esc(m.size)+' now';
   box.style.display='block';
@@ -1055,11 +1055,11 @@ function setWarmText(phase,v){
   const d=v||{};
   switch(phase){
     case 'offer':
-      wt.innerHTML='<b>'+esc(d.name)+'</b> runs entirely on this device. '+esc(d.size)+', downloaded once, and after that it opens instantly - no download, nothing to set up again. Nothing about it leaves your device.'
+      wt.innerHTML='<b>'+esc(d.name)+'</b> runs entirely on this device. '+esc(d.size)+', downloaded once, and after that there is no download and nothing to set up again. Nothing about it leaves your device.'
         +(d.metered?' <b>Your browser reports a metered or slow connection, so this is worth a thought before you start it.</b>':'');
       break;
     case 'cached':
-      wt.innerHTML='<b>'+esc(d.name)+'</b> is already downloaded on this device, so it starts immediately - no download, nothing to set up.';
+      wt.innerHTML='<b>'+esc(d.name)+'</b> is already downloaded on this device, so there is no download and nothing to set up again.';
       break;
     case 'download':
       wt.textContent='Downloading once: '+fmtProg(d);
