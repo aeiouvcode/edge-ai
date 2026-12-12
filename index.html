@@ -9,7 +9,7 @@
 <!-- No frame-ancestors here: browsers ignore it in a meta tag, and Chrome logs an error saying so on
      every load. GitHub Pages cannot send headers, so framing protection is enforced in script instead
      (the guard at the top of the module below), which is what SECURITY.md documents. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self' 'sha256-S64Bg0wQicA2ov8n04YVd/HX8cRZYwsS8Ad1OjWgCM4=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self' 'sha256-ppTFv396vq06ZZNpubNy65P8OUJLKzgB1GSq+cW95tQ=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -1705,7 +1705,10 @@ function capRowHTML(r){
      The order now is the order a person checks: what was asked, what came back, what that counts as. */
   return '<div class="caprow"><div class="engrow"><span class="name">'+esc(r.name)+'</span>'
     +'<span class="chip '+state+'">'+label+'</span></div>'
-    +'<div class="capaxes">answer '+axTag(r.answered,'right','wrong')+' \u00b7 format '+axTag(r.exact,'exact',r.answered?'not exact':'no answer')+'</div>'
+    /* The format axis is only reported when there was an answer to format: "format: no answer" read like a
+       second failure when it was the same one said twice. */
+    +'<div class="capaxes">answer '+axTag(r.answered,'right','wrong')
+      +(r.answered?' \u00b7 format '+axTag(r.exact,'exact','not exact'):'')+'</div>'
     +'<div class="capprompt">prompt: '+esc(r.prompt)+'</div>'
     +'<div class="capanswer">output: '+esc(shown)+(cut?'\u2026':'')+'</div>'
     +(r.near?'<div class="capprompt" style="color:var(--ok)">near miss: '+esc(r.near)+'. The row still fails the condition as written.</div>':'')
