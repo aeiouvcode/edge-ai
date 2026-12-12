@@ -46,6 +46,22 @@ remotely, so the local tier can be compared against a known artifact rather than
 6. **The card grades it.** The four tests run unchanged, and a user file that passes where the built-in
    model fails is reported as exactly that, with the hash on the row.
 
+7. **The local load reproduces the remote load of the same weights, answer for answer.** Same artifact,
+   same prompts, same card, so the four answers must match the remote run's four answers exactly. A
+   difference means the local path differs from the remote path somewhere that matters: quantisation
+   handling, config or generation config, tokenizer, or the blob-URL serving changing what
+   transformers.js reads. This is the assertion that turns the first local run into a comparison
+   rather than a smoke test.
+
+### Amendment 1 (added 12 Dec, before any local run, reason stated)
+
+Condition 7 needs the decode to be fixed, or "the answers differ" cannot be told apart from "the
+sampling differed". The card currently passes `temperature: 0` only, which is a request for greedy
+decoding rather than a guarantee of it in every runtime path. Before the comparison runs, the card
+pins the decode explicitly (`do_sample: false`, `top_k: 1`, `temperature: 0`) and that change is made
+and committed on its own, so the remote baseline the local run is compared against is measured with
+the same pinned decode. No number exists for the local tier at the time of this amendment.
+
 ## What would make this measurement fail, stated in advance
 
 - A package whose tokenizer files are present but unusable, so validation passes and the load dies late.
@@ -55,6 +71,8 @@ remotely, so the local tier can be compared against a known artifact rather than
   formality. The timing is recorded but is not the claim; responsiveness is.
 - A local load that silently falls back to a remote fetch, which would make the privacy sentence false
   while the card still shows four rows. Condition 5 exists to catch exactly this.
+- A comparison against a baseline produced by a decode that was not actually pinned, which would make a
+  matching result meaningless and a differing result uninterpretable. Amendment 1 exists for this.
 
 ## Out of scope for this step
 
