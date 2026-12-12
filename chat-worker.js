@@ -156,7 +156,12 @@ async function load(id, data) {
         continue;
       }
       device = dev; model = data.repo;
-      send(id, 'loaded', {device: dev, model, dtype});
+      /* The artifact that was actually fetched, not the dtype that was requested. transformers.js
+         substitutes silently on this backend - asking for fp16 fetches the 8-bit file - so a page
+         that reports only the requested dtype is publishing numbers about an unnamed artifact. */
+      const onnxFiles = FETCH_LOG.filter(f => /\/onnx\/[^/]*\.onnx/.test(f.url));
+      const artifact = (onnxFiles[onnxFiles.length - 1] || {}).url?.split('/').pop() || '';
+      send(id, 'loaded', {device: dev, model, dtype, artifact, requested: want});
       return;
     } catch (e) { last = e; await unload().catch(() => {}); }
   }

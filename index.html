@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#191512">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=(), interest-cohort=()">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-pd5ybJB3htyYlRMbBd9kxI0YVRnT4UC/bHWzgVEOeo8=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-Qv+yis0CZal++IaSPAwGgFaCAtsiB4/qP/B57xvzpy0=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -1240,6 +1240,13 @@ async function loadModel(mid){
     card.classList.add('iscached');
     setPill('live','ON-DEVICE');
     openWorkbench(m);
+    /* Say what was loaded, not what was asked for. A requested dtype that resolves to a different
+       file must not leave the page reporting the request as if it were the artifact. */
+    if(m.task==='chat' && loaded && loaded.artifact){
+      const asked=loaded.requested||'q4', got=loaded.artifact;
+      const subst=!got.includes(asked)?' ('+asked+' unavailable on this path - loaded '+got+')':'';
+      $('#wbmeta').textContent=m.repo+' - '+(loaded.device==='webgpu'?'WebGPU':'WASM CPU')+' - '+got+subst;
+    }
     announceToolReady(); if(S.toolQueue.length){const q=S.toolQueue.shift();if(BRIDGE_NAME==='openmuse')handleBridgeInfer({edgeai:'infer',id:'url-'+Date.now(),nonce:BRIDGE_NONCE,messages:[{role:'user',content:q.prompt}],stream:true},q.source);else handleLegacyToolCall({type:'edge-ai:prompt',id:'url-'+Date.now(),prompt:q.prompt},q.source);}
     markCachedBadges();
   }catch(e){
