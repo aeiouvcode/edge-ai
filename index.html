@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#191512">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=(), interest-cohort=()">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-R2qz/ziT7CNx8aSRnPQf54anpkcc7taM2es3YI04dB4=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-rRAnjBh3fn8YTGjiVK9xGtzsG+COtsXrmi51CUr8M7Y=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -1160,11 +1160,16 @@ async function loadModel(mid){
     /* A load that stops reporting is the silent dead end: the pill says LOADING, the card says
        nothing, and a person cannot tell a slow compile from a worker that died. The watchdog
        turns silence into a stated failure after 45 seconds without an event. */
+    /* 45 seconds of total silence, checked every 5. The slowest measured compile on this page is
+       about 2 minutes for 360M and it reports progress events throughout, so 45s of nothing is not
+       a slow load - it is a load that has stopped. Long enough that a stalled-looking but working
+       load is not killed; short enough that a person is not left on LOADING for minutes. */
+    const LOAD_STALL_MS=45000, LOAD_STALL_POLL_MS=5000;
     let lastEvent=performance.now();
     let watchdogClear=()=>{};
     const watchdog=new Promise((_,rej)=>{ const t=setInterval(()=>{
-      if(performance.now()-lastEvent>45000){ clearInterval(t); rej(Object.assign(new Error('load stopped reporting progress'),{code:'stalled'})); }
-    },5000); watchdogClear=()=>clearInterval(t); });
+      if(performance.now()-lastEvent>LOAD_STALL_MS){ clearInterval(t); rej(Object.assign(new Error('load stopped reporting progress'),{code:'stalled'})); }
+    },LOAD_STALL_POLL_MS); watchdogClear=()=>clearInterval(t); });
     const loaded=m.task==='chat' ? await Promise.race([chatRequest('load',{repo:m.repo,device:devPick(),...(DTYPE_OVERRIDE?{dtype:DTYPE_OVERRIDE}:{}),...(THREADS_OVERRIDE?{numThreads:THREADS_OVERRIDE}:{})}, e=>{lastEvent=performance.now(); onp(e.progress);}), watchdog]).finally(()=>watchdogClear()) : null;
     const pipe=m.task==='chat' ? null : await makePipe(m.task, m, onp);
     S.engines[m.task]={pipe, model:m, device:loaded?.device||devPick()};
@@ -1190,7 +1195,19 @@ async function loadModel(mid){
     diagNote(e);
     card.querySelector('.loadnote').textContent=humanError(e,'model load');
     setPill('idle','IDLE');
-    toast('Load failed: '+friendlyLoadError(e), 7000);
+    /* A stated failure is better than LOADING forever, but the reader still needs a way out that
+       is one tap away. The stalled path offers the reload; the ordinary failure keeps its text. */
+    if(e&&e.code==='stalled'){
+      const t=$('#toast');
+      t.replaceChildren(document.createTextNode(friendlyLoadError(e)+' '));
+      const a=document.createElement('a');
+      a.href=location.pathname; a.textContent='Reload the page';
+      a.style.cssText='color:inherit;text-decoration:underline;font-weight:600';
+      t.append(a); t.classList.add('on'); clearTimeout(t._h);
+      t._h=setTimeout(()=>t.classList.remove('on'), 15000);
+    } else {
+      toast('Load failed: '+friendlyLoadError(e), 7000);
+    }
   }finally{
     S.busy=false; card.classList.remove('loading');
     card.querySelector('.loadbtn').disabled=false;
