@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#191512">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=(), interest-cohort=()">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-fwRei5vI77manKecs8EU34LDcUkbc5jiMZI2b72h1l8=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-cxwJsGgGV92+URm0Nx+YMKrIIpWpMyDXFDYdnh8UHVE=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -1059,11 +1059,18 @@ async function startWarm(){
   /* The download is fully accounted for; the compile is not. Once the bytes stop, the card says
      "compiling / warming up" with the bar pinned at 100 percent and no clock, which is the one
      stretch where a person cannot tell working from hung. A number that moves fixes that. */
-  const t0=performance.now();
+  let compileT0=null;
   const tick=setInterval(()=>{
     const card2=document.querySelector('.card[data-mid="'+WARM_MODEL+'"]');
     const n=card2&&card2.querySelector('.loadnote');
-    if(n&&/compiling|warming/i.test(n.textContent)) text.textContent='Compiling on this device - '+Math.round((performance.now()-t0)/1000)+'s elapsed. Nothing is downloading; this is the one-time setup.';
+    if(n&&/compiling|warming/i.test(n.textContent)){
+      /* Count from the moment the bytes stopped, not from the click. The first version started
+         the clock at the click and read "106s elapsed" five seconds into a compile that had been
+         running for five - a number that was true of something else, which is the defect this
+         whole night has been about. */
+      if(compileT0==null) compileT0=performance.now();
+      text.textContent='Compiling on this device - '+Math.round((performance.now()-compileT0)/1000)+'s. Nothing is downloading; this is the one-time setup.';
+    }
   },1000);
   try{
     await loadModel(WARM_MODEL);
