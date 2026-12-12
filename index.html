@@ -9,7 +9,7 @@
 <!-- No frame-ancestors here: browsers ignore it in a meta tag, and Chrome logs an error saying so on
      every load. GitHub Pages cannot send headers, so framing protection is enforced in script instead
      (the guard at the top of the module below), which is what SECURITY.md documents. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self' 'sha256-a3VaKqyCrFG/uMdYoqJCXYFODMWt1lz71YUt1ZDkg9g=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self' 'sha256-1mR51SScYt4/ujQ391AmJbtPS5rI3ck/2XM3MtBEzeY=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -485,6 +485,7 @@ details.cloakbox>summary::after{content:'+';font-family:var(--mono);color:var(--
           <div id="capmeta" style="font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-top:6px"></div>
           <div id="capnote" class="capcopy" style="display:none"></div>
         </div>
+        <div id="capctl" style="display:none;margin:0 0 12px"></div>
         <div id="capcontrol" class="capcopy" style="display:none;margin:0 0 12px"></div>
         <div class="formrow">
           <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn solid" id="caprun">Run the suite</button><button class="btn ghost" id="capcloud">Grade the connected cloud model</button></div>
@@ -1689,7 +1690,7 @@ function capRowHTML(r){
   return '<div class="caprow"><div class="engrow"><span class="name">'+esc(r.name)+'</span>'
     +'<span class="chip '+state+'">'+label+'</span>'
     +'<span style="color:var(--dim);font-size:12px">'+esc(shown)+(cut?'\u2026':'')+'</span></div>'
-    +(r.near?'<div class="capprompt" style="color:var(--ok)">near miss: '+esc(r.near)+' \u2014 the row still fails the condition as written</div>':'')
+    +(r.near?'<div class="capprompt" style="color:var(--ok)">near miss: '+esc(r.near)+'. The row still fails the condition as written.</div>':'')
     +'<div class="capprompt">prompt: '+esc(r.prompt)+'</div>'
     +(r.used!=null?'<div class="capprompt" style="color:'+(r.trunc?'var(--bad)':'var(--faint)')+'">'+r.used+' of '+CAP_MAXTOK+' tokens'
       +(r.trunc?', <b>cut by the cap</b>'
@@ -1723,7 +1724,8 @@ async function capCloudGenerate(messages, opts){
 }
 
 async function runCapabilitySuite(){
-  { const c0=$('#capcontrol'); if(c0){ c0.innerHTML=''; c0.style.display='none'; } }
+  { const c0=$('#capcontrol'); if(c0){ c0.innerHTML=''; c0.style.display='none'; }
+    const c1=$('#capctl'); if(c1){ c1.innerHTML=''; c1.style.display='none'; } }
   if(CAP_RUNNING) return;
   const capT0=performance.now();
   const out=$('#capout'), status=$('#capstatus');
@@ -1776,7 +1778,10 @@ async function runCapabilitySuite(){
   }
   /* The control gets its own short line. Inside the meta line it was the sixth clause of a block a reader on
      a phone skims, and a grader check nobody reads is a grader check that does not exist. */
-  const ctlLine='<div style="margin-top:8px;color:'+(ctl.ok?'var(--dim)':'var(--bad)')+';font-size:13px;line-height:1.45"><span class="caplab">grader check</span> '+ctl.passed+' of '+ctl.of+' conditions accepted a right answer and rejected a wrong one</div>';
+  /* The grader check is a result, not a footnote: in a control run it is the only result the card has, because
+     the fixture is there to prove the conditions can accept a right answer and reject a wrong one. So it lives
+     in its own element, sized for the slot it is in, and it is not nested inside the verdict it may outlive. */
+  const ctlLine='<div style="'+(control?'font-size:16px;line-height:1.5;color:var(--ink)':'margin-top:8px;font-size:13px;line-height:1.45;color:'+(ctl.ok?'var(--dim)':'var(--bad)'))+'"><span class="caplab">grader check</span> '+ctl.passed+' of '+ctl.of+' conditions accepted a right answer and rejected a wrong one</div>';
   if(!ctl.ok){
     $('#capscore').textContent='grader check failed';
     $('#capscore').style.fontSize='30px';
@@ -1793,8 +1798,8 @@ async function runCapabilitySuite(){
     } else {
       capVerdictPaint(cut>0, cut?null:passed);
     }
-    const noteEl=$('#capnote');
-    (noteEl&&noteEl.style.display!=='none'?noteEl:$('#capmeta')).insertAdjacentHTML('afterend',ctlLine);
+    const ctlEl=$('#capctl');
+    if(ctlEl){ ctlEl.innerHTML=ctlLine; ctlEl.style.display='block'; }
   }
   if(cut){
     capNote('The last run cut answers, so it has no score. This run: '+cut+' of '+rows.length+' answers were cut by the cap at '+CAP_MAXTOK+' tokens, which is not a score. '
@@ -1856,7 +1861,7 @@ function capCompare(rows){
   });
   const same=diffs.filter(d=>d.same).length;
   const head='<div class="labstatus" style="margin-top:10px"><b>'+same+' of '+diffs.length+' answers identical</b> to the remote load of the same weights (bench-044, same pinned decode). '
-    +'That is the local path reproducing the remote path exactly \u2014 evidence about the loader, not about the model: both loads fail all four tests.</div>';
+    +'That is the local path reproducing the remote path exactly, which is evidence about the loader and not about the model: both loads fail all four tests.</div>';
   const body=diffs.filter(d=>!d.same).map(d=>'<div class="caprow"><div class="engrow"><span class="name">'+esc(d.name)+'</span><span class="chip no">DIVERGES</span>'
     +'<span style="color:var(--dim);font-size:12px">at character '+d.at+': remote \u201c'+esc(d.want||'(end)')+'\u201d, local \u201c'+esc(d.got||'(end)')+'\u201d</span></div>'
     +'<div class="capprompt">this row is where the local path differs from the remote path</div></div>').join('');
