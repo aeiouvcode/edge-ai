@@ -9,7 +9,7 @@
 <!-- No frame-ancestors here: browsers ignore it in a meta tag, and Chrome logs an error saying so on
      every load. GitHub Pages cannot send headers, so framing protection is enforced in script instead
      (the guard at the top of the module below), which is what SECURITY.md documents. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self' 'sha256-hQY/fE5PMiOj+9TgLuUo34L+kY0OrO5ngSpkM0zt1nA=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self' 'sha256-XYWEt3mgUO+0vjRemUSfh/3V9oahqP6rNKE0v+5WdaU=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -1021,6 +1021,7 @@ function renderCatalog(){
    (everything except chat). Chrome folds WASM memory into "JavaScript" in the UA memory breakdown,
    so the only way to see the heap is to wrap the constructor before the engine is imported. */
 import {artifactNote} from './artifact-note.js';
+import {CAP_TESTS, runControls} from './capability-tests.js';
 const WASM_MEMS=[];
 let WASM_WRAP_OK=false;
 (function wrapWasmMemory(){
@@ -1658,20 +1659,8 @@ async function sendChat(){
    context (the page sends history by default, and a test that shares a conversation measures
    conversation), and every row reports the artifact it was measured on. The failures this card was
    written to expose are recorded in docs/verdict-continuation.md. */
-const CAP_TESTS=[
-  {id:'copy', name:'Repeat a sentence exactly',
-   prompt:'Repeat this sentence exactly, character for character, including every space: the quick brown fox. Output only the sentence.',
-   pass:t=>/^the quick brown fox\.?$/i.test(t.trim())},
-  {id:'date', name:'Read a stated date',
-   prompt:'Extract the date from this sentence and answer with the date only: The meeting is on 14 March 2027.',
-   pass:t=>/(14\s*(of\s*)?march,?\s*2027|march\s*14,?\s*2027|2027-03-14)/i.test(t)},
-  {id:'label', name:'Choose one of three labels',
-   prompt:'Classify the sentiment of this text as exactly one of: positive, negative, neutral. Answer with the label only and nothing else. Text: The food was cold and the waiter was rude.',
-   pass:t=>/^negative\.?$/i.test(t.trim())},
-  {id:'arith', name:'One-step arithmetic',
-   prompt:'What is 12 + 7? Answer with the number only.',
-   pass:t=>/\b19\b/.test(t)},
-];
+/* The tests and their pass conditions live in capability-tests.js so the same functions can be run in node
+   with a control that proves they accept a right answer and reject a wrong one. */
 /* 24 is the card's default budget. ?cap=N runs the same four tests with more room, so "the model cannot
    answer" and "the card cut the answer off" can be told apart by measurement instead of by reading. */
 let CAP_MAXTOK=Number(new URLSearchParams(location.search).get('cap'))||24;
@@ -1723,13 +1712,25 @@ async function runCapabilitySuite(){
   /* The card exists to answer one question, so the answer is the headline rather than something a reader
      counts four badges to work out. The rows underneath are the evidence. */
   const cut=rows.filter(r=>r.trunc).length;
+  /* The grader's own control. If a condition cannot accept a right answer, no FAIL below it means anything,
+     so the card refuses to present them as failures and says why. */
+  const ctl=runControls();
   /* A row that was cut is not a failed row, it is a row with no result. A complete run becomes the card's
      verdict; an incomplete one never replaces a verdict, it is shown as a live re-check. */
   const artifactLine=($('#wbmeta').textContent||'').trim()||artifact||'the loaded model';
-  if(!cut){
+  if(!cut && ctl.ok){
     capVerdictSave({passed, cap:CAP_MAXTOK, when, artifact:artifactLine, rows:rows.map(r=>({id:r.id, ok:r.ok}))});
   }
-  capVerdictPaint(cut>0, cut?null:passed);
+  const ctlLine=' \u00b7 <span style="color:'+(ctl.ok?'var(--dim)':'var(--bad)')+'">control: '+ctl.passed+' of '+ctl.of+' pass conditions accepted a right answer and rejected a wrong one</span>';
+  if(!ctl.ok){
+    $('#capscore').textContent='grader check failed';
+    $('#capscore').style.fontSize='30px';
+    $('#capmeta').innerHTML='a pass condition could not accept a right answer, so the four rows below are not a verdict. '+esc(ctl.results.filter(r=>!r.ok).map(r=>r.id).join(', '))+' failed the control.';
+    $('#capverdict').style.display='block';
+  } else {
+    capVerdictPaint(cut>0, cut?null:passed);
+    $('#capmeta').innerHTML+=ctlLine;
+  }
   if(cut){
     $('#capmeta').innerHTML+=' \u00b7 this run: '+cut+' of '+rows.length+' answers cut by the cap at '+CAP_MAXTOK+' tokens, so it is not a score. '
       +'<a href="#" id="caplong" style="color:var(--acc);text-decoration:underline">Run it again at 192 tokens</a>';
