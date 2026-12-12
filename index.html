@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#191512">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=(), interest-cohort=()">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-rRAnjBh3fn8YTGjiVK9xGtzsG+COtsXrmi51CUr8M7Y=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-+AdU46pUsMrL0sbUZ6sFOHDoeQvOWaJ1IwSzFUsAmDM=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -916,6 +916,19 @@ function renderCatalog(){
    twenty entries, name and message only, no stack, no arguments, and it renders to a hidden
    element in this page. It never reaches the console (check-surface forbids that), never touches
    storage, and never leaves the device. */
+/* Worker lifecycle record. A hang under memory pressure will never reproduce on demand, so the
+   next occurrence has to leave its own account: when the worker is created, when it is killed and
+   by what, and what its error events said. Bounded to ten entries, rendered only through the same
+   hidden diagnostics slot (off unless ?diag=1), never stored and never sent. The stall watchdog
+   quotes the last entries, so the 45-second catch carries a reason instead of only a timeout. */
+const WORKER_LOG=[];
+function workerNote(text){
+  try{
+    WORKER_LOG.push(new Date().toISOString().slice(11,19)+' '+String(text).slice(0,120));
+    if(WORKER_LOG.length>10) WORKER_LOG.shift();
+    diagNote(new Error('worker: '+text));
+  }catch(_){}
+}
 const DIAG=/[?&]diag=1(&|$)/.test(location.search);
 const DIAG_LOG=[];
 function diagNote(e){
@@ -1113,11 +1126,15 @@ async function chatWorker() {
        page's ErrorEvent is the only surviving record. It carries message, filename and line, which
        is exactly what "stopped unexpectedly" was throwing away. */
     const detail=(e&&(e.message||(e.error&&e.error.message)))||'no message';
+    workerNote('onerror: '+detail);
     const where=(e&&e.filename?(' @ '+String(e.filename).split('/').pop()+':'+(e.lineno||'?')):'');
     for (const pending of S.chatPending.values()) pending.reject(new Error('worker onerror - '+detail+where));
     S.chatPending.clear(); S.chatWorker = null; S.chatWorkerPromise = null;
+    workerNote('terminated after onerror');
     worker.terminate();
   };
+  worker.onmessageerror = () => workerNote('onmessageerror (a message could not be deserialized)');
+  workerNote('created, isolated='+self.crossOriginIsolated);
   S.chatWorker = worker;
   return worker;
   })();
@@ -1135,6 +1152,7 @@ function stopChatEngine() {
      worker without clearing the promise handed every later load a dead worker: the load posted
      into it, nothing ever replied, and the page sat on LOADING with no error and no way to tell
      a slow load from a broken one. A page reload was the only recovery. */
+  workerNote('terminated by stop');
   S.chatWorker?.terminate(); S.chatWorker = null; S.chatWorkerPromise = null;
   for (const pending of S.chatPending.values()) pending.reject(new DOMException('Stopped', 'AbortError'));
   S.chatPending.clear();
@@ -1168,7 +1186,7 @@ async function loadModel(mid){
     let lastEvent=performance.now();
     let watchdogClear=()=>{};
     const watchdog=new Promise((_,rej)=>{ const t=setInterval(()=>{
-      if(performance.now()-lastEvent>LOAD_STALL_MS){ clearInterval(t); rej(Object.assign(new Error('load stopped reporting progress'),{code:'stalled'})); }
+      if(performance.now()-lastEvent>LOAD_STALL_MS){ clearInterval(t); rej(Object.assign(new Error('load stopped reporting progress'+(WORKER_LOG.length?' - worker log: '+WORKER_LOG.slice(-3).join(' | '):' - worker log empty')),{code:'stalled'})); }
     },LOAD_STALL_POLL_MS); watchdogClear=()=>clearInterval(t); });
     const loaded=m.task==='chat' ? await Promise.race([chatRequest('load',{repo:m.repo,device:devPick(),...(DTYPE_OVERRIDE?{dtype:DTYPE_OVERRIDE}:{}),...(THREADS_OVERRIDE?{numThreads:THREADS_OVERRIDE}:{})}, e=>{lastEvent=performance.now(); onp(e.progress);}), watchdog]).finally(()=>watchdogClear()) : null;
     const pipe=m.task==='chat' ? null : await makePipe(m.task, m, onp);
