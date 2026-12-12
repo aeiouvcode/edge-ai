@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#191512">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=(), interest-cohort=()">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-/NsoiktUj/Nv7kXf0aD4DwMDVg/vWEdWYw3s6rcOtf8=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-Wj+8sQedSSWp47jbP0nGf35V0ptdUTRB1ULpBM4c7tU=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -298,6 +298,7 @@ details.cloakbox>summary::after{content:'+';font-family:var(--mono);color:var(--
       <div class="label">MODEL SHELF</div>
       <h1>Small models, <em>real</em> AI.</h1>
       <p>Every model here downloads once from Hugging Face into your browser cache, then runs entirely on this device. Sizes are honest - a big download on hotel wifi is a commitment.</p>
+      <p id="fitnote" class="statline" style="display:none;margin:10px 0 0"></p>
     </div>
     <div id="warm" class="card" style="display:none;margin:0 0 14px">
       <div class="label" id="warmlabel">FIRST VISIT</div>
@@ -848,12 +849,25 @@ function fitFor(tier){
 }
 const FITTXT={smooth:'GPU path, fits',ok:'GPU path, tight RAM',slow:'GPU path, slow fit',risky:'no GPU - CPU only'};
 function fitAll(){
+  const seen=[];
   $$('.card[data-mid]').forEach(c=>{
     const m=findModel(c.dataset.mid); if(!m)return;
     const [f]=fitFor(m.tier);
+    seen.push(f);
     const chip=c.querySelector('.fit');
     chip.className='fit chip '+f; chip.textContent=FITTXT[f];
   });
+  /* A badge identical on every card is not a badge, it is a page-level statement wearing one,
+     and it makes the shelf read as a warning list. When every card agrees, say it once above the
+     shelf and let the cards carry only what distinguishes them. */
+  const same=seen.length>1&&seen.every(f=>f===seen[0]);
+  $$('.card[data-mid] .fit').forEach(chip=>{ chip.style.display=same?'none':''; });
+  const note=$('#fitnote');
+  if(note){
+    note.style.display=same?'block':'none';
+    if(same) note.textContent='Every model here runs the '+(seen[0]==='risky'?'CPU path only - this browser has no WebGPU':'GPU path')+' on this device. '
+      +{smooth:'All of them fit.',ok:'Memory is tight; the smaller ones are safer.',slow:'The bigger ones will be slow here.',risky:'Chat will be slow; the small non-chat models are fine.'}[seen[0]];
+  }
 }
 function findModel(id){ for(const g of CATALOG) for(const m of g.items) if(m.id===id) return m; if(S.customModel&&S.customModel.id===id)return S.customModel; return null; }
 function renderCatalog(){
@@ -1041,7 +1055,7 @@ function warmUI(state){
     later.onclick=()=>{ box.style.display='none'; };
     return;
   }
-  text.innerHTML='<b>'+esc(m.name)+'</b> is '+esc(m.size)+'. It downloads once, into this browser, and after that it opens instantly - no download, nothing to set up again. Nothing about it leaves your device.';
+  text.innerHTML='<b>'+esc(m.name)+'</b> runs entirely on this device. '+esc(m.size)+', downloaded once, and after that it opens instantly - no download, nothing to set up again. Nothing about it leaves your device.';
   /* The size goes on the button, because the button is the one thing a person reads.
      Nothing starts until this is pressed. The metered check only adds a warning - it never
      had the right to start a transfer, and navigator.connection is missing on iOS and coarse
@@ -1070,7 +1084,15 @@ async function startWarm(){
          the clock at the click and read "106s elapsed" five seconds into a compile that had been
          running for five - a number that was true of something else, which is the defect this
          whole night has been about. */
-      if(compileT0==null) compileT0=performance.now();
+      if(compileT0==null){
+        compileT0=performance.now();
+        /* A determinate bar pinned at 100 percent beside "compiling" reads as stalled, and a
+           stalled bar is the worst thing a progress indicator can be. The bar measured the
+           download; the download is over, so it goes, and the clock carries the phase. */
+        const wb2=$('#warmbar'), wp2=$('#warmpct');
+        if(wb2) wb2.style.display='none';
+        if(wp2) wp2.style.display='none';
+      }
       text.textContent='Compiling on this device - '+Math.round((performance.now()-compileT0)/1000)+'s. Nothing is downloading; this is the one-time setup.';
     }
   },1000);
