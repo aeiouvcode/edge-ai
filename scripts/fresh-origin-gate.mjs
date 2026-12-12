@@ -29,6 +29,22 @@ if (!fs.existsSync(CHROME)) { console.log('GATE UNAVAILABLE: no browser at ' + C
 /* The same server the measurement harness uses: a plain python http.server on a random port. It is
    deliberately dumb - no caching headers, no rewrite rules - so the only thing being tested is the
    document. The page registers its own worker to supply COOP/COEP and reloads once for isolation. */
+/* Disk headroom first. A workspace at 84% of its cap is how a build fails for a reason that looks like
+   a code bug - this gate needs room for a browser profile, and a refusal with a number in it is better
+   than a mysterious failure later. The floor is 2 GiB free: one fresh Chrome profile here measured at
+   about 0.5 GiB during a model load, so 2 GiB leaves room for a profile plus a retry. */
+import {statfsSync} from 'node:fs';
+try {
+  const fsStat = statfsSync(process.cwd());
+  const freeGiB = (fsStat.bavail * fsStat.bsize) / 1073741824;
+  const FLOOR_GIB = 2;
+  if (freeGiB < FLOOR_GIB) {
+    console.log(`GATE REFUSED: ${freeGiB.toFixed(2)} GiB free, floor is ${FLOOR_GIB} GiB - a browser profile needs about 0.5 GiB and a full disk fails in ways that look like code bugs`);
+    process.exit(1);
+  }
+  console.log(`disk: ${freeGiB.toFixed(1)} GiB free (floor ${FLOOR_GIB} GiB)`);
+} catch (e) { console.log('disk check unavailable: ' + String(e && e.message || e).slice(0, 80)); }
+
 const port = 20000 + Math.floor(Math.random() * 20000);
 const server = spawn('python3', ['-m', 'http.server', String(port), '--bind', '127.0.0.1'], {cwd: ROOT, stdio: 'ignore'});
 await new Promise(r => setTimeout(r, 1500));
