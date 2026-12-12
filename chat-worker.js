@@ -27,6 +27,25 @@ const stage = t => { try { self.postMessage({kind:'diag', text:'stage: '+t}); } 
    it is here: wrap the Memory constructor before the engine is imported, keep the instances, and
    report their byte lengths. Pages never shrink, so this is the granularity the runtime actually
    asks the platform for. */
+/* Which growth step belongs to which file. A step that lands on a weight file arriving is the fetched
+   buffer living beside the copy in the heap; a step that continues after the last file is the runtime
+   sizing its own arena. One clock, taken at module evaluation, so both series can be read together. */
+const T0 = Date.now();
+const FETCH_LOG = [];
+(function wrapFetch(){
+  try{
+    const rf = self.fetch;
+    self.fetch = async function(input, init){
+      const url = String((input && input.url) || input);
+      const short = url.slice(-70);
+      FETCH_LOG.push({t: Date.now()-T0, url: short, phase: 'start'});
+      const res = await rf(input, init);
+      const len = Number((res.headers && res.headers.get('content-length')) || 0);
+      FETCH_LOG.push({t: Date.now()-T0, url: short, phase: 'headers', len});
+      return res;
+    };
+  }catch(_){}
+})();
 const WASM_MEMS = [];
 /* The size the heap ends at does not say whether it was asked for up front or grown into, and those
    are different problems: a fixed request is the engine's floor and can only be lowered by changing
@@ -47,7 +66,7 @@ const WASM_LEDGER = [];
       try{
         const g = m.grow.bind(m);
         m.grow = function(delta){ const r = g(delta); rec.grows++;
-          if (rec.steps.length < 24) rec.steps.push(Math.round(m.buffer.byteLength/1048576));
+          if (rec.steps.length < 24) rec.steps.push({t: Date.now()-T0, mib: Math.round(m.buffer.byteLength/1048576)});
           return r; };
       }catch(_){}
       WASM_MEMS.push(m); return m;
@@ -126,7 +145,7 @@ async function load(id, data) {
   for (const [dev, dtype] of choices) {
     try {
       pipe = await pipeline('text-generation', data.repo, {device: dev, dtype, progress_callback});
-      try { self.postMessage({kind:'diag', text:'wasm heap after load: '+wasmHeapMiB()+' MiB across '+WASM_MEMS.length+' memory(ies) '+WASM_LEDGER.map(r=>'[asked '+r.askedMiB+'MiB '+(r.maxMiB===null?'max unset':'max '+r.maxMiB+'MiB')+' grew '+r.grows+'x to '+r.steps.join('>')+'MiB]').join(' ')}); } catch(_){}
+      try { self.postMessage({kind:'diag', text:'wasm heap after load: '+wasmHeapMiB()+' MiB across '+WASM_MEMS.length+' memory(ies) '+WASM_LEDGER.map(r=>'[asked '+r.askedMiB+'MiB '+(r.maxMiB===null?'max unset':'max '+r.maxMiB+'MiB')+' grew '+r.grows+'x to '+r.steps.map(x=>x.t+'ms:'+x.mib).join('>')+'MiB]').join(' ')+' | files: '+FETCH_LOG.slice(-14).map(f=>f.t+'ms '+f.phase+(f.len?' '+f.len+'B':'')+' '+f.url.split('/').slice(-2).join('/')).join(' ; ')}); } catch(_){}
       const probe = await sanityProbe();
       if (!probe.ok) {
         await unload();

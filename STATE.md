@@ -15,7 +15,14 @@
    refuses the push when the document does not run on a fresh origin (cards, install line, no
    uncaught error). It was proven to fail by reintroducing the ReferenceError that killed the page
    on 2026-12-12 before it was trusted to pass.
-2. **The next probe is the buffer-versus-arena question.** The heap is grown, not reserved
+2. **The next probe is the high-water question.** If one worker keeps one heap for its lifetime, a
+   big model that fails after growing leaves its high-water mark for every later load in that tab.
+   The observed 360M failure kills the renderer, which takes the heap with it, so the carry-over can
+   only happen on a failure that leaves the worker alive - that is the case to construct.
+3. **The buffer-versus-arena question is answered** (`lab/results/bench-031-*.json`): growth lands in
+   one burst after both files have arrived, not during transfer, so it is the runtime's arena and not
+   a retained network buffer. Amplification is 4.0x the weights and 3.6x all fetched bytes.
+4. ~~The buffer-versus-arena question~~ superseded by 3; kept for the shape of the old plan: The heap is grown, not reserved
    (`lab/results/bench-030-*`), so the 725 MiB for 180 MB of weights is either the fetched weight
    buffer living alongside the copy in the heap, or the runtime sizing its own arena. Timestamp the
    eight growth steps against the worker's own fetch events; if each step lands on a file arriving it

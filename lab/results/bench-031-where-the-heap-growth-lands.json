@@ -1,0 +1,35 @@
+{
+  "id": "bench-031",
+  "title": "Where the heap growth lands: which files, at what time, and how much amplification",
+  "date": "2026-12-12",
+  "environment": "Cloud container, headless Chrome (puppeteer-core), random local origin, fresh profile, cross-origin isolated, CPU/WASM. Local files over loopback, so the download phase is far faster than a phone's - this measures the shape of the growth, not a real transfer time.",
+  "question": "Do the eight growth steps coincide with weight files arriving (a fetched buffer living beside the heap copy), or do they continue after the last file lands (the runtime sizing its own arena)? And what is the amplification of fetched bytes to heap bytes?",
+  "method": "The worker wraps self.fetch and the WebAssembly.Memory constructor on one clock taken at module evaluation, so every fetch phase and every grow step carries a millisecond timestamp from the same origin. Both series are printed in the load diagnostic.",
+  "observed": {
+    "fetch": [
+      {"t_ms": 706, "event": "headers", "bytes": 1, "file": "main/generation_config.json"},
+      {"t_ms": 709, "event": "headers", "bytes": 1, "file": "main/tokenizer.json"},
+      {"t_ms": 727, "event": "start", "file": "onnx/model_q4.onnx"},
+      {"t_ms": 834, "event": "headers", "bytes": 180581125, "file": "onnx/model_q4.onnx"},
+      {"t_ms": 3676, "event": "start", "file": "ort-wasm-simd-threaded.asyncify.wasm"},
+      {"t_ms": 3683, "event": "headers", "bytes": 26861777, "file": "ort-wasm-simd-threaded.asyncify.wasm"}
+    ],
+    "grows_mib": [
+      {"t_ms": 4556, "mib": 182}, {"t_ms": 4674, "mib": 218}, {"t_ms": 4692, "mib": 291},
+      {"t_ms": 4766, "mib": 350}, {"t_ms": 4800, "mib": 420}, {"t_ms": 5378, "mib": 504},
+      {"t_ms": 5807, "mib": 604}, {"t_ms": 5995, "mib": 725}
+    ]
+  },
+  "correlation_finding": "The growth does not track the files. All eight steps fall in one 1.4-second burst between 4556 ms and 5995 ms, which is after the 180.5 MB weight file's headers at 834 ms and after the 26.9 MB runtime wasm's headers at 3683 ms - both bodies had finished long before the first step. Nothing grows while a file is arriving; the heap grows after the weights are in hand, while they are parsed and copied in. That points at the runtime's arena, not at a network buffer held during transfer.",
+  "amplification": {
+    "weights_bytes": 180581125,
+    "runtime_wasm_bytes": 26861777,
+    "fetched_bytes_measured": 207442902,
+    "heap_grown_bytes": 743440384,
+    "ratio_heap_to_weights": 4.0,
+    "ratio_heap_to_fetched": 3.6,
+    "note": "Small tokenizer and config files are excluded from fetched_bytes_measured, so 3.6 is an upper bound on the ratio, and the true figure is marginally lower. Heap grown is 725 MiB minus the 16 MiB the constructor asked for, i.e. 709 MiB = 743.4 MB."
+  },
+  "consequence": "The fetched weight buffer is not the surplus. bench-029 measured everything outside the heap at 31-43 MiB at ready, which is far below the 180.5 MB weight file, so the fetched copy is gone by then. Streaming into the heap instead of fetching then copying would therefore not remove the 4x; the amplification is the heap the runtime builds for these weights. The ratio is the number to attack, but the lever is inside the runtime's arena sizing, not in how the bytes arrive.",
+  "not_measured": "360M (never reaches ready here), any phone, the WebGPU path, and whether the arena can be configured smaller - that last one is a hypothesis, not a finding."
+}
