@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#191512">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=(), interest-cohort=()">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-Wj+8sQedSSWp47jbP0nGf35V0ptdUTRB1ULpBM4c7tU=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-/fc4/LWRqATIUSMcLrKSCL4WWzMxZTgMyq07EDS5fco=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -860,13 +860,18 @@ function fitAll(){
   /* A badge identical on every card is not a badge, it is a page-level statement wearing one,
      and it makes the shelf read as a warning list. When every card agrees, say it once above the
      shelf and let the cards carry only what distinguishes them. */
-  const same=seen.length>1&&seen.every(f=>f===seen[0]);
+  /* Without WebGPU every card is on the CPU path, and the badge then repeats a device fact on
+     every row instead of distinguishing them. Hoist it: one line above the shelf, cards clean. */
+  const noGpu=!!(S.probe&&S.probe.webgpu===false);
+  const same=(seen.length>1&&seen.every(f=>f===seen[0]))||noGpu;
   $$('.card[data-mid] .fit').forEach(chip=>{ chip.style.display=same?'none':''; });
   const note=$('#fitnote');
   if(note){
     note.style.display=same?'block':'none';
-    if(same) note.textContent='Every model here runs the '+(seen[0]==='risky'?'CPU path only - this browser has no WebGPU':'GPU path')+' on this device. '
-      +{smooth:'All of them fit.',ok:'Memory is tight; the smaller ones are safer.',slow:'The bigger ones will be slow here.',risky:'Chat will be slow; the small non-chat models are fine.'}[seen[0]];
+    if(same) note.textContent=noGpu
+      ? 'This browser has no WebGPU, so every model here runs the CPU path. The smaller ones are usable; the larger chat models will be slow or will not fit.'
+      : 'Every model here runs the '+(seen[0]==='risky'?'CPU path only':'GPU path')+' on this device. '
+        +({smooth:'All of them fit.',ok:'Memory is tight; the smaller ones are safer.',slow:'The bigger ones will be slow here.',risky:'Chat will be slow; the small non-chat models are fine.'}[seen[0]]||'');
   }
 }
 function findModel(id){ for(const g of CATALOG) for(const m of g.items) if(m.id===id) return m; if(S.customModel&&S.customModel.id===id)return S.customModel; return null; }
