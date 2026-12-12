@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#191512">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=(), interest-cohort=()">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-gTYXLOPObV4F3tQtxybnUUAs73xUpC3ZSg6C4Gy5lyE=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-GcQ0uTPxdjxIlWEqBhyx3lDrixdbJGQU3xWtaxW1GZ4=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -968,11 +968,50 @@ function paintProgress(card,v){
   if(note) note.textContent='downloading '+v.file+' - '+fmtProg(v);
   if(card.dataset.mid===WARM_MODEL) paintWarmProgress(v);
 }
+/* One writer for #warmtext.
+   Two painters owned this element and fought over it: the download painter wrote bytes while the
+   compile clock wrote elapsed seconds, so a reader was told the model was compiling while 40 MB of
+   weights were still in flight, and a settled load could be left holding whichever sentence was
+   written last. Every phase now renders through here, and a phase this function does not recognise
+   renders nothing rather than the last thing it knew - for a status line, absence is the safer
+   failure than a confident stale sentence. */
+function setWarmText(phase,v){
+  const wt=$('#warmtext'); if(!wt) return;
+  const d=v||{};
+  switch(phase){
+    case 'offer':
+      wt.innerHTML='<b>'+esc(d.name)+'</b> runs entirely on this device. '+esc(d.size)+', downloaded once, and after that it opens instantly - no download, nothing to set up again. Nothing about it leaves your device.'
+        +(d.metered?' <b>Your browser reports a metered or slow connection, so this is worth a thought before you start it.</b>':'');
+      break;
+    case 'cached':
+      wt.innerHTML='<b>'+esc(d.name)+'</b> is already downloaded on this device, so it starts immediately - no download, nothing to set up.';
+      break;
+    case 'download':
+      wt.textContent='Downloading once: '+fmtProg(d);
+      break;
+    case 'compile': {
+      const secs=Math.round(d.seconds||0);
+      const el=secs>=60?Math.floor(secs/60)+'m '+(secs%60)+'s':secs+'s';
+      wt.textContent='Compiling on this device - '+el+' elapsed. This phase reports no progress; a few minutes is normal. Nothing is downloading; this is the one-time setup.';
+      break; }
+    case 'banner-raw':
+      wt.textContent=d.text||'';
+      break;
+    case 'ready':
+      wt.textContent=d.text||'Downloaded. It is instant from now on.';
+      break;
+    case 'failed':
+      wt.textContent=d.text||'The download did not finish. You can start it again from the shelf below.';
+      break;
+    default:
+      wt.textContent='';
+  }
+}
 function paintWarmProgress(v){
-  const wb=$('#warmbar'), wp=$('#warmpct'), wt=$('#warmtext');
+  const wb=$('#warmbar'), wp=$('#warmpct');
   if(wb){ const f=wb.querySelector('i'); if(f) f.style.width=v.pct+'%'; }
   if(wp) wp.textContent=v.pct+'%';
-  if(wt&&!v.readyOnly) wt.textContent='Downloading once: '+fmtProg(v);
+  if(!v.readyOnly) setWarmText('download',v);
 }
 function progressUI(card){
   const bar=card.querySelector('.pbar'), pct=card.querySelector('.pct'), note=card.querySelector('.loadnote');
@@ -999,7 +1038,7 @@ function progressUI(card){
          has to get its own sentence back, or the page keeps showing "21s elapsed" beside a card
          that says "ready in 27.4s" - two numbers for one phase, which is the defect class this
          lane keeps finding. */
-      if(card._warmPrev!=null){ const wt=$('#warmtext'); if(wt) wt.textContent=card._warmPrev; card._warmPrev=null; }
+      if(card._warmPrev!=null){ setWarmText('banner-raw',{text:card._warmPrev}); card._warmPrev=null; }
       /* A cache hit reports progress at 100 percent without transferring anything, so "moved" has
          to mean bytes that actually crossed the wire - otherwise a warm load prints
          "Downloading once: 175.6 MB of 175.6 MB" for a download that did not happen. */
@@ -1032,7 +1071,7 @@ function progressUI(card){
         const el=secs>=60?Math.floor(secs/60)+'m '+(secs%60)+'s':secs+'s';
         const line='Compiling on this device - '+el+' elapsed. This phase reports no progress; a few minutes is normal. Nothing is downloading; this is the one-time setup.';
         if(note) note.textContent=line;
-        if(card.dataset.mid===WARM_MODEL){ const wt=$('#warmtext'); if(wt) wt.textContent=line; }
+        if(card.dataset.mid===WARM_MODEL) setWarmText('compile',{seconds:secs});
       },1000); }
     }
   };
@@ -1165,12 +1204,12 @@ function warmUI(state){
   box.style.display='block';
   if(state==='cached'){
     $('#warmlabel').textContent='READY';
-    text.innerHTML='<b>'+esc(m.name)+'</b> is already downloaded on this device, so it starts immediately - no download, nothing to set up.';
+    setWarmText('cached',{name:m.name});
     go.style.display='none'; later.textContent='Dismiss';
     later.onclick=()=>{ box.style.display='none'; };
     return;
   }
-  text.innerHTML='<b>'+esc(m.name)+'</b> runs entirely on this device. '+esc(m.size)+', downloaded once, and after that it opens instantly - no download, nothing to set up again. Nothing about it leaves your device.';
+  setWarmText('offer',{name:m.name,size:m.size,metered:false});
   /* The size goes on the button, because the button is the one thing a person reads.
      Nothing starts until this is pressed. The metered check only adds a warning - it never
      had the right to start a transfer, and navigator.connection is missing on iOS and coarse
@@ -1180,7 +1219,7 @@ function warmUI(state){
   later.onclick=()=>{ box.style.display='none'; toast('Nothing downloaded. The model is on the shelf when you want it.',4000); };
   const conn=navigator.connection||{};
   const metered=conn.saveData===true || /2g|3g|slow-2g/.test(conn.effectiveType||'');
-  if(metered) text.innerHTML+=' <b>Your browser reports a metered or slow connection, so this is worth a thought before you start it.</b>';
+  if(metered) setWarmText('offer',{name:m.name,size:m.size,metered:true});
   go.focus();
 }
 async function startWarm(){
@@ -1190,10 +1229,10 @@ async function startWarm(){
   try{
     await loadModel(WARM_MODEL);
     $('#warmlabel').textContent='READY';
-    text.textContent='Downloaded. It is instant from now on.';
+    setWarmText('ready',{text:'Downloaded. It is instant from now on.'});
     setTimeout(()=>{ box.style.display='none'; },6000);
   }catch(e){
-    text.textContent='The download did not finish. You can start it again from the shelf below.';
+    setWarmText('failed',{});
     bar.style.display='none'; pct.style.display='none'; later.style.display='inline-flex';
   }
 }
