@@ -60,6 +60,18 @@ export const CAP_TESTS = [
    pass: t => WHOLE.arith.test(trim(t))},
 ];
 
+/* What a row shows: the two axes, named, so the card never has to infer one from the other. The names are per
+   test, because the copy row's answer IS the string: the first axis there can only claim the sentence was in
+   what the model said, never that it answered right. Extra words around a copy make the row wrong, and a label
+   that said "answer right" over that output would be the card claiming the model did a job it did not do. */
+const DEFAULT_WORDS = {content: {noun: 'answer', yes: 'right', no: 'wrong'},
+                       whole:   {noun: 'format', yes: 'exact', no: 'not exact'}};
+const AXIS_WORDS = {
+  copy: {content: {noun: 'sentence', yes: 'present', no: 'absent'},
+         whole:   {noun: 'sentence', yes: 'exact',   no: 'not exact'}},
+};
+export function axisWords(id) { return AXIS_WORDS[id] || DEFAULT_WORDS; }
+
 /* What a row shows: the two axes, named, so the card never has to infer one from the other. */
 export function axes(id, text) {
   const t = CAP_TESTS.find(x => x.id === id);
