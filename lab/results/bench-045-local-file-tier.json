@@ -1,0 +1,41 @@
+{
+  "bench": "bench-045",
+  "title": "Local-file tier: same weights from disk, same answers, no network",
+  "measured_at": "2026-12-12T19:01+05:30",
+  "environment": {
+    "host": "cloud container, headless Chrome, puppeteer-core, viewport 411x914 dpr 2.625",
+    "origin": "http://127.0.0.1 served by python3 -m http.server; the app's worker supplies COOP/COEP",
+    "note": "cloud numbers, not a phone"
+  },
+  "material": {
+    "source": "onnx-community/SmolLM2-135M-Instruct-ONNX, files pulled once to disk",
+    "weights": "onnx/model_quantized.onnx, 135658354 bytes, sha256 0fab87142e3eb1fcacb881f8282e7473e62ad66920c347b81f088da6fda2da37",
+    "package": "tokenizer.json 3522656, tokenizer_config.json 3794, config.json 976, generation_config.json 132, special_tokens_map.json 655",
+    "decode": "pinned: do_sample false, top_k 1, temperature 0"
+  },
+  "result": {
+    "hash_ms": [525, 543, 566, 593],
+    "load_seconds": [17, 18, 19],
+    "supplied_files": 6,
+    "requested_by_engine": 5,
+    "never_requested": ["special_tokens_map.json"],
+    "remote_requests_during_load": 0,
+    "card": {"passed": 0, "of": 4},
+    "comparison_with_remote_load": "4 of 4 answers identical to bench-044"
+  },
+  "conditions": {
+    "multi_file_control": "pass - a package is not one file, stated on the card; single .onnx refused by name",
+    "validate_before_load": "pass - refusal names tokenizer.json, tokenizer_config.json, config.json and keeps the load button disabled",
+    "hash_off_main_thread": "pass in effect, deviation recorded - the hash runs in the worker, and the page never blocks; WebCrypto has no streaming digest, so there is no byte-by-byte progress bar, only start and elapsed",
+    "identity_on_every_result": "pass - sha256 and byte size on the card result line and the workbench line",
+    "nothing_leaves_the_browser": "pass - zero requests to any remote host during the load, captured from the page's request log",
+    "card_grades_it": "pass - 0 of 4 on the local copy, same four answers as the remote load",
+    "comparison_asserted": "pass - the card states 4 of 4 identical against bench-044"
+  },
+  "findings": {
+    "placeholder_origin": "The runtime treats an http(s) path as REMOTE and only takes the local path for a non-http one, so a base of https://local.invalid/ still read as an address to fetch from. With remote fetching off the tokenizer resolved to null and the failure was silent at the point of resolution; the model loaded and the tokenizer did not.",
+    "cache_key": "The HTTP cache cannot key a relative path and threw while parsing it, so the cache is off for a local load and back on for a remote one.",
+    "unrequested_files": "The engine asked for 5 of 6 supplied files. Reporting the split is what turns that from a silent omission into a stated fact.",
+    "render_defect": "The suite's final render referenced an identity variable scoped to the comparison function, so the last render threw and the card stayed on 'Running' with four rows visible. Fixed."
+  }
+}
