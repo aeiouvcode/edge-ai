@@ -1,0 +1,16 @@
+{
+  "id": "bench-035",
+  "title": "q4 against q8 on output quality: NOT MADE, blocked in this environment",
+  "date": "2026-12-12",
+  "why_this_bench_exists": "q8 wins on download, heap and speed (bench-032, bench-034). It is not better until its output is compared with q4's, because an int8 graph that is 2x faster and 310 MiB smaller is worse if it writes worse.",
+  "attempted": "Four prompts at temperature 0 with max_new_tokens 24, run on both dtypes through the page's own worker: a checkable capital question, a date extraction, a trivial naming prompt, and a one-sentence summarisation.",
+  "what_happened": "Every multi-prompt sweep ended with 'Attempted to use detached Frame' - the page's frame is gone mid-run. It happened with two prompts in one process as well as four, and on both the direct-worker harness and the same harness that had already completed a two-generation timing run minutes earlier (bench-034). Single-generation runs complete; the failure appears when a second generation follows in the same page.",
+  "verdict": "NOT MEASURED. No quality comparison exists, and the recommendation for q8 stays conditional on one.",
+  "not_the_cause": "The dtype path: both dtypes reach ready and generate at least once in the same harness, so this is not q8 failing to load or failing to answer.",
+  "next_approaches": [
+    "One generation per process: fresh browser per prompt, which costs about 40 s per prompt but removes whatever accumulates between generations.",
+    "Drive the page's own chat UI rather than posting to the worker directly, which is the path a person takes and which earlier sessions used to complete generations.",
+    "Capture the renderer's death reason before the frame detaches, so the next attempt knows whether this is memory pressure, as in bench-028, or something else."
+  ],
+  "not_measured": "q4 and q8 output quality on any prompt, on any device."
+}
