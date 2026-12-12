@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#191512">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=(), interest-cohort=()">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-xkDi8kK9P+YqPQKcwYLvcUfq8DlUP1D9CcEGj3ZEyLM=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-R2qz/ziT7CNx8aSRnPQf54anpkcc7taM2es3YI04dB4=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -642,6 +642,7 @@ function humanError(e, where='task'){
   if(/failed to fetch|networkerror|load failed|fetch/i.test(m)) return 'The download was interrupted before the model was ready. Check the connection, keep this tab open, then retry. Finished files stay cached.';
   if(/out of memory|memory|allocation|buffer/i.test(m)) return 'This model does not fit in the memory available to this tab. Unload the current model or choose a smaller one.';
   if(/not found|404|no such file|unsupported|dtype/i.test(m)) return 'This model package is not compatible with the selected engine or quantization. Try q4, or choose a verified shelf model.';
+  if(/stopped reporting progress|stalled/i.test(m)) return 'The load stopped reporting progress and was given up on. Nothing left the phone. Press Load again - if it repeats, choose a smaller model.';
   if(/permission|denied|notallowed/i.test(m)) return 'Permission was not granted. Allow access in the browser and try again.';
   return 'The '+where+' did not finish on this attempt. Nothing left the phone. Press Load again, or choose a smaller model if it repeats.';
 }
@@ -1114,7 +1115,7 @@ async function chatWorker() {
     const detail=(e&&(e.message||(e.error&&e.error.message)))||'no message';
     const where=(e&&e.filename?(' @ '+String(e.filename).split('/').pop()+':'+(e.lineno||'?')):'');
     for (const pending of S.chatPending.values()) pending.reject(new Error('worker onerror - '+detail+where));
-    S.chatPending.clear(); S.chatWorker = null;
+    S.chatPending.clear(); S.chatWorker = null; S.chatWorkerPromise = null;
     worker.terminate();
   };
   S.chatWorker = worker;
@@ -1130,7 +1131,11 @@ async function chatRequest(action, data = {}, onEvent) {
   });
 }
 function stopChatEngine() {
-  S.chatWorker?.terminate(); S.chatWorker = null;
+  /* The promise is memoised and chatWorker() returns it whenever it exists. Terminating the
+     worker without clearing the promise handed every later load a dead worker: the load posted
+     into it, nothing ever replied, and the page sat on LOADING with no error and no way to tell
+     a slow load from a broken one. A page reload was the only recovery. */
+  S.chatWorker?.terminate(); S.chatWorker = null; S.chatWorkerPromise = null;
   for (const pending of S.chatPending.values()) pending.reject(new DOMException('Stopped', 'AbortError'));
   S.chatPending.clear();
   delete S.engines.chat;
@@ -1152,7 +1157,15 @@ async function loadModel(mid){
     if(S.engines[m.task]&&S.engines[m.task].model.id===m.id){ openWorkbench(m); return; }
     if(S.engines[m.task]) await dropEngine(m.task);
     const t0=performance.now();
-    const loaded=m.task==='chat' ? await chatRequest('load',{repo:m.repo,device:devPick(),...(DTYPE_OVERRIDE?{dtype:DTYPE_OVERRIDE}:{}),...(THREADS_OVERRIDE?{numThreads:THREADS_OVERRIDE}:{})}, e=>onp(e.progress)) : null;
+    /* A load that stops reporting is the silent dead end: the pill says LOADING, the card says
+       nothing, and a person cannot tell a slow compile from a worker that died. The watchdog
+       turns silence into a stated failure after 45 seconds without an event. */
+    let lastEvent=performance.now();
+    let watchdogClear=()=>{};
+    const watchdog=new Promise((_,rej)=>{ const t=setInterval(()=>{
+      if(performance.now()-lastEvent>45000){ clearInterval(t); rej(Object.assign(new Error('load stopped reporting progress'),{code:'stalled'})); }
+    },5000); watchdogClear=()=>clearInterval(t); });
+    const loaded=m.task==='chat' ? await Promise.race([chatRequest('load',{repo:m.repo,device:devPick(),...(DTYPE_OVERRIDE?{dtype:DTYPE_OVERRIDE}:{}),...(THREADS_OVERRIDE?{numThreads:THREADS_OVERRIDE}:{})}, e=>{lastEvent=performance.now(); onp(e.progress);}), watchdog]).finally(()=>watchdogClear()) : null;
     const pipe=m.task==='chat' ? null : await makePipe(m.task, m, onp);
     S.engines[m.task]={pipe, model:m, device:loaded?.device||devPick()};
     card.querySelector('.loadnote').textContent='ready in '+((performance.now()-t0)/1000).toFixed(1)+'s on '+(S.engines[m.task].device==='webgpu'?'GPU (WebGPU)':'CPU (WASM)');
