@@ -7,23 +7,48 @@
   "q4": {
     "resolved_artifact": "model_q4.onnx",
     "runs": [
-      {"ms": 7799, "answer": "I'm glad I could help with that - Paris!", "correct": true},
-      {"ms": 5697, "answer": "The capital of France is Paris.", "correct": true},
-      {"ms": 8549, "answer": "It's an honor to answer this one... Paris!", "correct": true}
+      {
+        "ms": 7799,
+        "answer": "I'm glad I could help with that - Paris!",
+        "correct": true
+      },
+      {
+        "ms": 5697,
+        "answer": "The capital of France is Paris.",
+        "correct": true
+      },
+      {
+        "ms": 8549,
+        "answer": "It's an honor to answer this one... Paris!",
+        "correct": true
+      }
     ],
     "score": "3 of 3"
   },
   "q8": {
     "resolved_artifact": "model_quantized.onnx",
     "runs": [
-      {"ms": 3317, "answer": "The capital of France is Paris.", "correct": true},
-      {"ms": 3090, "answer": "The capital of France is Paris", "correct": true},
-      {"ms": 2042, "answer": "The capital of France is Paris", "correct": true}
+      {
+        "ms": 3317,
+        "answer": "The capital of France is Paris.",
+        "correct": true
+      },
+      {
+        "ms": 3090,
+        "answer": "The capital of France is Paris",
+        "correct": true
+      },
+      {
+        "ms": 2042,
+        "answer": "The capital of France is Paris",
+        "correct": true
+      }
     ],
     "score": "3 of 3"
   },
   "reading": "Both dtypes answer this question correctly in all three runs. Across every observation of it tonight that is 7 of 8 correct (bench-036's incoherent reply is the single miss), so the capital question is a case the model can do and bench-036's failure was variance rather than incapability. q8 is also faster on it here - 2.0 to 3.3 s against 5.7 to 8.5 s - and its answers are cleaner, with no preamble.",
   "what_this_does_not_change": "The date extraction, the arithmetic and the open prompts still failed or rambled in bench-038, and q8's correct answers there arrived inside invented context. A model that reliably knows one capital and reliably fails a two-step date or a sum is a narrow-task model, not an assistant - which is the conclusion recorded in bench-038 and is unaffected by this table.",
   "variance_note": "One question, three runs, two dtypes, and a fourth and fifth observation from earlier benches. This is enough to say the capital question is reliable and nowhere near enough to say anything about the rest of the space - which is the point of reporting n-of-three rather than a single pass.",
-  "not_measured": "Three runs of the other three prompts, any phone, the WebGPU path."
+  "not_measured": "Three runs of the other three prompts, any phone, the WebGPU path.",
+  "preamble_difference": "Where both dtypes are right, q8 is cleaner: q4 wrapped all three correct answers in framing ('I'm glad I could help with that', 'It's an honor to answer this one') while q8 gave 'The capital of France is Paris.' three times with nothing around it. That is a second quality axis behind disk, heap and speed, and a score column would have hidden it."
 }

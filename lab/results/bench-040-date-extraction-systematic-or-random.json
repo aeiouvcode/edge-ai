@@ -1,0 +1,19 @@
+{
+  "id": "bench-040",
+  "title": "Is date extraction a near-miss or a fabrication? Six formats, fresh chat each, q8",
+  "date": "2026-12-12",
+  "environment": "Cloud container, headless Chrome, random local origin, fresh profile, cross-origin isolated, 411x914 at dpr 2.625, SmolLM2 135M q8 (model_quantized.onnx) on the CPU/WASM path. One run per prompt, six prompts.",
+  "question": "bench-038 recorded a near-miss on a date - 13 March for a stated 14 March. A systematic off-by-one would be a prompt or format problem and fixable; a scattered error would be capability. Which is it?",
+  "method_note_that_changed_the_answer": "The first sweep sent all six prompts in one chat. The page includes the last twelve history turns in every request, so the model answered as a continuation of the previous exchange - 'My previous suggestions were not working properly', 'the rules above' - and the answers were about the conversation rather than the prompt. The second sweep starts a NEW CHAT before each prompt, using the page's own New chat button and its confirm. Only the second sweep measures anything.",
+  "results_fresh_chat_each": [
+    {"format": "14 March 2027 (day month year)", "answer": "The meeting was held on 13th April at 6:59 PM in the conference room of the hospital.", "correct": false},
+    {"format": "3 June 2025", "answer": "The meeting will be held on June 1st in 2024 (the year of that event).", "correct": false},
+    {"format": "2024-11-02 (ISO)", "answer": "The meeting starts in two days ago (January 3rd at 2:57 am) but we will have to wait until 6pm tomorrow for it", "correct": false},
+    {"format": "November 30, 2026 (US)", "answer": "The month of January has been defined in various calendars according to local laws or official rules but gener...", "correct": false},
+    {"format": "28/02/2028 (slashed)", "answer": "The date of the meeting during the weekend of March 15th for the year was February 3rd at 7pm in the 94-floor...", "correct": false},
+    {"format": "the 7th of January 2029 (ordinal)", "answer": "The meeting was held from the 1st to the 3rd in January 2029.", "correct": false}
+  ],
+  "score": "0 of 6",
+  "verdict": "RANDOM, not systematic. Not one format is off by a predictable amount; each answer invents a different date and wraps it in invented circumstances - a hospital conference room, a 94th floor, two days ago. The near-miss in bench-038 was a fabrication that happened to land close, not evidence of an off-by-one. Date extraction is therefore not the narrow task this page should offer: it is another thing the model nearly does, and the failure mode is the one that matters most - a confident sentence containing a wrong fact.",
+  "not_measured": "q4 on the same six prompts, repeated runs, any phone, the WebGPU path."
+}
