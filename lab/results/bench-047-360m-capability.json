@@ -59,5 +59,14 @@
     "fast_environment": "The cloud browser compiles 360M in 37.2s and runs the suite in 4s, against a compile that exceeded 85s in the local container. Any comparison of these two numbers must carry the environment, which is why the timings are in this file and the claim is scoped to cloud.",
     "readiness_range": "Ready in 37.2s on one cloud session and 200.2s on another for the same model, same card, same weights. The difference was network throughput (14.4 MB/s against 2.1-2.9 MB/s), not compute. Any single readiness figure for this model is therefore a statement about the connection as much as the machine, and both numbers are recorded."
   },
-  "open_decision": "Whether the label test should accept an answer that names the right label with decoration. Loosening it now, after seeing the result, would be tuning the test to the model. It is recorded as a question for the lane owner, not changed."
+  "open_decision": "Whether the label test should accept an answer that names the right label with decoration. Loosening it now, after seeing the result, would be tuning the test to the model. It is recorded as a question for the lane owner, not changed.",
+  "design_question": {
+    "motivation": "Model-ready time is download-bound: 37.2s at 14.4 MB/s against 200.2s at 2.1-2.9 MB/s for the same 349.7 MB of weights, so on a slow link a visitor waits over three minutes before the page does anything. That is the one moment on this page that can lose a visitor before they see a single row, and no amount of model quality fixes a first impression that never arrives.",
+    "directions_not_built": [
+      "Show download progress with a byte estimate and a time estimate rather than a compile ticker, so the wait is legible instead of open-ended.",
+      "Offer the 135M first and the 360M as an explicit upgrade, so the fast path is the default and the larger model is a choice.",
+      "Keep the card populated from the last cached run so a returning visitor sees the previous verdict while the new load proceeds."
+    ],
+    "status": "recorded as a design question. Not built. Each is cheap to describe and none has been measured yet."
+  }
 }
