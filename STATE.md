@@ -5,12 +5,17 @@
 ## Live
 
 - App: https://aeiouvcode.github.io/edge-ai/ · lab `/lab/` · write-up `/finding/` · tool `/check/`
+- Build: `8970391`, shell cache `edge-shell-v40`. The workbench meta line now shows the onnx file that
+  was actually fetched, and says so when a requested dtype resolved to a different file.
 - Everything below is pushed. Deploys go through `scripts/deploy.sh` (check → push → served-bytes
   smoke). The pre-push hook exists but this environment forces `core.hooksPath=/dev/null`, so
   `deploy.sh` is the gate that actually bites.
 
 ## Start here next run
 
+0. **Write the exact-string assertion for the dtype note, and prove it fails.** The current check only
+   asserts that a note is present, which is how "60 unavailable" passed. Assert the exact expected
+   string and feed it the wrong one first, the way the mutation harness does.
 1. **The pre-push gate is in place.** `scripts/fresh-origin-gate.mjs` runs inside `deploy.sh` and
    refuses the push when the document does not run on a fresh origin (cards, install line, no
    uncaught error). It was proven to fail by reintroducing the ReferenceError that killed the page
@@ -38,6 +43,14 @@
   once), 135M 0/3; both 0/3 on a one-step word problem; both 0/3 on "token" as a language-model token.
 - **Memory is heap sizing, not copies.** 23/184/725 MiB of heap for 4/65/180.6 MB of weights, with
   31-43 MiB outside the heap in every case (`lab/results/bench-029-*.json`).
+- **The heap follows the quantization, not one fixed expansion.** q4 (`model_q4.onnx`, 180,581,125 B)
+  grows to 725 MiB in eight steps; q8 (`model_quantized.onnx`, 135,658,354 B) grows to 415 MiB in
+  seven. 415 is below the 514 MiB an fp32 array of these weights needs, so the q8 path is not
+  dequantizing to fp32 - and the q4 path at 725 is above it. Single runs, not a distribution
+  (`lab/results/bench-032-*`). In this repo q4 is LARGER on disk than q8: 1.33 bytes per weight, a
+  mixed-precision recipe.
+- **fp16 cannot be requested on the wasm path.** Asking for it silently fetches the 8-bit file, which
+  is why the fp16 discriminator is unrun rather than answered (`bench-032`, fp16_attempt).
 - **The heap is GROWN, not reserved.** The worker asks for 16 MiB of a 4096 MiB maximum and grows in
   eight steps to 725 (182/218/291/350/420/504/604/725), identical across five runs
   (`lab/results/bench-030-*.json`). Trimming the initial request would buy nothing.
