@@ -24,8 +24,11 @@ belongs in the same sentence as the number.
 - Per sentence: `tts` produces audio at Kokoro's sampling rate; the page resamples to 16 kHz (Whisper's rate);
   `asr` transcribes it; WER is computed against the input sentence (substitutions + deletions + insertions over
   the reference word count, case- and punctuation-insensitive).
-- Reported: WER per sentence, corpus WER, synthesis time and seconds of audio produced, transcription time and
-  real-time factor (audio seconds / wall seconds), model ids for both stages, device and environment.
+- Reported: WER per sentence, corpus WER **with the total reference word count beside it**, synthesis time and
+  seconds of audio produced, transcription time and real-time factor (audio seconds / wall seconds), model ids
+  for both stages, device and environment. The word count is not decoration: five sentences is a coarse
+  denominator, one error in sixty words is 1.7 per cent, and a percentage without its denominator implies a
+  precision this corpus does not have. The card says the granularity is coarse in the same line as the number.
 - Both whisper-tiny and whisper-base.en, so the numbers can be compared against each other rather than against
   a threshold invented in advance.
 
@@ -42,17 +45,31 @@ belongs in the same sentence as the number.
 
 ## What would make this measurement fail, stated in advance
 
-- **Agreement is not accuracy.** If both models share a bias - a common mispronunciation, a number read the
-  same wrong way - the loop will score it as correct because synthesis and recognition agree. The WER here is
-  an upper bound on quality, not a measurement of it.
+- **The reference is what I asked it to say, not what it said.** The transcription is compared to the input
+  sentence, so if the synthesiser mispronounces a word - a number read as a different number, a proper noun
+  mangled - the transcription that correctly captures the mispronunciation is scored as an error against the
+  reference. That inflates WER, and the inflation is attributed to the wrong stage. Every sentence whose
+  transcription differs is therefore read by hand before the corpus number is reported, and a difference caused
+  by synthesis is recorded as a synthesis failure rather than counted as a recognition error.
 - **Synthetic speech is easier than human speech.** A TTS voice is clean, consistent and free of accent,
-  background noise and disfluency. A good number here does not transfer to a phone in a room.
+  background noise and disfluency, so a model that handles synthetic speech well will score above its real
+  accuracy on a phone in a room. A good number here is a floor on the difficulty, not an estimate of field
+  performance.
 - **Resampling is mine, not theirs.** A linear resample from Kokoro's rate to 16 kHz can cost accuracy, and if
   it does, the number blames the models for my conversion. The resampler is recorded as part of the material.
 - **Whisper hallucinates on quiet or clipped audio**, producing fluent text that was never spoken. A sentence
   whose transcription is longer than its reference is flagged, not averaged in.
 - **The first run is not the run.** Both models compile on first use; the first sentence is reported separately
   from the steady-state ones.
+
+## Decided in advance: what the card says if neither model is usable
+
+"Reported, not graded" still needs a sentence on the page. If both whisper-tiny and whisper-base.en land with a
+corpus WER that makes them unusable for dictation - decided against the tiny-versus-base comparison and the
+per-sentence errors, not against a number picked now - the card states plainly that this device cannot do
+speech locally at these model sizes, with the WER and the timings that show why, in the same place the card
+states the 135M's 0 of 4. That is a finding worth publishing, and it is a better thing to publish than a panel
+with no number in it.
 
 ## Out of scope
 
