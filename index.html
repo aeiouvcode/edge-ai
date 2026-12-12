@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#191512">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=(), interest-cohort=()">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-gEsYjQhlILdwWiLGA93abKSr7WjPSSk+fXNFX7Ag9a0=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-IfToVlRi4eqkVOhZmDd6x2g1d0Z4pbX2P+tyqea7gJc=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -946,7 +946,14 @@ function progressUI(card){
     } else if(p.status==='ready'){
       const fill=bar.querySelector('i'); if(fill) fill.style.width='100%';
       pct.textContent='100%';
-      if(card.dataset.mid===WARM_MODEL) paintWarmProgress({file:'',loaded:0,total:0,pct:100,rate:0,eta:0});
+      /* A warm load reports ready with nothing downloaded, and painting that as progress printed
+         "Downloading once: 0 B of 0 B" in the banner - a sentence about an operation that never
+         happened. Only paint when bytes were actually moved. */
+      const moved=Object.values(files).reduce((a,f)=>a+(f.total||0),0);
+      if(card.dataset.mid===WARM_MODEL){
+        if(moved>0) paintWarmProgress({file:'',loaded:moved,total:moved,pct:100,rate:0,eta:0});
+        else { const wb3=$('#warmbar'), wp3=$('#warmpct'); if(wb3) wb3.style.display='none'; if(wp3) wp3.style.display='none'; }
+      }
     }
     else if(p.status==='initiate'){ if(note) note.textContent='fetching '+p.file; }
     else if(p.status==='done'){ if(note) note.textContent='compiling / warming up'; }
