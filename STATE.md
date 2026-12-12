@@ -11,12 +11,15 @@
 
 ## Start here next run
 
-1. **The measurement harness is the first unit.** `heap2.mjs` in the session workspace verifies that
-   the deployed document is the one in the browser (it refuses to report if the instrument's own
-   install line is missing) - that shape belongs in `scripts/`, and the old reload-chaining harness
-   should go. Nothing this lane measures is trustworthy until the verifier is in the repo.
-2. Then the remaining measurement: nothing outstanding on memory. The heap split is done for all
-   three models.
+1. **The pre-push gate is in place.** `scripts/fresh-origin-gate.mjs` runs inside `deploy.sh` and
+   refuses the push when the document does not run on a fresh origin (cards, install line, no
+   uncaught error). It was proven to fail by reintroducing the ReferenceError that killed the page
+   on 2026-12-12 before it was trusted to pass.
+2. **The next probe is the buffer-versus-arena question.** The heap is grown, not reserved
+   (`lab/results/bench-030-*`), so the 725 MiB for 180 MB of weights is either the fetched weight
+   buffer living alongside the copy in the heap, or the runtime sizing its own arena. Timestamp the
+   eight growth steps against the worker's own fetch events; if each step lands on a file arriving it
+   is the buffer, if the steps continue after the last file it is the arena. Instruments exist.
 
 ## What is measured and settled
 
@@ -28,6 +31,12 @@
   once), 135M 0/3; both 0/3 on a one-step word problem; both 0/3 on "token" as a language-model token.
 - **Memory is heap sizing, not copies.** 23/184/725 MiB of heap for 4/65/180.6 MB of weights, with
   31-43 MiB outside the heap in every case (`lab/results/bench-029-*.json`).
+- **The heap is GROWN, not reserved.** The worker asks for 16 MiB of a 4096 MiB maximum and grows in
+  eight steps to 725 (182/218/291/350/420/504/604/725), identical across five runs
+  (`lab/results/bench-030-*.json`). Trimming the initial request would buy nothing.
+- **Unload does not shrink the heap, and repeated loads do not accumulate.** After unload the buffer
+  stays at 725 MiB and a second load reuses the same single memory instance without growing. The cost
+  is per worker lifetime, not per load. Whether the OS reclaims the pages is unmeasured.
 
 ## Known open items
 
@@ -36,6 +45,9 @@
   instead of hanging, a worker log, and a heartbeat. It has not been reproduced.
 - **The CPU-throttle bracket is unmeasured** - three attempts, three renderer detaches, including
   one from a warm cache. Recorded as unavailable in this environment.
+- **OS-level reclaim after unload is unmeasured.** RSS after unload reads far below RSS at ready, but
+  the baseline in the same runs read higher still, so the attribution is unsafe
+  (`lab/results/bench-030-*.json`, os_reclaim_attempt).
 - **The garbage gate's 0.6 is CHOSEN, not measured** (`lab/results/bench-027-*.json`). It logs every
   decision it makes, so the first real garbage event becomes the first data point.
 - **A stale service worker has hidden deployed changes four times.** Mitigations in place: mechanical

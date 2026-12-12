@@ -1,0 +1,46 @@
+{
+  "id": "bench-030",
+  "title": "Heap shape and lifecycle: was 725 MiB reserved or grown, and does unload return it",
+  "date": "2026-12-12",
+  "environment": "Cloud container, headless Chrome (puppeteer-core) on a random local origin, fresh profile per run, cross-origin isolated, CPU/WASM path. NOT a phone and not a real device of any kind.",
+  "question": "Is the 725 MiB WebAssembly heap for SmolLM2 135M a fixed request made up front, or a working set the runtime grew into? And does unloading the model return it?",
+  "method": "The worker records what the WebAssembly.Memory constructor was asked for (initial pages), the maximum it was given, and every grow call with the resulting buffer.byteLength. A 'heap' action answers a probe at any time, so the heap can be read at ready, after unload and after a second load. Every run first asserts the document's own install line, on an origin where no service worker or cache can supply an older document.",
+  "reserved_versus_grown": {
+    "asked_mib": 16,
+    "maximum_mib": 4096,
+    "grow_calls": 8,
+    "steps_mib": [182, 218, 291, 350, 420, 504, 604, 725],
+    "verdict": "GROWN, not reserved. The engine asks for 16 MiB and grows into 725 as the weights and its arena arrive. There is no up-front reservation to lower, so trimming the constructor's request would buy nothing.",
+    "repeats": "The identical eight steps reproduced on five separate fresh-origin runs."
+  },
+  "page_realm_engine": {
+    "model": "DistilBERT (page-loaded, not worker)",
+    "series": "0 MiB, then 16 MiB at 2.6 s, then 184 MiB at 4.4 s when the card reported ready",
+    "verdict": "Same shape at a smaller scale: nothing is reserved before the weights arrive."
+  },
+  "unload": {
+    "heap_at_ready_mib": 725,
+    "heap_after_unload_mib": 725,
+    "heap_5s_after_unload_mib": 725,
+    "memory_instances": 1,
+    "verdict": "The heap does not shrink on unload. WebAssembly linear memory cannot shrink, so the buffer stays 725 MiB for as long as the worker lives."
+  },
+  "second_load": {
+    "heap_mib": 725,
+    "memory_instances": 1,
+    "new_grow_calls": 0,
+    "verdict": "A load after an unload reuses the same single memory instance and grows nothing. Repeated loads therefore do NOT accumulate: the cost is per worker lifetime, not per model load. No per-load leak was found."
+  },
+  "os_reclaim_attempt": {
+    "method": "Sum of RSS over the browser's own process tree, sampled before load, at ready and after unload.",
+    "runs_mib": [
+      {"before_load": 1438, "at_ready": 1691, "after_unload": 749},
+      {"before_load": 1124, "at_ready": 1436, "after_unload": 491}
+    ],
+    "verdict": "INCONCLUSIVE, and deliberately not used for a claim. The first attempt summed every chrome process on the machine and counted browsers left over from earlier runs; scoping to this browser's own process tree fixed that but the baseline still read higher than the unloaded state in both runs, so the attribution is unsafe. What it does show consistently is that RSS after unload is far below RSS at ready, which is consistent with the OS reclaiming pages of a grown-but-idle heap. Unproven either way.",
+    "next": "A trustworthy reclaim number needs one browser per run on an otherwise idle machine, or a cgroup memory.current reading scoped to the browser."
+  },
+  "method_note": "A timer-based sampler cannot see this growth: the worker's own two-second heartbeat fired twice in a fourteen-second load, both times reading 0 MiB, because compilation blocks the worker's event loop for the whole load. A heartbeat series would have shown 'no heap until ready' and supported the opposite conclusion with numbers behind it. The instrument has to sit inside the blocking code.",
+  "phone_implication": "Unloading a model does not give the heap back while the tab stays open; only closing the tab or terminating the worker does. On a phone that matters for the ceiling, not the floor: one tab holds one heap, and switching between models inside it does not multiply it.",
+  "not_measured": "360M (never reaches ready in this container; renderer killed at 91 s, see bench-028), any phone, the WebGPU path, and OS-level reclaim."
+}

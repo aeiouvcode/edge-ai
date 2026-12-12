@@ -229,6 +229,10 @@ function stopHeartbeat(){ if(heartbeatTimer){ clearInterval(heartbeatTimer); hea
 
 self.onmessage = async ({data}) => {
   const {id, action} = data;
+  /* A heap probe that answers while a model is loaded. Without it the only moment the heap is ever
+     reported is the end of a load, so "did unloading give the memory back" is unanswerable - which is
+     exactly the question a memory ceiling turns on. */
+  if (action === 'heap') { try { self.postMessage({id, kind:'heap', mib:wasmHeapMiB(), mems:WASM_MEMS.length, steps:WASM_LEDGER.map(r=>r.steps.join('>'))}); } catch(_){} return; }
   if (current) { send(id, 'error', {error: 'Engine is busy'}); return; }
   try {
     if (action === 'load') { startHeartbeat('load'); try { await load(id, data); } finally { stopHeartbeat(); } }
