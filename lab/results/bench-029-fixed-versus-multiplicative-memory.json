@@ -1,0 +1,35 @@
+{
+  "id": "bench-029-fixed-versus-multiplicative-memory",
+  "date": "2026-12-12",
+  "question": "Is the resident cost of a loaded model a fixed runtime overhead plus a constant multiple of the weights, or something else?",
+  "method": "Same harness and sampler as bench-028 (headless Chrome, cross-origin isolated, performance.measureUserAgentSpecificMemory(), idle sample before any load, sample after the card reports ready plus 3s). Three model sizes loaded through the page's own Load button.",
+  "points": [
+    {
+      "weights_mb": 4,
+      "resident_mib": 54,
+      "note": "MobileNetV4 classifier 3.8M, ~4 MB weights, ready 2.9s"
+    },
+    {
+      "weights_mb": 65,
+      "resident_mib": 217,
+      "note": "DistilBERT sentiment 67M, ~65 MB weights, ready 3.7s"
+    },
+    {
+      "weights_mb": 180.6,
+      "resident_mib": 768,
+      "note": "SmolLM2 135M q4, 180.6 MB weights, ready 11.9s"
+    }
+  ],
+  "idle_baseline_mib": 1,
+  "arithmetic": {
+    "marginal_mib_per_weight_mb_4_to_65": 2.67,
+    "marginal_mib_per_weight_mb_65_to_180": 4.77,
+    "extrapolation_360m_from_upper_slope_mib": 1766,
+    "extrapolation_360m_at_measured_4_3x_mib": 1677
+  },
+  "finding": "Neither purely fixed nor a constant multiple. The marginal cost per MB of weights RISES with size: about 2.7 MiB per weight-MB between 4 MB and 65 MB, and about 4.8 MiB per weight-MB between 65 MB and 180.6 MB. A single 4.3x ratio therefore understates the cost at larger sizes rather than overstating it.",
+  "fixed_floor": "Even the 4 MB classifier costs 54 MiB resident, so roughly 50 MiB is a floor for having a runtime loaded at all - worth knowing for the smallest models, and it means no model on this page is free.",
+  "360m_verdict": "Both extrapolations land between 1.6 and 1.7 GiB. The phone verdict does not change and the direction of the error is now known: extrapolating from the 135M point is the OPTIMISTIC end.",
+  "not_measured": "360M itself (the load killed the renderer at 91s, see bench-028), any phone, and the WebGPU path.",
+  "environment": "Headless Chrome desktop container, WASM CPU path, cross-origin isolated, one session per point. Not a phone."
+}

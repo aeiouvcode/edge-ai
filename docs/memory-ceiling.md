@@ -5,12 +5,25 @@ in resident memory: SmolLM2 135M q4 (180.6 MB of weights) held **768 MiB** on th
 with `performance.measureUserAgentSpecificMemory()` across four phases. The cost is paid when the
 model becomes ready, is flat six seconds later, and does not grow with a generation.
 
+**And it is not a single ratio (bench-029).** Three sizes measured the same way:
+
+| model | weights | resident |
+|---|---|---|
+| MobileNetV4 classifier | ~4 MB | **54 MiB** |
+| DistilBERT sentiment | ~65 MB | **217 MiB** |
+| SmolLM2 135M q4 | 180.6 MB | **768 MiB** |
+
+The marginal cost per weight-MB **rises** with size - about 2.7 MiB per weight-MB between 4 and 65 MB,
+about 4.8 between 65 and 180.6 MB - so a flat 4.3x understates large models rather than overstating
+them, and extrapolating 360M from the 135M point is the optimistic end. Even the 4 MB classifier
+costs 54 MiB, so roughly 50 MiB is the floor for having a runtime loaded at all.
+
 **What that decides.**
 
 | model | weights | resident at 4.3x | phone verdict |
 |---|---|---|---|
 | SmolLM2 135M q4 | 180.6 MB | **768 MiB (measured)** | phone-class, but a fifth of a 4 GB device for one tab |
-| SmolLM2 360M | ~390 MB | ~1.6 GiB (arithmetic) | **desktop-only** until the ratio comes down |
+| SmolLM2 360M | ~390 MB | 1.6-1.7 GiB (arithmetic, both extrapolations) | **desktop-only** until the ratio comes down |
 
 The 360M figure is arithmetic from the measured ratio, not a measurement. It is included because the
 decision it drives does not need more precision: 1.6 GiB is the regime where a mobile OS discards a
