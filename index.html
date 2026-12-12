@@ -9,7 +9,7 @@
 <!-- No frame-ancestors here: browsers ignore it in a meta tag, and Chrome logs an error saying so on
      every load. GitHub Pages cannot send headers, so framing protection is enforced in script instead
      (the guard at the top of the module below), which is what SECURITY.md documents. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self' 'sha256-IvS1TJgVZSZuMuWftnKjsK9PBegjrpQ1JhCBen/iwu8=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self' 'sha256-KQYL7dfZ1K7ub6HY71bBVtbiAOiK/O/1JwuyyRmEuFw=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -453,6 +453,19 @@ details.cloakbox>summary::after{content:'+';font-family:var(--mono);color:var(--
         <div class="labstatus" id="benchstatus">Pick models. Downloads can be large.</div>
         <div id="benchsummary"></div>
         <div id="benchresults"></div>
+      </div>
+      <div class="labcard">
+        <div class="label">MODEL SLOT · YOUR OWN FILES</div>
+        <h2>Use a model from your disk.</h2>
+        <p>A model package is more than one file. Select all of them together: the <code>.onnx</code> weights, <code>tokenizer.json</code>, <code>tokenizer_config.json</code> and <code>config.json</code>, plus <code>generation_config.json</code> if the package has one. Pick the folder instead if it is easier.</p>
+        <p style="color:var(--faint);font-size:13px">Your files are read in this browser and never uploaded. There is no server in this path: the page hands them to the same worker the built-in model uses, and remote fetching is switched off for the load, so there is no remote path left for it to take.</p>
+        <div class="formrow">
+          <input type="file" id="localfiles" multiple style="padding:8px;max-width:100%">
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="localfolder">Pick a folder instead</button><button class="btn solid" id="localload" disabled>Load these files</button></div>
+          <input type="file" id="localfolderinput" webkitdirectory style="display:none">
+        </div>
+        <div class="labstatus" id="localstatus">Nothing selected.</div>
+        <div id="localpkg"></div>
       </div>
       <div class="labcard">
         <div class="label">CAPABILITY SUITE</div>
@@ -1673,6 +1686,76 @@ async function runCapabilitySuite(){
   CAP_RUNNING=false;
 }
 $('#caprun').onclick=()=>{ runCapabilitySuite(); };
+
+/* ---------- local package tier ----------
+   The slot's second tier: files from the user's disk instead of a repo id. Two rules drive the code
+   below. A package is not one file, so the control takes several and refuses by name rather than
+   failing late. And identity is the weights' hash plus their size, because a filename is not identity
+   and a result that names a filename cannot be compared with anything. */
+const LOCAL_REQUIRED=[
+  {name:'the .onnx weights', test:f=>/\.onnx$/i.test(f.name)},
+  {name:'tokenizer.json', test:f=>/(^|\/)tokenizer\.json$/i.test(f.name)},
+  {name:'tokenizer_config.json', test:f=>/(^|\/)tokenizer_config\.json$/i.test(f.name)},
+  {name:'config.json', test:f=>/(^|\/)config\.json$/i.test(f.name)},
+];
+let LOCAL_SELECTION=[];
+function localRelPath(f){
+  const rel=f.webkitRelativePath||'';
+  return rel ? rel.split('/').slice(1).join('/') : f.name;
+}
+function localAudit(files){
+  const missing=LOCAL_REQUIRED.filter(r=>!files.some(r.test)).map(r=>r.name);
+  return {missing, ok:missing.length===0};
+}
+function localPaint(){
+  const box=$('#localpkg'), st=$('#localstatus'), btn=$('#localload');
+  if(!LOCAL_SELECTION.length){ box.innerHTML=''; st.textContent='Nothing selected.'; btn.disabled=true; return; }
+  const a=localAudit(LOCAL_SELECTION);
+  const total=LOCAL_SELECTION.reduce((n,f)=>n+f.size,0);
+  box.innerHTML='<div class="capprompt" style="margin-top:10px">'+LOCAL_SELECTION.map(f=>esc(localRelPath(f))+' \u00b7 '+f.size.toLocaleString()+' bytes').join('<br>')
+    +'<br>'+LOCAL_SELECTION.length+' files, '+total.toLocaleString()+' bytes in total</div>';
+  if(!a.ok){
+    st.innerHTML='<b>Refused.</b> This selection is missing '+esc(a.missing.join(', '))+'. A model package is not one file: add the missing '+ (a.missing.length>1?'files':'file') +' and select everything together.';
+    btn.disabled=true; return;
+  }
+  st.textContent='Package looks complete: weights, tokenizer, tokenizer config and config are all here.';
+  btn.disabled=false;
+}
+function localPick(files){
+  LOCAL_SELECTION=Array.from(files||[]);
+  localPaint();
+}
+$('#localfiles').onchange=e=>localPick(e.target.files);
+$('#localfolder').onclick=()=>$('#localfolderinput').click();
+$('#localfolderinput').onchange=e=>localPick(e.target.files);
+$('#localload').onclick=async ()=>{
+  if(!LOCAL_SELECTION.length) return;
+  const st=$('#localstatus'), btn=$('#localload');
+  btn.disabled=true;
+  try{
+    st.textContent='Reading '+LOCAL_SELECTION.length+' files from disk...';
+    const files=[];
+    for(const f of LOCAL_SELECTION) files.push({name:f.name, path:localRelPath(f), bytes:await f.arrayBuffer()});
+    st.textContent='Hashing the weights and loading them in the worker. Nothing leaves this browser.';
+    const r=await chatRequest('loadlocal',{files}, e=>{
+      const p=e.progress||{};
+      if(p.status==='hashing') st.textContent='Hashing the weights in the worker: '+Number(p.total||0).toLocaleString()+' bytes. This is the identity the result will carry.';
+      else if(p.status==='hashed') st.textContent='Hashed in the worker. Loading into the engine now.';
+      else if(p.file) st.textContent='Loading '+p.file+(p.total?' ('+Math.round(100*(p.loaded||0)/p.total)+'%)':'');
+    });
+    const m={id:'local:'+String(r.sha256).slice(0,12), task:'chat', name:'Your model file', repo:'sha256:'+String(r.sha256).slice(0,16)+'\u2026 \u00b7 '+Number(r.bytes).toLocaleString()+' bytes'};
+    S.engines.chat={pipe:null, model:m, device:r.device||'wasm'};
+    openWorkbench(m);
+    $('#wbmeta').textContent='sha256:'+r.sha256+' \u00b7 '+Number(r.bytes).toLocaleString()+' bytes - WASM CPU - '+r.onnx;
+    st.innerHTML='Loaded. <b>sha256 '+esc(String(r.sha256).slice(0,16))+'\u2026</b> \u00b7 '+Number(r.bytes).toLocaleString()+' bytes, hashed in '+r.hashMs+'ms, loaded in '+Math.round(r.ms/1000)+'s. The capability card below grades this exact file.';
+    setPill('live','ON-DEVICE');
+  }catch(e){
+    st.textContent=humanError(e,'reply');
+    console.log('local load error: '+String(e&&(e.stack||e.message)||e).slice(0,400));
+  }finally{ btn.disabled=false; }
+};
+
+
 
 /* ---------- cloud cloak: local substitution boundary ---------- */
 const CLOAK_TYPES={EMAIL:'email',PHONE:'phone',ID:'id',ADDRESS:'address',TERM:'protected term'};

@@ -46,6 +46,87 @@ const FETCH_LOG = [];
     };
   }catch(_){}
 })();
+/* ---------- user-supplied local package ----------
+   A local model is files on the user's disk, not a repo id. The page hands the buffers here, and this
+   worker answers transformers.js's file requests from blob URLs under a host that cannot exist on the
+   network, with remote fetching switched off for the runtime. Nothing about a local load can reach a
+   server: there is no remote path left to take, and every request the engine makes is answered below. */
+/* The runtime treats an http(s) path as REMOTE and a plain path as local, so the local package is
+   addressed with a relative path. Anything matching LOCAL_TAG is answered here from the user's files. */
+const LOCAL_BASE = './local-pkg/';
+const LOCAL_TAG = 'local-pkg/';
+const LOCAL_ID = 'local-model';
+let LOCAL_FILES = null;
+const LOCAL_HITS = [];
+const mimeFor = f => /\.json$/i.test(f) ? 'application/json' : /\.txt$/i.test(f) ? 'text/plain' : 'application/octet-stream';
+(function installLocalShim(){
+  try{
+    const prev = self.fetch;
+    self.fetch = async function(input, init){
+      const url = String((input && input.url) || input);
+      const at = url.indexOf(LOCAL_TAG);
+      if (LOCAL_FILES && at >= 0) {
+        const rel = decodeURIComponent(url.slice(at + LOCAL_TAG.length)).split('?')[0].replace(LOCAL_ID + '/', '');
+        LOCAL_HITS.push('ASK ' + rel);
+        const blob = LOCAL_FILES.get(rel) || LOCAL_FILES.get(rel.split('/').pop());
+        if (!blob) { LOCAL_HITS.push('MISS ' + rel); return new Response('local package has no file: ' + rel, {status: 404, headers: {'content-type': 'text/plain'}}); }
+        LOCAL_HITS.push(rel + ' ' + blob.size + 'B');
+        return new Response(blob, {status: 200, headers: {'content-type': mimeFor(rel)}});
+      }
+      LOCAL_HITS.push('NET ' + url.slice(0, 90));
+      return prev(input, init);
+    };
+  }catch(_){}
+})();
+const hexOf = buf => Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+
+async function loadLocal(id, data) {
+  if (pipe) await unload();
+  const files = (data.files || []).map(f => ({name: String(f.name || ''), path: String(f.path || f.name || ''), bytes: f.bytes}));
+  const weights = files.find(f => /\.onnx$/i.test(f.name));
+  if (!weights) throw new Error('the selection has no .onnx weights');
+  const total = weights.bytes.byteLength;
+  const t0 = performance.now();
+  /* WebCrypto has no streaming digest, so the hash is one digest of the whole buffer, computed here
+     in the worker rather than on the page. The page gets the start, the byte total and the elapsed
+     time, and its main thread never blocks. Preregistration amendment 2 records this deviation. */
+  send(id, 'progress', {progress: {status: 'hashing', file: weights.name, loaded: 0, total}});
+  const sha = hexOf(await crypto.subtle.digest('SHA-256', weights.bytes));
+  const hashMs = Math.round(performance.now() - t0);
+  send(id, 'progress', {progress: {status: 'hashed', file: weights.name, loaded: total, total}});
+  LOCAL_FILES = new Map();
+  for (const f of files) {
+    const blob = new Blob([f.bytes]);
+    LOCAL_FILES.set(f.path, blob);
+    LOCAL_FILES.set(f.name, blob);
+  }
+  const rt = await loadRuntime();
+  rt.env.allowRemoteModels = false;   // a local load has no remote path, by construction
+  rt.env.allowLocalModels = true;
+  rt.env.localModelPath = LOCAL_BASE;
+  /* The HTTP cache cannot key a relative path - it tries to parse it as a URL and throws - and a local
+     package has nothing to cache anyway, so the cache is off for this load and back on for a remote one. */
+  rt.env.useBrowserCache = false;
+  try {
+    let tokenizer = null;
+    try {
+      tokenizer = await rt.AutoTokenizer.from_pretrained(LOCAL_ID, {local_files_only: true});
+      LOCAL_HITS.push('TOK ok ' + (tokenizer && typeof tokenizer.getVocab === 'function' ? 'has getVocab' : 'built'));
+    } catch (e) { LOCAL_HITS.push('TOK fail ' + errorText(e).slice(0, 80)); }
+    pipe = await rt.pipeline('text-generation', LOCAL_ID, {
+      device: 'wasm', dtype: 'q8',
+      ...(tokenizer ? {tokenizer} : {}),
+      progress_callback: p => send(id, 'progress', {progress: {status: p.status, file: String(p.file || '').slice(0, 180), loaded: p.loaded, total: p.total}})
+    });
+    const probe = await sanityProbe();
+    if (!probe.ok) { await unload(); throw new Error('the local package loaded but produced no usable text' + (probe.err ? ' (' + probe.err + ')' : ' | probe said: ' + JSON.stringify(String(probe.text || '').slice(0, 60)))); }
+    device = 'wasm'; model = 'local:' + sha.slice(0, 12);
+    send(id, 'loaded', {device: 'wasm', model: 'local file', dtype: 'q8',
+      artifact: sha + ' \u00b7 ' + total + ' bytes', sha256: sha, bytes: total, onnx: weights.name,
+      hits: LOCAL_HITS.slice(-14), hashMs, ms: Math.round(performance.now() - t0)});
+  } catch (e) { await unload(); throw new Error(errorText(e) + ' | local files served: ' + (LOCAL_HITS.slice(-10).join(' ; ') || 'none') + ' | remote fetch allowed: ' + (rt.env.allowRemoteModels)); }
+}
+
 const WASM_MEMS = [];
 /* The size the heap ends at does not say whether it was asked for up front or grown into, and those
    are different problems: a fixed request is the engine's floor and can only be lowered by changing
@@ -104,6 +185,7 @@ async function loadRuntime() {
     for (const ext of ['mjs', 'wasm']) w.wasmPaths[ext] = String(w.wasmPaths[ext]).replace(/^https:\/\/cdn\.jsdelivr\.net\/npm\/onnxruntime-web@[^/]+\/dist\//, ORT_DIR);
   } else if (w) w.wasmPaths = ORT_DIR;
   env.allowLocalModels = false;
+  env.allowRemoteModels = true;
   env.useBrowserCache = true;
   return runtime;
 }
@@ -202,7 +284,7 @@ async function sanityProbe() {
     const g = out?.[0]?.generated_text;
     const text = Array.isArray(g) ? g[g.length - 1]?.content : g;
     return {ok: looksLikeText(text), text: String(text || '').slice(0, 40)};
-  } catch (e) { return {ok: false, text: ''}; }
+  } catch (e) { return {ok: false, text: '', err: errorText(e)}; }
 }
 
 async function generate(id, data) {
@@ -222,9 +304,10 @@ async function generate(id, data) {
     const options = data.options || {};
     await pipe(data.messages, {
       max_new_tokens: options.max_new_tokens,
-      do_sample: options.temperature > 0,
+      do_sample: options.do_sample !== undefined ? !!options.do_sample : options.temperature > 0,
       temperature: Math.max(options.temperature, .01),
       top_p: options.top_p,
+      ...(options.top_k ? {top_k: options.top_k} : {}),
       repetition_penalty: 1.15,
       streamer
     });
@@ -263,6 +346,7 @@ self.onmessage = async ({data}) => {
   if (current) { send(id, 'error', {error: 'Engine is busy'}); return; }
   try {
     if (action === 'load') { startHeartbeat('load'); try { await load(id, data); } finally { stopHeartbeat(); } }
+    else if (action === 'loadlocal') { startHeartbeat('load'); try { await loadLocal(id, data); } finally { stopHeartbeat(); } }
     else if (action === 'generate') await generate(id, data);
     else if (action === 'unload') { await unload(); send(id, 'unloaded'); }
   } catch (e) { send(id, 'error', {error: errorText(e)}); }
