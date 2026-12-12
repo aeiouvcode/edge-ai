@@ -4,7 +4,7 @@
 set -e
 # A stale shell has hidden a change three times, so the version bump is mechanical: if any file the
 # shell caches changed since the last push, bump edge-shell-vN here rather than remembering to.
-SHELL_FILES="index.html chat-worker.js 404.html favicon.svg"
+SHELL_FILES="index.html chat-worker.js 404.html favicon.svg artifact-note.js"
 changed=$(git diff --name-only origin/main...HEAD -- $SHELL_FILES | wc -l)
 if [ "$changed" -gt 0 ]; then
   node -e '

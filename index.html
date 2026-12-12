@@ -9,7 +9,7 @@
 <!-- No frame-ancestors here: browsers ignore it in a meta tag, and Chrome logs an error saying so on
      every load. GitHub Pages cannot send headers, so framing protection is enforced in script instead
      (the guard at the top of the module below), which is what SECURITY.md documents. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self' 'sha256-1lZHTT9lZP0uueV98Hx+Xg8AEXIQKEwMpLXUnQoEIDw=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self' 'sha256-v0hYsDS6t2gfiepECMxcQt6QQdc9baoj0zSlmI4G6es=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -962,6 +962,7 @@ function renderCatalog(){
 /* WebAssembly memory accounting for the models that load on the page rather than in the worker
    (everything except chat). Chrome folds WASM memory into "JavaScript" in the UA memory breakdown,
    so the only way to see the heap is to wrap the constructor before the engine is imported. */
+import {artifactNote} from './artifact-note.js';
 const WASM_MEMS=[];
 let WASM_WRAP_OK=false;
 (function wrapWasmMemory(){
@@ -1281,15 +1282,7 @@ async function loadModel(mid){
     /* Say what was loaded, not what was asked for. A requested dtype that resolves to a different
        file must not leave the page reporting the request as if it were the artifact. */
     if(m.task==='chat' && loaded && loaded.artifact){
-      /* Named values, validated before they reach a sentence. The first version pasted whatever
-         string arrived into "X unavailable on this path", so a harness argument in the wrong
-         position produced "60 unavailable" - a confident sentence about the wrong thing. */
-      const KNOWN_DTYPES=['q4','q8','fp16','fp32','q4f16','int8','uint8','bnb4'];
-      const asked=String(loaded.requested||'q4').toLowerCase(), got=String(loaded.artifact);
-      let note='';
-      if(!KNOWN_DTYPES.includes(asked)) note=' (unrecognised dtype request - loaded '+got+')';
-      else if(!got.includes(asked)) note=' ('+asked+' unavailable on this path - loaded '+got+')';
-      $('#wbmeta').textContent=m.repo+' - '+(loaded.device==='webgpu'?'WebGPU':'WASM CPU')+' - '+got+note;
+      $('#wbmeta').textContent=artifactNote(m.repo, loaded.device, loaded.artifact, loaded.requested);
     }
     announceToolReady(); if(S.toolQueue.length){const q=S.toolQueue.shift();if(BRIDGE_NAME==='openmuse')handleBridgeInfer({edgeai:'infer',id:'url-'+Date.now(),nonce:BRIDGE_NONCE,messages:[{role:'user',content:q.prompt}],stream:true},q.source);else handleLegacyToolCall({type:'edge-ai:prompt',id:'url-'+Date.now(),prompt:q.prompt},q.source);}
     markCachedBadges();
