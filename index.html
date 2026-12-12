@@ -9,7 +9,7 @@
 <!-- No frame-ancestors here: browsers ignore it in a meta tag, and Chrome logs an error saying so on
      every load. GitHub Pages cannot send headers, so framing protection is enforced in script instead
      (the guard at the top of the module below), which is what SECURITY.md documents. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self' 'sha256-fSDgVHywvtHdWZKSvSaNc6myexXYV7058kILnq23gGo=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self' 'sha256-79TaAE0uJ7nhT7cmcnVS2DP2RZxCoI10EGzZjPhfRm4=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -1021,7 +1021,7 @@ function renderCatalog(){
    (everything except chat). Chrome folds WASM memory into "JavaScript" in the UA memory breakdown,
    so the only way to see the heap is to wrap the constructor before the engine is imported. */
 import {artifactNote} from './artifact-note.js';
-import {CAP_TESTS, runControls} from './capability-tests.js';
+import {CAP_TESTS, runControls, nearMiss} from './capability-tests.js';
 const WASM_MEMS=[];
 let WASM_WRAP_OK=false;
 (function wrapWasmMemory(){
@@ -1672,6 +1672,7 @@ function capRowHTML(r){
   return '<div class="caprow"><div class="engrow"><span class="name">'+esc(r.name)+'</span>'
     +'<span class="chip '+(r.ok?'yes':'no')+'">'+(r.ok?'PASS':'FAIL')+'</span>'
     +'<span style="color:var(--dim);font-size:12px">'+esc(shown)+(cut?'\u2026':'')+'</span></div>'
+    +(r.near?'<div class="capprompt" style="color:var(--ok)">near miss: '+esc(r.near)+' \u2014 the row still fails the condition as written</div>':'')
     +'<div class="capprompt">prompt: '+esc(r.prompt)+'</div>'
     +(r.used!=null?'<div class="capprompt" style="color:'+(r.trunc?'var(--bad)':'var(--faint)')+'">'+r.used+' of '+CAP_MAXTOK+' tokens'
       +(r.trunc?', <b>cut by the cap</b>'
@@ -1682,6 +1683,7 @@ function capRowHTML(r){
 let CAP_RUNNING=false;
 async function runCapabilitySuite(){
   if(CAP_RUNNING) return;
+  const capT0=performance.now();
   const out=$('#capout'), status=$('#capstatus');
   if(!S.engines.chat){ status.textContent='Load a chat model on the Models tab first.'; return; }
   CAP_RUNNING=true;
@@ -1702,7 +1704,8 @@ async function runCapabilitySuite(){
     const trunc=!err && stopBy==='length' && used!==null && used>=CAP_MAXTOK;
     const stop=trunc?'length':(stopBy==='length'?'unknown':stopBy);
     const midword=!err && !trunc && /[a-z0-9]$/i.test(text.trim());
-    rows.push({...t, text, err, trunc, used, stopBy:stop, midword, ok:!err && t.pass(text)});
+    const ok=!err && t.pass(text);
+    rows.push({...t, text, err, trunc, used, stopBy:stop, midword, ok, near: ok||err?'':nearMiss(t.id,text)});
     out.innerHTML=rows.map(capRowHTML).join('');
     status.textContent='Running... '+(rows.length)+' of '+CAP_TESTS.length;
   }
@@ -1718,6 +1721,12 @@ async function runCapabilitySuite(){
   /* A row that was cut is not a failed row, it is a row with no result. A complete run becomes the card's
      verdict; an incomplete one never replaces a verdict, it is shown as a live re-check. */
   const artifactLine=($('#wbmeta').textContent||'').trim()||artifact||'the loaded model';
+  /* Where the run happened. The page cannot detect a cloud browser, so the harness declares it and the page
+     states what it knows: without a declaration it says "in this browser session", which is true everywhere
+     and does not claim the reader's phone. */
+  const envLabel=(new URLSearchParams(location.search).get('env')==='cloud')?'in a cloud browser session':'in this browser session';
+  const suiteSecs=((performance.now()-capT0)/1000).toFixed(1);
+  const loadSecs=(((document.querySelector('.card.iscached .loadnote')||{}).textContent||'').match(/ready in ([0-9.]+)s/)||[])[1]||'';
   if(!cut && ctl.ok){
     capVerdictSave({passed, cap:CAP_MAXTOK, when, artifact:artifactLine, rows:rows.map(r=>({id:r.id, ok:r.ok}))});
   }
@@ -1737,7 +1746,7 @@ async function runCapabilitySuite(){
     $('#capmeta').innerHTML+=' \u00b7 this run: '+cut+' of '+rows.length+' answers cut by the cap at '+CAP_MAXTOK+' tokens, so it is not a score. '
       +'<a href="#" id="caplong" style="color:var(--acc);text-decoration:underline">Run it again at 192 tokens</a>';
   }
-  out.innerHTML='<div class="labstatus" style="margin-top:10px"><b>'+passed+' of '+CAP_TESTS.length+' passed</b> on '+esc(artifact||'the loaded model')+' - run on this device, this session, '+esc(when)+'.</div>'
+  out.innerHTML='<div class="labstatus" style="margin-top:10px"><b>'+passed+' of '+CAP_TESTS.length+' passed</b> on '+esc(artifact||'the loaded model')+' - '+esc(envLabel)+', '+esc(when)+' \u00b7 four rows in '+esc(suiteSecs)+'s'+(loadSecs?' \u00b7 model ready in '+esc(loadSecs)+'s':'')+'.</div>'
     + rows.map(capRowHTML).join('')
     + capStopNote(rows)
     + capCompare(rows)

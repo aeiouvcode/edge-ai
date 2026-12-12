@@ -43,6 +43,17 @@ export const CAP_OBSERVED_WRONG = {
   arith: "To add two numbers, you need to find their sum and then subtract that from it. In this case, we're adding 3 (the difference between the first two terms) and 4 (one term). So, the total sum of these two numbers would be 12 + 6 = 18. Now, subtracting 7 gives us: 18 - 7 = 9. Therefore, the answer remains 9 for the given problem.",
 };
 
+/* What a wrong answer got right. A bare FAIL cannot tell a model that misunderstood the task from one that
+   answered correctly and ignored the output constraint, and those are different weaknesses - the second is
+   the more fixable. This classifies the miss without changing the pass condition: the row still fails. */
+export function nearMiss(id, text) {
+  const t = String(text || '');
+  if (id === 'copy' && /quick brown fox/i.test(t)) return 'the sentence with extra words around it';
+  if (id === 'date' && /2027/.test(t)) return 'the right year, the wrong date';
+  if (id === 'label' && /negative/i.test(t)) return 'correct label, wrong format';
+  return '';
+}
+
 export function runControls() {
   const results = CAP_TESTS.map(t => {
     const c = CAP_CONTROLS[t.id] || {};
