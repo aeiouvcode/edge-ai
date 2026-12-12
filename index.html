@@ -9,7 +9,7 @@
 <!-- No frame-ancestors here: browsers ignore it in a meta tag, and Chrome logs an error saying so on
      every load. GitHub Pages cannot send headers, so framing protection is enforced in script instead
      (the guard at the top of the module below), which is what SECURITY.md documents. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self' 'sha256-kK8xrnqvY+0wiHpqzFtEnVso96JyBzeUZi585cMUaeg=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self' 'sha256-9nJ7WtKIHiDLHP5ezJw0UgBREjYHsOSyyWWLg8noZB8=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -39,6 +39,14 @@ a{color:var(--acc);text-decoration:none}
 /* topbar */
 .topbar{position:relative;z-index:40;flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--bg);border-bottom:1px solid var(--line2)}
 .labcard{scroll-margin-top:64px}
+/* Caps is a label treatment, so it is limited to labels. Prose that used to sit inside the caps data line
+   (the not-scored explanation, the stale warning, a failed control) lives in .capcopy: sentence case,
+   16px, normal tracking. A paragraph set in caps loses the word shapes that let an eye skip, and the
+   honest-failure states are the last place to make a reader work. */
+.capcopy{margin-top:8px;font-family:var(--sans);font-size:16px;line-height:1.5;letter-spacing:0;text-transform:none;color:var(--dim)}
+.capcopy b{color:var(--bad);font-weight:600}
+.capcopy a{color:var(--acc);text-decoration:underline}
+.caplab{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-right:6px}
 .wordmark{font-family:var(--serif);font-size:20px;letter-spacing:.02em;white-space:nowrap}
 .wordmark em{font-style:italic;color:var(--acc)}
 .topbar .spacer{flex:1}
@@ -474,6 +482,7 @@ details.cloakbox>summary::after{content:'+';font-family:var(--mono);color:var(--
         <div id="capverdict" style="display:none;margin:10px 0 12px">
           <div style="font-family:var(--serif);font-size:44px;line-height:1;color:var(--ink)"><span id="capscore">0</span><span style="font-size:20px;color:var(--dim)"> of 4 tests</span></div>
           <div id="capmeta" style="font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-top:6px"></div>
+          <div id="capnote" class="capcopy" style="display:none"></div>
         </div>
         <p>Four tests with named pass conditions, run against whatever chat model is loaded, each in a fresh context so one answer cannot condition the next. This is the card that says whether a model can be trusted with a task, not how fast it runs. Every result states the artifact it was measured on.</p>
         <div class="formrow">
@@ -1755,19 +1764,21 @@ async function runCapabilitySuite(){
   }
   /* The control gets its own short line. Inside the meta line it was the sixth clause of a block a reader on
      a phone skims, and a grader check nobody reads is a grader check that does not exist. */
-  const ctlLine='<div style="margin-top:6px;color:'+(ctl.ok?'var(--dim)':'var(--bad)')+';font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase">grader check: '+ctl.passed+' of '+ctl.of+' conditions accepted a right answer and rejected a wrong one</div>';
+  const ctlLine='<div style="margin-top:8px;color:'+(ctl.ok?'var(--dim)':'var(--bad)')+';font-size:13px;line-height:1.45"><span class="caplab">grader check</span> '+ctl.passed+' of '+ctl.of+' conditions accepted a right answer and rejected a wrong one</div>';
   if(!ctl.ok){
     $('#capscore').textContent='grader check failed';
     $('#capscore').style.fontSize='30px';
-    $('#capmeta').innerHTML='a pass condition could not accept a right answer, so the four rows below are not a verdict. '+esc(ctl.results.filter(r=>!r.ok).map(r=>r.id).join(', '))+' failed the control.';
+    $('#capmeta').textContent=''; $('#capmeta').style.display='none';
+    capNote('<b>A pass condition could not accept a right answer</b>, so the four rows below are not a verdict. '+esc(ctl.results.filter(r=>!r.ok).map(r=>r.id).join(', '))+' failed the control.');
     $('#capverdict').style.display='block';
   } else {
     capVerdictPaint(cut>0, cut?null:passed);
-    $('#capmeta').insertAdjacentHTML('afterend',ctlLine);
+    const noteEl=$('#capnote');
+    (noteEl&&noteEl.style.display!=='none'?noteEl:$('#capmeta')).insertAdjacentHTML('afterend',ctlLine);
   }
   if(cut){
-    $('#capmeta').innerHTML+=' \u00b7 this run: '+cut+' of '+rows.length+' answers cut by the cap at '+CAP_MAXTOK+' tokens, so it is not a score. '
-      +'<a href="#" id="caplong" style="color:var(--acc);text-decoration:underline">Run it again at 192 tokens</a>';
+    capNote('The last run cut answers, so it has no score. This run: '+cut+' of '+rows.length+' answers were cut by the cap at '+CAP_MAXTOK+' tokens, which is not a score. '
+      +'<a href="#" id="caplong">Run it again at 192 tokens</a>.');
   }
   out.innerHTML='<div class="labstatus" style="margin-top:10px"><b>'+passed+' of '+CAP_TESTS.length+' passed</b> on '+esc(artifact||'the loaded model')+' - '+esc(envLabel)+', '+esc(when)+' \u00b7 four rows in '+esc(suiteSecs)+'s'+(loadSecs?' \u00b7 model ready in '+esc(loadSecs)+'s':'')+'.</div>'
     + rows.map(capRowHTML).join('')
@@ -1836,6 +1847,12 @@ let CAP_VERDICT=null;
 try{ CAP_VERDICT=JSON.parse(localStorage.getItem(LS_VERDICT)||'null'); }catch(_){ CAP_VERDICT=null; }
 function capVerdictSave(v){ CAP_VERDICT=v; try{ localStorage.setItem(LS_VERDICT, JSON.stringify(v)); }catch(_){} }
 function capCurrentArtifact(){ return ($('#wbmeta').textContent||'').trim(); }
+function capNote(html){
+  const el=$('#capnote'); if(!el) return null;
+  el.innerHTML=html||'';
+  el.style.display=el.innerHTML.trim()?'block':'none';
+  return el;
+}
 function capVerdictPaint(liveCut, livePassed){
   /* Read the stored verdict at paint time rather than only at parse time: the paint runs as the page loads
      and again after a run, and a stored verdict that exists but was not picked up is a card with no answer. */
@@ -1850,13 +1867,15 @@ function capVerdictPaint(liveCut, livePassed){
     const stale=!!(CAP_VERDICT.artifact && current && CAP_VERDICT.artifact!==current);
     score.textContent=String(CAP_VERDICT.passed);
     score.style.fontSize='';
-    meta.innerHTML=esc(CAP_VERDICT.artifact)+' \u00b7 '+esc(CAP_VERDICT.when)+' \u00b7 cap '+CAP_VERDICT.cap+' tokens \u00b7 last complete run'
-      +(stale?' \u00b7 <b style="color:var(--bad)">stale: the loaded model is not the one measured</b>':'');
+    meta.style.display='block';
+    meta.innerHTML=esc(CAP_VERDICT.artifact)+' \u00b7 '+esc(CAP_VERDICT.when)+' \u00b7 cap '+CAP_VERDICT.cap+' tokens \u00b7 last complete run';
+    capNote(stale?'<b>Stale:</b> the loaded model is not the one this was measured on, so this number describes a different artifact.':'');
     el.style.display='block';
     return true;
   }
-  if(liveCut){ score.textContent='not scored'; score.style.fontSize='30px'; meta.innerHTML='the last run cut answers, so it has no score'; el.style.display='block'; return true; }
-  if(livePassed!=null){ score.textContent=String(livePassed); score.style.fontSize=''; meta.textContent='this run scored'; el.style.display='block'; return true; }
+  if(liveCut){ score.textContent='not scored'; score.style.fontSize='30px'; meta.textContent=''; meta.style.display='none';
+    capNote('The last run cut answers, so it has no score.'); el.style.display='block'; return true; }
+  if(livePassed!=null){ score.textContent=String(livePassed); score.style.fontSize=''; meta.style.display='block'; meta.textContent='this run scored'; capNote(''); el.style.display='block'; return true; }
   el.style.display='none';
   return false;
 }
