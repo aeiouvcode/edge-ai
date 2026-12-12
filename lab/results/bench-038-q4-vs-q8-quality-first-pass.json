@@ -7,22 +7,63 @@
   "results": {
     "q4": {
       "resolved_artifact": "model_q4.onnx",
-      "capital": {"correct": true, "ms": 5334, "answer": "The capital of France is Paris."},
-      "date": {"correct": false, "ms": 8136, "answer": "On 13 March 2027.", "note": "right format, wrong day - the prompt says 14"},
-      "arith": {"correct": false, "ms": 11600, "answer": "I don't know how to do that so I will just use \"5\"."},
-      "colour": {"correct": null, "ms": 22967, "answer": "Red - it's mentioned in the passage but not explained by the question..."},
+      "capital": {
+        "correct": true,
+        "ms": 5334,
+        "answer": "The capital of France is Paris."
+      },
+      "date": {
+        "correct": false,
+        "ms": 8136,
+        "answer": "On 13 March 2027.",
+        "note": "right format, wrong day - the prompt says 14"
+      },
+      "arith": {
+        "correct": false,
+        "ms": 11600,
+        "answer": "I don't know how to do that so I will just use \"5\"."
+      },
+      "colour": {
+        "correct": null,
+        "ms": 22967,
+        "answer": "Red - it's mentioned in the passage but not explained by the question..."
+      },
       "checkable_score": "1 of 3"
     },
     "q8": {
       "resolved_artifact": "model_quantized.onnx",
-      "capital": {"correct": true, "ms": 12937, "answer": "The City of Paris (Cities & Counties) ... L'Autorites et la Lumiere de Paris au Colle...", "note": "contains Paris but rambles into invented context"},
-      "date": {"correct": true, "ms": 5913, "answer": "On 14 March 2027 at 9 PM, a conference was held in Paris...", "note": "right date, invented the rest"},
-      "arith": {"correct": false, "ms": 3464, "answer": "One thousand seven hundred nine."},
-      "colour": {"correct": null, "ms": 57265, "answer": "Blackness = Yellowish red white violet blue turquoise..."},
+      "capital": {
+        "correct": true,
+        "ms": 12937,
+        "answer": "The City of Paris (Cities & Counties) ... L'Autorites et la Lumiere de Paris au Colle...",
+        "note": "contains Paris but rambles into invented context"
+      },
+      "date": {
+        "correct": true,
+        "ms": 5913,
+        "answer": "On 14 March 2027 at 9 PM, a conference was held in Paris...",
+        "note": "right date, invented the rest"
+      },
+      "arith": {
+        "correct": false,
+        "ms": 3464,
+        "answer": "One thousand seven hundred nine."
+      },
+      "colour": {
+        "correct": null,
+        "ms": 57265,
+        "answer": "Blackness = Yellowish red white violet blue turquoise..."
+      },
       "checkable_score": "2 of 3"
     }
   },
   "reading": "Neither dtype is reliable. q4 gets the capital and misses the date by one day and the arithmetic entirely; q8 gets the capital and the date but only inside invented sentences, and misses the arithmetic. The open colour prompt produced rambling from both. One run per cell is not a rate - the same capital question produced 'That's quite the opposite of what you want to say' in bench-036 on the same model and dtype - so these are first-pass observations and the next run needs three runs per cell reported as n-of-three.",
   "what_this_does_to_the_recommendation": "The quality axis neither vetoes q8 nor supports it yet: on this single pass q8 is right more often, and both are unusable for anything requiring a correct short answer. The q8 recommendation therefore still rests on download, heap and speed, with quality unresolved.",
-  "not_measured": "Three runs per cell, any phone, the WebGPU path, and any prompt beyond these four."
+  "not_measured": "Three runs per cell, any phone, the WebGPU path, and any prompt beyond these four.",
+  "conclusion_recorded_at_the_time_of_the_measurement": {
+    "neither_dtype_is_reliable_for_open_question_answering": "q4 scored 1 of 3 checkable and q8 2 of 3, and both of q8's correct answers carry the right string inside an invented paragraph. That is not 2 of 3 in any useful sense, and the dtype choice is therefore moot for quality - it is a decision about download size, heap and speed only.",
+    "the_real_question_is_what_the_page_claims": "A 135M model that answers a capital question correctly and fabricates a civic context around it is not a general assistant, and no quantization fixes that. It may be adequate for a narrow, checkable task - extraction with a fixed output shape, classification, completion inside a constrained template. The next unit is to find the narrowest task this model does RELIABLY and shape what the page offers around it, with an n-of-three table as the evidence for which task qualifies.",
+    "the_failure_mode_that_matters_most": "Invention around a correct answer. A wrong answer is visibly wrong; a right answer wrapped in an invented conference, an invented civic directory entry, or an invented passage is not. Both dtypes did this, and it is recorded as the primary quality risk rather than as a rounding error.",
+    "why_this_is_written_now": "So the record cannot later be read as 'q8 was better'. The three-run sweep still needs running - bench-036 already showed the same capital question answering incoherently once - but the conclusion does not depend on it."
+  }
 }
