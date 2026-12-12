@@ -1,6 +1,7 @@
-const ENGINE_GZ_URL = new URL('./vendor/transformers-4.3.0/transformers.min.js.gz', self.location.href).href;
+const BASE = self.__EDGE_BASE__ || self.location.href;
+const ENGINE_GZ_URL = new URL('./vendor/transformers-4.3.0/transformers.min.js.gz', BASE).href;
 const ENGINE_SHA384 = 'qgXJ7dcf8bYoYbel57c9rhOd7qRdLSraaF9XvjXERQll0Pf5e/HV8CDccvn3xgTp';
-const ORT_DIR = new URL('./vendor/ort-1.31.0-dev.20260914-8d85527a0/', self.location.href).href;
+const ORT_DIR = new URL('./vendor/ort-1.31.0-dev.20260914-8d85527a0/', BASE).href;
 let runtime, pipe, model, device, current;
 
 /* A worker that dies silently is undiagnosable from the page: the page only learns that the worker

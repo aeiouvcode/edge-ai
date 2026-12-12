@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#191512">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=(), interest-cohort=()">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-CwAJNKzND08gb9HQ1kD3Z+ETMNoLf4hH2AG1gBxQaKw=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-CIe+lfU2pxgktU+ubBQNnwElhjPdZxZ2TI4HBy+2TGs=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -1000,9 +1000,24 @@ function progressUI(card){
     }
   };
 }
-function chatWorker() {
+async function chatWorker() {
   if (S.chatWorker) return S.chatWorker;
-  const worker = new Worker('./chat-worker.js', {type:'module'});
+  if (S.chatWorkerPromise) return S.chatWorkerPromise;
+  S.chatWorkerPromise = (async () => {
+  let worker;
+  if (self.crossOriginIsolated) {
+    /* Under cross-origin isolation a worker served from a URL does not start on this origin - a
+       three-line probe worker with no imports fails the same way, with an empty error event - while
+       a worker built from a blob does start. So isolate the workaround to the isolated path: fetch
+       the script, prepend the real base URL (a blob worker's own location is blob:, so relative
+       resolution inside it would break), and construct from the object URL. The shipping path
+       below is untouched. */
+    const src = await (await fetch('./chat-worker.js')).text();
+    const prelude = 'self.__EDGE_BASE__=' + JSON.stringify(new URL('./chat-worker.js', location.href).href) + ';\n';
+    worker = new Worker(URL.createObjectURL(new Blob([prelude + src], {type:'text/javascript'})), {type:'module'});
+  } else {
+    worker = new Worker('./chat-worker.js', {type:'module'});
+  }
   worker.onmessage = ({data}) => {
     const pending = S.chatPending.get(data.id);
     if (data.kind === 'diag') { diagNote(new Error('worker: ' + data.text)); return; }
@@ -1025,9 +1040,11 @@ function chatWorker() {
   };
   S.chatWorker = worker;
   return worker;
+  })();
+  return S.chatWorkerPromise;
 }
-function chatRequest(action, data = {}, onEvent) {
-  const worker = chatWorker(), id = ++S.chatSequence;
+async function chatRequest(action, data = {}, onEvent) {
+  const worker = await chatWorker(), id = ++S.chatSequence;
   return new Promise((resolve, reject) => {
     S.chatPending.set(id, {resolve, reject, onEvent});
     worker.postMessage({id, action, ...data});
