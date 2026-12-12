@@ -477,6 +477,7 @@ details.cloakbox>summary::after{content:'+';font-family:var(--mono);color:var(--
         </div>
         <p>Four tests with named pass conditions, run against whatever chat model is loaded, each in a fresh context so one answer cannot condition the next. This is the card that says whether a model can be trusted with a task, not how fast it runs. Every result states the artifact it was measured on.</p>
         <p style="color:var(--faint);font-size:13px">A pass on the copy test is weaker evidence than a fail: a model that ignores the instruction can still emit the sentence by luck. The other three can only pass by doing the thing they test.</p>
+        <p style="color:var(--faint);font-size:13px">These tests run against the model loaded on this device. A cloud model from the Gemini card is not scored here, and the card makes no claim about one.</p>
         <div class="formrow">
           <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn solid" id="caprun">Run the suite</button></div>
         </div>
