@@ -2,6 +2,17 @@ const ENGINE_GZ_URL = new URL('./vendor/transformers-4.3.0/transformers.min.js.g
 const ENGINE_SHA384 = 'qgXJ7dcf8bYoYbel57c9rhOd7qRdLSraaF9XvjXERQll0Pf5e/HV8CDccvn3xgTp';
 const ORT_DIR = new URL('./vendor/ort-1.31.0-dev.20260914-8d85527a0/', self.location.href).href;
 let runtime, pipe, model, device, current;
+
+/* A worker that dies silently is undiagnosable from the page: the page only learns that the worker
+   stopped, not why. These two traps report the worker's own uncaught failure before it goes down.
+   They stay in permanently - the next failure will be a different one. */
+self.addEventListener('error', e => {
+  try { self.postMessage({kind:'fatal', error:(e && (e.name||'Error'))+': '+(e && e.message || 'worker error')}); } catch(_){}
+});
+self.addEventListener('unhandledrejection', e => {
+  try { const r=e && e.reason; self.postMessage({kind:'fatal', error:((r && r.name)||'UnhandledRejection')+': '+((r && r.message)||String(r))}); } catch(_){}
+});
+
 const send = (id, kind, data = {}) => self.postMessage({id, kind, ...data});
 const errorText = e => String(e?.message || e || 'Unknown engine error').slice(0, 500);
 
