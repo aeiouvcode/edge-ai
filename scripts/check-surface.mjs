@@ -15,6 +15,13 @@ assert(sw.includes("'./404.html'") && sw.includes("'./favicon.svg'"),'Offline sh
 assert(map.includes('Surface quality and release checklist'),'Feature map checklist missing');
 assert(!html.includes('data.error?.message') && !html.includes('data.detail||data.message'),'Raw remote error body exposed');
 assert(!html.includes('console.error('),'Console stack trace exposure');
+// The diagnostics slot must stay shut: hidden by default, capture gated on ?diag=1, and it may
+// never persist, beacon or log. A diagnostics path with no test that it stays shut is one that
+// will one day be open.
+assert(/<pre id="diag"[^>]*style="display:none/.test(html),'Diagnostics slot must be hidden by default');
+assert(/function diagNote\(e\)\{\s*if\(!DIAG\)\s*return;/.test(html),'Diagnostics capture must be off without ?diag=1');
+assert(!/localStorage[^;]{0,40}DIAG_LOG|sessionStorage[^;]{0,40}DIAG_LOG/.test(html),'Diagnostics must not persist');
+assert(!/sendBeacon/.test(html),'Diagnostics must not beacon');
 assert(!html.includes('naksh@example.com') && !html.includes('+91 98765 43210'),'Identifying example copy remains');
 assert(read('chat-worker.js').includes('ENGINE_SHA384'),'Worker integrity gate missing');
 assert(html.includes("if(task==='chat') throw new Error('Chat models load in the dedicated worker')"),'Main-thread chat load path returned');

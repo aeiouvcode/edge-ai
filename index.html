@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#191512">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=(), interest-cohort=()">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-v3r/d2nkw2aDcLxui1YG5lc7dLwO66/DnGgE6gQifz0=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-/7uqH6SrM8TTbVZu7XOv4653ztBkHblLLoXeueMQSoA=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -892,6 +892,25 @@ function renderCatalog(){
 }
 
 /* ---------- engine loader ---------- */
+/* Diagnostics, off unless the URL carries ?diag=1. A model-load failure is mapped to a friendly
+   sentence by humanError and the raw message used to be discarded, which made every load fault in
+   this app undiagnosable from outside. This keeps the record without opening a channel: bounded to
+   twenty entries, name and message only, no stack, no arguments, and it renders to a hidden
+   element in this page. It never reaches the console (check-surface forbids that), never touches
+   storage, and never leaves the device. */
+const DIAG=/[?&]diag=1(&|$)/.test(location.search);
+const DIAG_LOG=[];
+function diagNote(e){
+  if(!DIAG) return;
+  try{
+    const name=(e&&e.name)?String(e.name):'Error';
+    const msg=(e&&e.message)?String(e.message):String(e);
+    DIAG_LOG.push(name+': '+msg.slice(0,300));
+    if(DIAG_LOG.length>20) DIAG_LOG.shift();
+    const el=$('#diag');
+    if(el){ el.textContent=DIAG_LOG.join('\n'); el.style.display='block'; }
+  }catch(_){}
+}
 const DEVICE_OVERRIDE=(new URLSearchParams(location.search).get('device')||'').toLowerCase();
 const DTYPE_OVERRIDE=(new URLSearchParams(location.search).get('dtype')||'').toLowerCase();
 function devPick(){ if(DEVICE_OVERRIDE==='wasm'||DEVICE_OVERRIDE==='webgpu') return DEVICE_OVERRIDE; return (S.probe&&S.probe.webgpu)?'webgpu':'wasm'; }
@@ -1051,6 +1070,7 @@ async function loadModel(mid){
       setTimeout(()=>{ S.busy=false; card.classList.remove('loading'); card.querySelector('.loadbtn').disabled=false; loadModel(mid); }, 2500);
       return;
     }
+    diagNote(e);
     card.querySelector('.loadnote').textContent=humanError(e,'model load');
     setPill('idle','IDLE');
     toast('Load failed: '+friendlyLoadError(e), 7000);
@@ -1685,5 +1705,6 @@ lockInit();
 refreshCacheInfo();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
 </script>
+<pre id="diag" aria-hidden="true" style="display:none;white-space:pre-wrap;font:11px ui-monospace,monospace;color:var(--faint);padding:12px 16px;margin:0"></pre>
 </body>
   </html>
