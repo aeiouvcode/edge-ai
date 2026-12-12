@@ -305,8 +305,14 @@ async function generate(id, data) {
   let text = '', tokens = 0;
   const start = performance.now();
   current = id;
+  /* The card used to print this counter as "tokens generated". It counts streamer chunks, which are text
+     pieces, not tokens - so a run could report 11 "tokens" while the decoder had generated twice that.
+     The token callback below is the decoder's own per-token signal, and the last id it reports is the
+     only honest way to say whether the model stopped itself or the cap stopped it. */
+  let lastId = null, tokCount = 0;
   const streamer = new TextStreamer(pipe.tokenizer, {
     skip_prompt: true, skip_special_tokens: true,
+    token_callback_function: ids => { if (ids && ids.length) { tokCount += ids.length; lastId = ids[ids.length - 1]; } },
     callback_function: chunk => {
       text += chunk; tokens++;
       send(id, 'chunk', {text, tokens});
@@ -324,8 +330,11 @@ async function generate(id, data) {
       streamer
     });
     const seconds = (performance.now() - start) / 1000;
+    const eos = (() => { try { const e = pipe.tokenizer.eos_token_id; return Array.isArray(e) ? e[0] : (e ?? null); } catch(_) { return null; } })();
     send(id, 'result', {text, metrics: {
-      tokens, seconds: Number(seconds.toFixed(2)),
+      tokens, chunks: tokens, decoderTokens: tokCount, lastTokenId: lastId, eosTokenId: eos,
+      stoppedBy: (eos !== null && lastId === eos) ? 'eos' : (lastId === null ? 'unknown' : 'length'),
+      seconds: Number(seconds.toFixed(2)),
       tokens_per_second: Number((tokens / Math.max(seconds, .001)).toFixed(2)),
       engine: device, model
     }});
