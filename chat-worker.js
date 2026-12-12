@@ -16,16 +16,21 @@ self.addEventListener('unhandledrejection', e => {
 const send = (id, kind, data = {}) => self.postMessage({id, kind, ...data});
 const errorText = e => String(e?.message || e || 'Unknown engine error').slice(0, 500);
 
+const stage = t => { try { self.postMessage({kind:'diag', text:'stage: '+t}); } catch(_) {} };
 async function loadRuntime() {
   if (runtime) return runtime;
+  stage('start');
   const response = await fetch(ENGINE_GZ_URL, {credentials: 'omit', cache: 'force-cache'});
   if (!response.ok) throw new Error('Engine file missing on this site (HTTP ' + response.status + '): the page and this worker must load the same vendored engine');
   if (typeof DecompressionStream !== 'function') throw new Error('Engine unavailable: this browser has no DecompressionStream');
+  stage('fetched '+response.status);
   const bytes = await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  stage('gunzipped '+bytes.byteLength);
   const hash = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-384', bytes))));
   if (hash !== ENGINE_SHA384) throw new Error('Engine integrity check failed');
+  stage('hash ok');
   const url = URL.createObjectURL(new Blob([bytes], {type: 'text/javascript'}));
-  try { runtime = await import(url); }
+  try { runtime = await import(url); stage('imported'); }
   finally { URL.revokeObjectURL(url); }
   const {env} = runtime;
   const w = env.backends?.onnx?.wasm;
