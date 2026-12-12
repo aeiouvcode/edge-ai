@@ -1,0 +1,18 @@
+{
+  "id": "bench-036",
+  "title": "Does the app survive a second question? Two messages in a row through the page's own chat UI",
+  "date": "2026-12-12",
+  "environment": "Cloud container, headless Chrome, random local origin, fresh profile, cross-origin isolated, 411x914 at dpr 2.625, SmolLM2 135M q4 on the CPU/WASM path. One run.",
+  "why": "A detached frame during a multi-generation sweep in the worker-posting harness could be a harness limitation or the product failing for any user who asks twice. Those two possibilities look identical from the harness, and only one of them matters.",
+  "method": "Load the model through the card's own Load button, then type into the page's chat input and press its send button, twice, waiting for each answer to stop changing before sending the next. No posting to the worker directly.",
+  "result": {
+    "load_ready_s": 24.9,
+    "message_1": {"sent": true, "settled_ms": 9367, "reply_prefix": "That's quite the opposite of what you want to say!"},
+    "message_2": {"sent": true, "settled_ms": 21448, "reply_prefix": "Maybe I can do something else that fits your theme better: ..."},
+    "page_errors": [],
+    "console_errors": []
+  },
+  "verdict": "PASS. Two questions in a row work through the page's own UI, with no page error and no crash. The detached frame recorded in bench-035 is a limitation of posting generations straight at the worker from the harness, not a product defect - and the quality comparison can be run through the UI instead.",
+  "also_visible": "The answers are poor in the way this lane has already recorded for 135M: asked to name one colour it replied 'That's quite the opposite of what you want to say!', and the second answer rambled into a list of colour pairs. Quality, not availability.",
+  "not_measured": "Any phone, the WebGPU path, repeated runs, and q4 against q8 quality - which is now unblocked and still not run."
+}

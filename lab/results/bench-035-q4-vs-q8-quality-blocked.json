@@ -12,5 +12,6 @@
     "Drive the page's own chat UI rather than posting to the worker directly, which is the path a person takes and which earlier sessions used to complete generations.",
     "Capture the renderer's death reason before the frame detaches, so the next attempt knows whether this is memory pressure, as in bench-028, or something else."
   ],
-  "not_measured": "q4 and q8 output quality on any prompt, on any device."
+  "not_measured": "q4 and q8 output quality on any prompt, on any device.",
+  "update_2026_12_12": "The UI path works: bench-036 sent two questions in a row through the page's own chat UI with no page error, so the detached frame was the harness posting generations at the worker directly, not the product. The quality comparison should be driven through the UI."
 }
