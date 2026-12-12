@@ -24,5 +24,11 @@
   "not_measured": "360M's actual peak, any phone, the WebGPU path (no adapter here), and whether the ratio holds at other model sizes. Also unmeasured: whether the buffer and the instance coexist at any instant, because the sampler cannot resolve the instantiate step inside the worker - it sees the total before and after, both of which are already at the plateau.",
   "why_it_matters": "A desktop renderer detached three times under CPU throttling with this model resident (docs/observed-kill-modes.md). If a desktop renderer can be killed at this footprint, the phone question is not hypothetical: peak memory is the difference between a page that runs and a tab the OS discards.",
   "where_the_copies_are": "The page's own code holds no copy of the weights: it fetches the engine (582 KB gunzipped), builds a blob worker, and transformers.js fetches the weights from Cache Storage itself. The 4.3x is therefore inside the runtime - a fetched buffer plus the WASM heap the session copies into - not an application-level reference that could simply be dropped.",
-  "next_experiment": "Hand the session a pre-fetched buffer and release it before instantiate, or find a runtime option that avoids the intermediate copy, then re-measure the RATIO rather than the rate. A multiplier near 2 would put 360M at ~780 MiB, inside a phone tab."
+  "next_experiment": "Hand the session a pre-fetched buffer and release it before instantiate, or find a runtime option that avoids the intermediate copy, then re-measure the RATIO rather than the rate. A multiplier near 2 would put 360M at ~780 MiB, inside a phone tab.",
+  "360m_attempt": {
+    "result": "renderer detached",
+    "detail": "The same harness asked for chat360 (390 MB of weights) from the same warm profile. At 91 seconds the renderer detached and the load never reported ready. performance.measureUserAgentSpecificMemory() returned null for every sample during the attempt, so no peak figure exists for 360M.",
+    "interpretation": "Consistent with the extrapolation (about 1.6 GiB at the measured 4.3x ratio) and with the ceiling in docs/memory-ceiling.md, but it is not a measurement of 360M's footprint - it is an observation that this container could not hold the load. The container is not a phone and its limit is not the phone's.",
+    "what_it_does_not_show": "Where the limit is. A machine with more headroom might hold 360M at 1.6 GiB; a phone with 4 GB almost certainly will not."
+  }
 }

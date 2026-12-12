@@ -36,3 +36,18 @@ the explanation this evidence points at.
 `onmessageerror` and every termination with a reason; the page quotes the last three entries in its
 45-second stall message along with the age of the last worker heartbeat. A worker that dies leaves
 a timestamped record instead of silence.
+
+## 2. Renderer detached during a 360M load (2026-12-12)
+
+**Observed.** Same container, same warm profile: asked for `chat360` (390 MB of weights) through the
+page's own Load button. At **91 seconds** the renderer detached and the load never reported ready.
+`performance.measureUserAgentSpecificMemory()` returned null for every sample during the attempt, so
+there is no peak figure for 360M - only the fact that this environment could not hold the load.
+
+**What it establishes.** Loading 360M is not merely slow here; it kills the renderer. That is
+consistent with the measured 4.3x ratio (about 1.6 GiB for 360M) and with the ceiling in
+`docs/memory-ceiling.md`.
+
+**What it does not establish.** Where the limit is. This container is not a phone and its headroom is
+not the phone's; a machine with more memory might hold 360M at 1.6 GiB, while a 4 GB phone almost
+certainly will not.
