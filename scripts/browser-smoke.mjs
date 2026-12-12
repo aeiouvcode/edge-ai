@@ -103,7 +103,10 @@ async function loadModel(mid, timeoutMs){
           state, errors: consoleErrors.slice(-4), bad: badResponses.slice(-6)};
 }
 
-/* Every terminal state has to be leavable by the action the reader will try next. Stop terminates
+/* Every terminal state has to be leavable by the action the reader will try next.
+   STATUS: the Playwright path below has never run in this environment. The sequence it encodes was
+   executed by hand in the cloud browser and then by scripts/stop-then-load.mjs (puppeteer-core,
+   real Chrome, live page) on 2026-12-12 and passed; it has NOT been shown able to fail. Stop terminates
    the worker and unloads the model, and the next thing anyone does is press Load again. That path
    once handed back a dead worker - chatWorkerPromise stayed memoised - and the page sat on LOADING
    with no error and no way out. This asserts the recovery instead of trusting it: stop a reply,
