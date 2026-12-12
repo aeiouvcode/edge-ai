@@ -20,5 +20,18 @@ if [ "$changed" -gt 0 ]; then
 deploy.sh does this mechanically: the shell version moved three times by hand after a stale cache hid a change, so it is computed from whether any cached file changed rather than remembered."
 fi
 node scripts/check-surface.mjs
+# The fresh-origin gate: a 200 and a grep of the served HTML both pass on a page that throws before it
+# renders, and twice a diagnostics edit has gone live that way. So nothing is pushed until the
+# document has actually run in a browser that cannot be holding an older copy. Exit 3 means this
+# machine has no browser to test with, which refuses by default rather than passing silently.
+set +e
+node scripts/fresh-origin-gate.mjs; gate=$?
+set -e
+if [ "$gate" -eq 3 ] && [ "${EDGE_SKIP_FRESH_ORIGIN:-0}" = "1" ]; then
+  echo "deploy: fresh-origin gate UNAVAILABLE on this machine; skipping because EDGE_SKIP_FRESH_ORIGIN=1"
+elif [ "$gate" -ne 0 ]; then
+  echo "deploy: REFUSING TO PUSH - the fresh-origin gate did not pass (exit $gate)"
+  exit 1
+fi
 git push origin main
 node scripts/deploy-smoke.mjs

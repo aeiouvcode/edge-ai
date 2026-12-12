@@ -28,10 +28,30 @@ const stage = t => { try { self.postMessage({kind:'diag', text:'stage: '+t}); } 
    report their byte lengths. Pages never shrink, so this is the granularity the runtime actually
    asks the platform for. */
 const WASM_MEMS = [];
+/* The size the heap ends at does not say whether it was asked for up front or grown into, and those
+   are different problems: a fixed request is the engine's floor and can only be lowered by changing
+   the engine, while growth means the weights decide the size. So record the constructor's own ask
+   (initial pages, maximum) and count every grow call, rather than inferring the shape from the final
+   number. */
+const WASM_LEDGER = [];
 (function wrapWasmMemory(){
   try{
     const Real = WebAssembly.Memory;
-    const Wrapped = function(...args){ const m = new Real(...args); WASM_MEMS.push(m); return m; };
+    const Wrapped = function(...args){
+      const m = new Real(...args);
+      const a = args[0] || {};
+      const rec = {askedMiB: Math.round((a.initial||0)*65536/1048576),
+                   maxMiB: (a.maximum===undefined||a.maximum===null)?null:Math.round(a.maximum*65536/1048576),
+                   grows:0, steps:[]};
+      WASM_LEDGER.push(rec);
+      try{
+        const g = m.grow.bind(m);
+        m.grow = function(delta){ const r = g(delta); rec.grows++;
+          if (rec.steps.length < 24) rec.steps.push(Math.round(m.buffer.byteLength/1048576));
+          return r; };
+      }catch(_){}
+      WASM_MEMS.push(m); return m;
+    };
     Wrapped.prototype = Real.prototype;
     Object.setPrototypeOf(Wrapped, Real);
     WebAssembly.Memory = Wrapped;
@@ -106,7 +126,7 @@ async function load(id, data) {
   for (const [dev, dtype] of choices) {
     try {
       pipe = await pipeline('text-generation', data.repo, {device: dev, dtype, progress_callback});
-      try { self.postMessage({kind:'diag', text:'wasm heap after load: '+wasmHeapMiB()+' MiB across '+WASM_MEMS.length+' memory(ies)'}); } catch(_){}
+      try { self.postMessage({kind:'diag', text:'wasm heap after load: '+wasmHeapMiB()+' MiB across '+WASM_MEMS.length+' memory(ies) '+WASM_LEDGER.map(r=>'[asked '+r.askedMiB+'MiB '+(r.maxMiB===null?'max unset':'max '+r.maxMiB+'MiB')+' grew '+r.grows+'x to '+r.steps.join('>')+'MiB]').join(' ')}); } catch(_){}
       const probe = await sanityProbe();
       if (!probe.ok) {
         await unload();
