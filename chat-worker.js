@@ -330,10 +330,21 @@ async function generate(id, data) {
       streamer
     });
     const seconds = (performance.now() - start) / 1000;
-    const eos = (() => { try { const e = pipe.tokenizer.eos_token_id; return Array.isArray(e) ? e[0] : (e ?? null); } catch(_) { return null; } })();
+    /* The end token id, looked for where the runtime actually keeps it. Defaulting to "no end token seen
+       means the cap cut it" is the confident-wrong direction: with eos unknown, every row would be labelled
+       a cap cut, which is the same defect as counting chunks and calling them tokens. */
+    const eos = (() => {
+      const pick = v => Array.isArray(v) ? (v.length ? v[0] : null) : (v ?? null);
+      const tries = [];
+      try { tries.push(pick(pipe.tokenizer.eos_token_id)); } catch(_) {}
+      try { tries.push(pick(pipe.model.config.eos_token_id)); } catch(_) {}
+      try { tries.push(pick(pipe.model.generation_config.eos_token_id)); } catch(_) {}
+      for (const t of tries) if (typeof t === 'number') return t;
+      return null;
+    })();
     send(id, 'result', {text, metrics: {
       tokens, chunks: tokens, decoderTokens: tokCount, lastTokenId: lastId, eosTokenId: eos,
-      stoppedBy: (eos !== null && lastId === eos) ? 'eos' : (lastId === null ? 'unknown' : 'length'),
+      stoppedBy: (eos === null || lastId === null) ? 'unknown' : (lastId === eos ? 'eos' : 'length'),
       seconds: Number(seconds.toFixed(2)),
       tokens_per_second: Number((tokens / Math.max(seconds, .001)).toFixed(2)),
       engine: device, model

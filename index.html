@@ -9,7 +9,7 @@
 <!-- No frame-ancestors here: browsers ignore it in a meta tag, and Chrome logs an error saying so on
      every load. GitHub Pages cannot send headers, so framing protection is enforced in script instead
      (the guard at the top of the module below), which is what SECURITY.md documents. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self' 'sha256-5YZcr3mFuQ17uljBFjZotanlIK9cAtYO5R8Q7Uroaww=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self' 'sha256-7+/xFejqNWoGVwpDlwMRX2pMWO0VS+7NwH4ysR8Cb+U=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -1650,7 +1650,7 @@ const CAP_TESTS=[
 ];
 /* 24 is the card's default budget. ?cap=N runs the same four tests with more room, so "the model cannot
    answer" and "the card cut the answer off" can be told apart by measurement instead of by reading. */
-const CAP_MAXTOK=Number(new URLSearchParams(location.search).get('cap'))||24;
+let CAP_MAXTOK=Number(new URLSearchParams(location.search).get('cap'))||24;
 function capRowHTML(r){
   const shown=(r.err||r.text||'').slice(0,110);
   const cut=(r.err||r.text||'').length>110;
@@ -1661,7 +1661,8 @@ function capRowHTML(r){
     +(r.used!=null?'<div class="capprompt" style="color:'+(r.trunc?'var(--bad)':'var(--faint)')+'">'+r.used+' tokens generated, cap '+CAP_MAXTOK+' set by this card'
       +(r.trunc?' \u2014 <b>cut by the cap</b>: the decoder ran out of budget, so this row measures the card, not the model'
         :(r.stopBy==='eos'?' \u2014 the decoder emitted its end token at '+r.used+' of '+CAP_MAXTOK+', so the model stopped itself'
-          :(r.midword?' \u2014 stopped mid-sentence at '+r.used+' of '+CAP_MAXTOK+' tokens':'')))+'</div>':'')
+          :(r.stopBy==='unknown'?' \u2014 the decoder reported no end token and did not reach the cap, so why it stopped is not known'
+            :(r.midword?' \u2014 stopped mid-sentence at '+r.used+' of '+CAP_MAXTOK+' tokens':''))))+'</div>':'')
     +'</div>';
 }
 let CAP_RUNNING=false;
@@ -1682,9 +1683,12 @@ async function runCapabilitySuite(){
     /* The decoder's own numbers: tokens it actually generated, and whether it stopped itself. */
     const used=met&&typeof met.decoderTokens==='number'?met.decoderTokens:(met&&typeof met.tokens==='number'?met.tokens:null);
     const stopBy=met&&met.stoppedBy?met.stoppedBy:null;
-    const trunc=!err && stopBy==='length';
+    /* A cap cut is only claimed when the decoder's own count reached the cap. A "length" stop reported
+       below the cap means the two numbers disagree, and the honest label for that is unknown, not a cut. */
+    const trunc=!err && stopBy==='length' && used!==null && used>=CAP_MAXTOK;
+    const stop=trunc?'length':(stopBy==='length'?'unknown':stopBy);
     const midword=!err && !trunc && /[a-z0-9]$/i.test(text.trim());
-    rows.push({...t, text, err, trunc, used, stopBy, midword, ok:!err && t.pass(text)});
+    rows.push({...t, text, err, trunc, used, stopBy:stop, midword, ok:!err && t.pass(text)});
     out.innerHTML=rows.map(capRowHTML).join('');
     status.textContent='Running... '+(rows.length)+' of '+CAP_TESTS.length;
   }
@@ -1694,9 +1698,16 @@ async function runCapabilitySuite(){
   /* The card exists to answer one question, so the answer is the headline rather than something a reader
      counts four badges to work out. The rows underneath are the evidence. */
   const cut=rows.filter(r=>r.trunc).length;
-  $('#capscore').textContent=String(passed);
+  /* A row that was cut is not a failed row, it is a row with no result. Leading with a score the card itself
+     disowns is the glance being wrong while the detail is honest, so at a budget that cuts answers the
+     headline refuses to score. */
+  $('#capscore').textContent=cut?'not scored':String(passed);
+  $('#capscore').style.fontSize=cut?'30px':'';
+  $('#capverdict').dataset.cut=cut?'1':'0';
   $('#capmeta').textContent=(artifact||'the loaded model')+' \u00b7 '+when+' \u00b7 cap '+CAP_MAXTOK+' tokens'
-    +(cut?' \u00b7 '+cut+' of '+rows.length+' answers were cut by the cap, see the rows':'');
+    +(cut?' \u00b7 '+cut+' of '+rows.length+' answers were cut by the cap, so this run is not a score. '
+      +'<a href="#" id="caplong" style="color:var(--acc);text-decoration:underline">Run it again at 192 tokens</a>'
+      :' \u00b7 every answer finished inside the cap, so this is a score');
   $('#capverdict').style.display='block';
   out.innerHTML='<div class="labstatus" style="margin-top:10px"><b>'+passed+' of '+CAP_TESTS.length+' passed</b> on '+esc(artifact||'the loaded model')+' - run on this device, this session, '+esc(when)+'.</div>'
     + rows.map(capRowHTML).join('')
@@ -1709,6 +1720,7 @@ async function runCapabilitySuite(){
   CAP_RUNNING=false;
 }
 $('#caprun').onclick=()=>{ runCapabilitySuite(); };
+document.addEventListener('click',e=>{ if(e.target&&e.target.id==='caplong'){ e.preventDefault(); CAP_MAXTOK=192; runCapabilitySuite(); } });
 
 /* The comparison the local tier exists to make: same weights, same prompts, same pinned decode, so the
    four answers must match the remote load of the same artifact (bench-044). A divergence names the row and
