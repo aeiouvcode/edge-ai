@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#191512">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=(), interest-cohort=()">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-CIe+lfU2pxgktU+ubBQNnwElhjPdZxZ2TI4HBy+2TGs=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-0D11IdmtBm69082Zc25AZobs4igD6KLyvY3+X4ZuPsg=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -771,7 +771,7 @@ function renderProbe(p){
     ['WEBGPU', p.webgpu?('YES - '+p.adapter):'not available', p.webgpu?'good':''],
     ['WEBNN', p.webnn?'detected':'not exposed', p.webnn?'meh':''],
     ['WASM SIMD', p.simd?'yes':'no', p.simd?'good':''],
-    ['WASM THREADS', p.threads?'yes':'no (static host)', ''],
+    ['WASM THREADS', p.threads?'on - multi-threaded inference':'off - single-threaded, about 2.8x slower', ''],
     ['CPU CORES', String(p.cores||'?'), ''],
     ['DEVICE RAM', ram?('~'+ram+' GB (browser estimate)'):'not reported', ''],
     ['STORAGE', p.storage?(fmtBytes(p.storage.used)+' used of '+fmtBytes(p.storage.quota)):'unknown', ''],
@@ -910,6 +910,12 @@ function diagNote(e){
     const el=$('#diag');
     if(el){ el.textContent=DIAG_LOG.join('\n'); el.style.display='block'; }
   }catch(_){}
+}
+/* Isolation arrives with the service worker, so the first document of a visit is not isolated and
+   inference silently runs single-threaded. Reload once after the worker controls the page. Guarded
+   so a browser that never becomes isolated cannot loop, and skipped when the flag is already set. */
+if(!self.crossOriginIsolated && !sessionStorage.getItem('coiReloaded') && 'serviceWorker' in navigator){
+  navigator.serviceWorker.ready.then(()=>{ if(!self.crossOriginIsolated){ sessionStorage.setItem('coiReloaded','1'); location.reload(); } }).catch(()=>{});
 }
 const DEVICE_OVERRIDE=(new URLSearchParams(location.search).get('device')||'').toLowerCase();
 const DTYPE_OVERRIDE=(new URLSearchParams(location.search).get('dtype')||'').toLowerCase();

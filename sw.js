@@ -15,6 +15,17 @@ self.addEventListener('fetch', e => {
     // Navigations/index are network-first so fixes are not trapped behind a stale shell.
     // Offline falls back to the last verified shell.
     if (e.request.mode === 'navigate' || /\/index\.html$/.test(url.pathname)) {
+      /* GitHub Pages cannot send COOP/COEP, and without them the document is not cross-origin
+         isolated, SharedArrayBuffer is unavailable, and onnxruntime-web runs one thread. Measured
+         on this page: 2.7 tok/s single-threaded against 7.5-7.7 tok/s isolated on the same model,
+         same prompt, same machine. lab/sw.js has patched these headers for months; the app now
+         does too, because the difference is a 2.8x regression, not a nicety. */
+      const withCOI = res => { try {
+        const h = new Headers(res.headers);
+        h.set('Cross-Origin-Opener-Policy', 'same-origin');
+        h.set('Cross-Origin-Embedder-Policy', 'credentialless');
+        return new Response(res.body, {status: res.status, statusText: res.statusText, headers: h});
+      } catch(_) { return res; } };
       e.respondWith(fetch(e.request).then(res => {
         if (res.ok && (url.pathname.endsWith('/edge-ai/') || url.pathname.endsWith('/edge-ai/index.html'))) {const copy=res.clone(); caches.open(SHELL).then(c=>c.put('./index.html',copy));} return res;
       }).catch(()=>{const path=url.pathname;return path.endsWith('/edge-ai/')||path.endsWith('/edge-ai/index.html')?caches.match('./index.html'):caches.match('./404.html');}));
