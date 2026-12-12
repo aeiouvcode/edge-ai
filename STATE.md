@@ -2,13 +2,24 @@
 
 **Last updated:** 2026-12-12, by the EDGE//AI lane task agent.
 
+## The finding that outlives this build
+
+**SmolLM2 135M continues its input; it does not follow it.** Asked to repeat a sentence exactly, it wrote
+a paragraph about the sentence's subject. That single behaviour explains 0 of 6 on date extraction, 1 of
+9 on a three-label classification and the arithmetic failures without needing separate causes: the model
+cannot reproduce its input, and every task in the sweep requires reproducing input. Replace the model;
+do not tune the prompt. Full argument, evidence table and caveats: `docs/verdict-continuation.md`.
+
+What this build produced is a benchmark lab that found a real model defect with evidence and a
+reproducible cause. The instrument is the artifact worth keeping.
+
 ## Live
 
 - App: https://aeiouvcode.github.io/edge-ai/ · lab `/lab/` · write-up `/finding/` · tool `/check/`
 - The Probe now carries the download ask as a NEXT STEP card below its own read, once per visitor,
   shown only after the probe completes and never over the result. It uses the same explicit ask as the
   shelf card and starts nothing on its own.
-- Build: `8970391`, shell cache `edge-shell-v40`. The workbench meta line now shows the onnx file that
+- Build: `1c8108d`, shell cache `edge-shell-v45`. The workbench meta line now shows the onnx file that
   was actually fetched, and says so when a requested dtype resolved to a different file.
 - Everything below is pushed. Deploys go through `scripts/deploy.sh` (check → push → served-bytes
   smoke). The pre-push hook exists but this environment forces `core.hooksPath=/dev/null`, so
