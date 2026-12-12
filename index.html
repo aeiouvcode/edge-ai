@@ -9,7 +9,7 @@
 <!-- No frame-ancestors here: browsers ignore it in a meta tag, and Chrome logs an error saying so on
      every load. GitHub Pages cannot send headers, so framing protection is enforced in script instead
      (the guard at the top of the module below), which is what SECURITY.md documents. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self' 'sha256-XYWEt3mgUO+0vjRemUSfh/3V9oahqP6rNKE0v+5WdaU=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self' 'sha256-fSDgVHywvtHdWZKSvSaNc6myexXYV7058kILnq23gGo=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -1721,7 +1721,9 @@ async function runCapabilitySuite(){
   if(!cut && ctl.ok){
     capVerdictSave({passed, cap:CAP_MAXTOK, when, artifact:artifactLine, rows:rows.map(r=>({id:r.id, ok:r.ok}))});
   }
-  const ctlLine=' \u00b7 <span style="color:'+(ctl.ok?'var(--dim)':'var(--bad)')+'">control: '+ctl.passed+' of '+ctl.of+' pass conditions accepted a right answer and rejected a wrong one</span>';
+  /* The control gets its own short line. Inside the meta line it was the sixth clause of a block a reader on
+     a phone skims, and a grader check nobody reads is a grader check that does not exist. */
+  const ctlLine='<div style="margin-top:6px;color:'+(ctl.ok?'var(--dim)':'var(--bad)')+';font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase">grader check: '+ctl.passed+' of '+ctl.of+' conditions accepted a right answer and rejected a wrong one</div>';
   if(!ctl.ok){
     $('#capscore').textContent='grader check failed';
     $('#capscore').style.fontSize='30px';
@@ -1729,7 +1731,7 @@ async function runCapabilitySuite(){
     $('#capverdict').style.display='block';
   } else {
     capVerdictPaint(cut>0, cut?null:passed);
-    $('#capmeta').innerHTML+=ctlLine;
+    $('#capmeta').insertAdjacentHTML('afterend',ctlLine);
   }
   if(cut){
     $('#capmeta').innerHTML+=' \u00b7 this run: '+cut+' of '+rows.length+' answers cut by the cap at '+CAP_MAXTOK+' tokens, so it is not a score. '
