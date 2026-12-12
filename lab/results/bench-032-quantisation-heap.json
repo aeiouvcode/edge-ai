@@ -1,0 +1,25 @@
+{
+  "id": "bench-032",
+  "title": "Does the heap follow the quantization? q4 versus q8 on one model",
+  "date": "2026-12-12",
+  "environment": "Cloud container, headless Chrome, random local origin, fresh profile, cross-origin isolated, CPU/WASM. Single run per quantization, not a distribution. NOT a phone.",
+  "question": "If the runtime dequantizes weights into an fp32 array at load, two quantizations of the same model must grow the heap to the SAME size. Do they?",
+  "files_from_the_repository_tree": {
+    "onnx/model.onnx": 538868107,
+    "onnx/model_fp16.onnx": 269851815,
+    "onnx/model_q4.onnx": 180581125,
+    "onnx/model_quantized.onnx": 135658354,
+    "onnx/model_int8.onnx": 135658354,
+    "onnx/model_uint8.onnx": 135658468,
+    "onnx/model_q4f16.onnx": 117266133,
+    "onnx/model_bnb4.onnx": 173947195,
+    "note": "q8 (model_quantized.onnx) is SMALLER than q4 (model_q4.onnx) in this repository. 180,581,125 B over 135M parameters is 1.33 bytes per weight, which is not a uniform 4-bit file: the q4 recipe is mixed precision and keeps some tensors wider."
+  },
+  "measured": [
+    {"dtype": "q4", "file": "onnx/model_q4.onnx", "file_bytes": 180581125, "heap_mib": 725, "grow_steps": 8, "ratio_heap_to_file": 4.0},
+    {"dtype": "q8", "file": "onnx/model_quantized.onnx", "file_bytes": 135658354, "heap_mib": 415, "grow_steps": 7, "steps_mib": [139, 167, 200, 240, 288, 346, 415], "ratio_heap_to_file": 3.1}
+  ],
+  "verdict": "The fp32-dequantization hypothesis is REFUTED. The two quantizations do not land on the same heap, and the q8 heap of 415 MiB is below the 514 MiB an fp32 array of these weights would require, so a dequantize-to-fp32 step cannot be the mechanism. The multiplier varies with the representation (4.0x for q4, 3.1x for q8), which is a real result, but no single named mechanism explains both yet.",
+  "instrument_note": "The q8 run was only possible after chat-worker.js was changed to honour the requested dtype on the wasm path; before that the CPU path always fetched q4 and the page's own ?dtype= override silently did nothing. That change is commit 72f3fa1.",
+  "not_measured": "Repeat runs (this is one pair), fp16 (the case with no dequantization step), 360M, any phone, the WebGPU path."
+}
