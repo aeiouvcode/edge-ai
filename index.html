@@ -9,7 +9,7 @@
 <!-- No frame-ancestors here: browsers ignore it in a meta tag, and Chrome logs an error saying so on
      every load. GitHub Pages cannot send headers, so framing protection is enforced in script instead
      (the guard at the top of the module below), which is what SECURITY.md documents. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self' 'sha256-79TaAE0uJ7nhT7cmcnVS2DP2RZxCoI10EGzZjPhfRm4=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self' 'sha256-kK8xrnqvY+0wiHpqzFtEnVso96JyBzeUZi585cMUaeg=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -477,9 +477,9 @@ details.cloakbox>summary::after{content:'+';font-family:var(--mono);color:var(--
         </div>
         <p>Four tests with named pass conditions, run against whatever chat model is loaded, each in a fresh context so one answer cannot condition the next. This is the card that says whether a model can be trusted with a task, not how fast it runs. Every result states the artifact it was measured on.</p>
         <p style="color:var(--faint);font-size:13px">A pass on the copy test is weaker evidence than a fail: a model that ignores the instruction can still emit the sentence by luck. The other three can only pass by doing the thing they test.</p>
-        <p style="color:var(--faint);font-size:13px">These tests run against the model loaded on this device. A cloud model from the Gemini card is not scored here, and the card makes no claim about one.</p>
+        <p style="color:var(--faint);font-size:13px">These tests run against the model loaded on this device, or against a cloud model when one is connected - the result line says which, and a cloud run is named by the model id the provider returned.</p>
         <div class="formrow">
-          <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn solid" id="caprun">Run the suite</button></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn solid" id="caprun">Run the suite</button><button class="btn ghost" id="capcloud">Grade the connected cloud model</button></div>
         </div>
         <div class="labstatus" id="capstatus">Load a chat model on the Models tab, then run the suite here.</div>
         <div id="capout"></div>
@@ -1681,19 +1681,41 @@ function capRowHTML(r){
     +'</div>';
 }
 let CAP_RUNNING=false;
+/* ---------- grading a cloud model ----------
+   The card grades whatever the user brings, and a model behind an API is one of the three tiers. The same four
+   tests, the same pinned decode, pointed at an OpenAI-compatible endpoint; the result names the model id the
+   provider returned, exactly as a local file is named by its hash. The endpoint is GEMINI_BASE by default and
+   can be pointed elsewhere with ?gradebase=, which is how this path is tested without a real key. */
+function capCloudBase(){ return (new URLSearchParams(location.search).get('gradebase')||GEMINI_BASE).replace(/\/+$/,''); }
+function capCloudModel(){ return new URLSearchParams(location.search).get('grademodel') || (($('#geminimodel')||{}).value||'') || 'gemini-3.6-flash'; }
+function capCloudKey(){ return new URLSearchParams(location.search).get('gradekey') || S.geminiKey || ''; }
+async function capCloudGenerate(messages, opts){
+  const t0=performance.now();
+  const r=await fetch(capCloudBase()+'/chat/completions',{method:'POST',
+    headers:{'Content-Type':'application/json','Authorization':'Bearer '+capCloudKey()},
+    body:JSON.stringify({model:capCloudModel(),messages,max_tokens:(opts&&opts.max_new_tokens)||24,temperature:0})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error('the endpoint returned HTTP '+r.status+(d&&d.error&&d.error.message?': '+String(d.error.message).slice(0,120):''));
+  const text=String((d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content)||'');
+  return {text, metrics:{tokens:(d.usage&&d.usage.completion_tokens)||null, decoderTokens:(d.usage&&d.usage.completion_tokens)||null,
+    engine:'cloud', model:d.model||capCloudModel(), stoppedBy:(d.choices&&d.choices[0]&&d.choices[0].finish_reason==='length')?'length':'eos',
+    seconds:(performance.now()-t0)/1000, endpoint:capCloudBase()}};
+}
+
 async function runCapabilitySuite(){
   if(CAP_RUNNING) return;
   const capT0=performance.now();
   const out=$('#capout'), status=$('#capstatus');
-  if(!S.engines.chat){ status.textContent='Load a chat model on the Models tab first.'; return; }
+  if(!CAP_CLOUD && !S.engines.chat){ status.textContent='Load a chat model on the Models tab first, or grade a connected cloud model below.'; return; }
   CAP_RUNNING=true;
-  const artifact=($('#wbmeta').textContent||'').replace(/^.*? - /,'');
+  const artifact=CAP_CLOUD?('cloud · '+capCloudModel()):($('#wbmeta').textContent||'').replace(/^.*? - /,'');
   out.innerHTML=''; status.textContent='Running four tests on '+(artifact||'the loaded model')+'...';
   const rows=[];
   for(const t of CAP_TESTS){
     let text='', err='', met=null;
     try{
-      const r=await chatRequest('generate',{messages:[{role:'system',content:'You are a helpful assistant.'},{role:'user',content:t.prompt}],options:{max_new_tokens:CAP_MAXTOK,temperature:0,do_sample:false,top_k:1}});
+      const req={messages:[{role:'system',content:'You are a helpful assistant.'},{role:'user',content:t.prompt}],options:{max_new_tokens:CAP_MAXTOK,temperature:0,do_sample:false,top_k:1}};
+      const r=CAP_CLOUD?await capCloudGenerate(req.messages,req.options):await chatRequest('generate',req);
       text=String(r.text||''); met=r.metrics||null;
     }catch(e){ err=humanError(e,'reply'); }
     /* The decoder's own numbers: tokens it actually generated, and whether it stopped itself. */
@@ -1720,7 +1742,7 @@ async function runCapabilitySuite(){
   const ctl=runControls();
   /* A row that was cut is not a failed row, it is a row with no result. A complete run becomes the card's
      verdict; an incomplete one never replaces a verdict, it is shown as a live re-check. */
-  const artifactLine=($('#wbmeta').textContent||'').trim()||artifact||'the loaded model';
+  const artifactLine=CAP_CLOUD?('cloud \u00b7 '+capCloudModel()):(($('#wbmeta').textContent||'').trim()||artifact||'the loaded model');
   /* Where the run happened. The page cannot detect a cloud browser, so the harness declares it and the page
      states what it knows: without a declaration it says "in this browser session", which is true everywhere
      and does not claim the reader's phone. */
@@ -1757,7 +1779,9 @@ async function runCapabilitySuite(){
   status.textContent='Done. Each test ran in a fresh context.';
   CAP_RUNNING=false;
 }
-$('#caprun').onclick=()=>{ runCapabilitySuite(); };
+let CAP_CLOUD=(new URLSearchParams(location.search).get('gradebase')||'')!=='';
+$('#caprun').onclick=()=>{ CAP_CLOUD=(new URLSearchParams(location.search).get('gradebase')||'')!==''; runCapabilitySuite(); };
+$('#capcloud').onclick=()=>{ CAP_CLOUD=true; runCapabilitySuite(); };
 /* A named probe for the smoke harness. The page's functions are module-scoped, so a driver that wants the
    decoder's own numbers rather than the rendered text has no way in without one. It generates and returns
    metrics only; it cannot touch storage, settings or the network. */
@@ -1819,7 +1843,10 @@ function capVerdictPaint(liveCut, livePassed){
   if(!el) return false;
   console.log('cap verdict paint: '+(CAP_VERDICT?('stored passed='+CAP_VERDICT.passed+' cap='+CAP_VERDICT.cap):'none')+' liveCut='+liveCut);
   if(CAP_VERDICT){
-    const stale=!!(CAP_VERDICT.artifact && capCurrentArtifact() && CAP_VERDICT.artifact!==capCurrentArtifact());
+    /* A cloud verdict is compared against the cloud model, not against the workbench line: the page has no
+       local model loaded in that case, and comparing the two marked every cloud verdict stale. */
+    const current=(CAP_VERDICT.artifact||'').indexOf('cloud \u00b7')===0?('cloud \u00b7 '+capCloudModel()):capCurrentArtifact();
+    const stale=!!(CAP_VERDICT.artifact && current && CAP_VERDICT.artifact!==current);
     score.textContent=String(CAP_VERDICT.passed);
     score.style.fontSize='';
     meta.innerHTML=esc(CAP_VERDICT.artifact)+' \u00b7 '+esc(CAP_VERDICT.when)+' \u00b7 cap '+CAP_VERDICT.cap+' tokens \u00b7 last complete run'
