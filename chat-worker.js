@@ -21,6 +21,29 @@ const send = (id, kind, data = {}) => self.postMessage({id, kind, ...data});
 const errorText = e => String(e?.message || e || 'Unknown engine error').slice(0, 500);
 
 const stage = t => { try { self.postMessage({kind:'diag', text:'stage: '+t}); } catch(_) {} };
+
+/* WebAssembly memory accounting. The heap the runtime holds is not visible from the page and Chrome
+   folds it into "JavaScript" in measureUserAgentSpecificMemory's breakdown, so the only way to see
+   it is here: wrap the Memory constructor before the engine is imported, keep the instances, and
+   report their byte lengths. Pages never shrink, so this is the granularity the runtime actually
+   asks the platform for. */
+const WASM_MEMS = [];
+(function wrapWasmMemory(){
+  try{
+    const Real = WebAssembly.Memory;
+    const Wrapped = function(...args){ const m = new Real(...args); WASM_MEMS.push(m); return m; };
+    Wrapped.prototype = Real.prototype;
+    Object.setPrototypeOf(Wrapped, Real);
+    WebAssembly.Memory = Wrapped;
+  }catch(_){}
+})();
+function wasmHeapMiB(){
+  try{
+    let total = 0;
+    for(const m of WASM_MEMS){ try{ total += m.buffer.byteLength; }catch(_){} }
+    return Math.round(total/1048576);
+  }catch(_){ return null; }
+}
 async function loadRuntime() {
   if (runtime) return runtime;
   stage('start');
@@ -83,6 +106,7 @@ async function load(id, data) {
   for (const [dev, dtype] of choices) {
     try {
       pipe = await pipeline('text-generation', data.repo, {device: dev, dtype, progress_callback});
+      try { self.postMessage({kind:'diag', text:'wasm heap after load: '+wasmHeapMiB()+' MiB across '+WASM_MEMS.length+' memory(ies)'}); } catch(_){}
       const probe = await sanityProbe();
       if (!probe.ok) {
         await unload();
