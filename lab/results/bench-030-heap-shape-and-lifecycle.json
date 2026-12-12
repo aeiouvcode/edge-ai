@@ -9,7 +9,16 @@
     "asked_mib": 16,
     "maximum_mib": 4096,
     "grow_calls": 8,
-    "steps_mib": [182, 218, 291, 350, 420, 504, 604, 725],
+    "steps_mib": [
+      182,
+      218,
+      291,
+      350,
+      420,
+      504,
+      604,
+      725
+    ],
     "verdict": "GROWN, not reserved. The engine asks for 16 MiB and grows into 725 as the weights and its arena arrive. There is no up-front reservation to lower, so trimming the constructor's request would buy nothing.",
     "repeats": "The identical eight steps reproduced on five separate fresh-origin runs."
   },
@@ -34,13 +43,28 @@
   "os_reclaim_attempt": {
     "method": "Sum of RSS over the browser's own process tree, sampled before load, at ready and after unload.",
     "runs_mib": [
-      {"before_load": 1438, "at_ready": 1691, "after_unload": 749},
-      {"before_load": 1124, "at_ready": 1436, "after_unload": 491}
+      {
+        "before_load": 1438,
+        "at_ready": 1691,
+        "after_unload": 749
+      },
+      {
+        "before_load": 1124,
+        "at_ready": 1436,
+        "after_unload": 491
+      }
     ],
     "verdict": "INCONCLUSIVE, and deliberately not used for a claim. The first attempt summed every chrome process on the machine and counted browsers left over from earlier runs; scoping to this browser's own process tree fixed that but the baseline still read higher than the unloaded state in both runs, so the attribution is unsafe. What it does show consistently is that RSS after unload is far below RSS at ready, which is consistent with the OS reclaiming pages of a grown-but-idle heap. Unproven either way.",
     "next": "A trustworthy reclaim number needs one browser per run on an otherwise idle machine, or a cgroup memory.current reading scoped to the browser."
   },
   "method_note": "A timer-based sampler cannot see this growth: the worker's own two-second heartbeat fired twice in a fourteen-second load, both times reading 0 MiB, because compilation blocks the worker's event loop for the whole load. A heartbeat series would have shown 'no heap until ready' and supported the opposite conclusion with numbers behind it. The instrument has to sit inside the blocking code.",
   "phone_implication": "Unloading a model does not give the heap back while the tab stays open; only closing the tab or terminating the worker does. On a phone that matters for the ceiling, not the floor: one tab holds one heap, and switching between models inside it does not multiply it.",
-  "not_measured": "360M (never reaches ready in this container; renderer killed at 91 s, see bench-028), any phone, the WebGPU path, and OS-level reclaim."
+  "not_measured": "360M (never reaches ready in this container; renderer killed at 91 s, see bench-028), any phone, the WebGPU path, and OS-level reclaim.",
+  "correction_2026_12_12": {
+    "what_was_wrong": "The unload and second_load sections below were reported as measurements and are not. The heap probe posted a message to the worker and then read the last reply it held; when the worker had been terminated no reply came, so the probe reported the reply from before the unload. That is how 'after unload: 725 MiB' and 'second load reuses the same instance' were produced.",
+    "corrected_method": "The probe now clears its buffer, posts, and requires a NEW answer within 1.2 s; a silent worker is reported as no answer rather than as an unchanged reading.",
+    "corrected_result": "After unload the worker is gone - no answer, and still none four seconds later. index.html's stopChatEngine terminates the worker, nulls the memoised promise and rejects pending work with an AbortError, so unload already ends the worker and its heap. Unload, reuse and per-tab accumulation are WITHDRAWN, not merely unproven.",
+    "what_survives": "The heap at ready is 725 MiB across one memory instance, and the eight growth steps reproduce across runs. The reserved-versus-grown answer is unaffected: asked 16 MiB, grew to 725.",
+    "lesson": "An instrument that cannot distinguish silence from an unchanged value will report the past as the present. Requiring a fresh reply is the same rule as requiring the install line to be present: presence is not proof that anything ran."
+  }
 }

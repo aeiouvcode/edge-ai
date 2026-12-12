@@ -15,10 +15,10 @@
    refuses the push when the document does not run on a fresh origin (cards, install line, no
    uncaught error). It was proven to fail by reintroducing the ReferenceError that killed the page
    on 2026-12-12 before it was trusted to pass.
-2. **The next probe is the high-water question.** If one worker keeps one heap for its lifetime, a
-   big model that fails after growing leaves its high-water mark for every later load in that tab.
-   The observed 360M failure kills the renderer, which takes the heap with it, so the carry-over can
-   only happen on a failure that leaves the worker alive - that is the case to construct.
+2. **The next probe is the graceful-failure carry-over.** Unload and crash both terminate the worker,
+   so the only way a grown heap survives is a load that fails inside the worker's own try/catch and
+   leaves it alive. Construct that (a repo that 404s, or the sanity-probe rejection), read the heap,
+   then load the 135M in that same worker. Unmeasured until then.
 3. **The buffer-versus-arena question is answered** (`lab/results/bench-031-*.json`): growth lands in
    one burst after both files have arrived, not during transfer, so it is the runtime's arena and not
    a retained network buffer. Amplification is 4.0x the weights and 3.6x all fetched bytes.
@@ -41,9 +41,12 @@
 - **The heap is GROWN, not reserved.** The worker asks for 16 MiB of a 4096 MiB maximum and grows in
   eight steps to 725 (182/218/291/350/420/504/604/725), identical across five runs
   (`lab/results/bench-030-*.json`). Trimming the initial request would buy nothing.
-- **Unload does not shrink the heap, and repeated loads do not accumulate.** After unload the buffer
-  stays at 725 MiB and a second load reuses the same single memory instance without growing. The cost
-  is per worker lifetime, not per load. Whether the OS reclaims the pages is unmeasured.
+- **Unload terminates the worker, and with it the heap.** CORRECTED 2026-12-12: an earlier reading in
+  this lane said the heap survived an unload and was reused by the next load. That was an instrument
+  artifact - the probe reported its last reply when the terminated worker sent none. With a probe that
+  requires a fresh reply, the worker is gone after unload and still gone four seconds later
+  (`lab/results/bench-030-*.json`, correction block). `stopChatEngine` terminates, clears the memoised
+  promise and rejects pending work.
 
 ## Known open items
 
