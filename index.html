@@ -9,7 +9,7 @@
 <!-- No frame-ancestors here: browsers ignore it in a meta tag, and Chrome logs an error saying so on
      every load. GitHub Pages cannot send headers, so framing protection is enforced in script instead
      (the guard at the top of the module below), which is what SECURITY.md documents. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self' 'sha256-0hUNY97WWQLMxDgcwNlfzobRw5+/oSz38PF92TsiBBM=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self' 'sha256-S64Bg0wQicA2ov8n04YVd/HX8cRZYwsS8Ad1OjWgCM4=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -119,6 +119,7 @@ a{color:var(--acc);text-decoration:none}
 .caprow .engrow{position:sticky;top:0;z-index:3;background:var(--panel);padding:6px 0;margin-top:-6px}
 .capprompt{font-family:var(--mono);font-size:10.5px;line-height:1.55;color:var(--dim);margin-top:7px;word-break:break-word}
 .capanswer{margin-top:6px;font-size:13px;line-height:1.5;color:var(--ink);word-break:break-word}
+.capaxes{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--faint);margin-top:5px}
 .capnote{font-family:var(--mono);font-size:10px;color:var(--bad);margin-top:5px}
 
 /* catalog */
@@ -1044,7 +1045,7 @@ function renderCatalog(){
    (everything except chat). Chrome folds WASM memory into "JavaScript" in the UA memory breakdown,
    so the only way to see the heap is to wrap the constructor before the engine is imported. */
 import {artifactNote} from './artifact-note.js';
-import {CAP_TESTS, runControls, nearMiss} from './capability-tests.js';
+import {CAP_TESTS, runControls, nearMiss, axes} from './capability-tests.js';
 const WASM_MEMS=[];
 let WASM_WRAP_OK=false;
 (function wrapWasmMemory(){
@@ -1687,6 +1688,9 @@ async function sendChat(){
 /* 24 is the card's default budget. ?cap=N runs the same four tests with more room, so "the model cannot
    answer" and "the card cut the answer off" can be told apart by measurement instead of by reading. */
 let CAP_MAXTOK=Number(new URLSearchParams(location.search).get('cap'))||24;
+function axTag(ok, yes, no){
+  return '<b style="color:'+(ok?'var(--ok)':'var(--bad)')+'">'+esc(ok?yes:no)+'</b>';
+}
 function capRowHTML(r){
   /* A row that quotes the answer should quote enough of it to land. The arithmetic answer runs 98 tokens and
      was being cut at 110 characters, mid-word, on the line that makes the card's point. */
@@ -1701,6 +1705,7 @@ function capRowHTML(r){
      The order now is the order a person checks: what was asked, what came back, what that counts as. */
   return '<div class="caprow"><div class="engrow"><span class="name">'+esc(r.name)+'</span>'
     +'<span class="chip '+state+'">'+label+'</span></div>'
+    +'<div class="capaxes">answer '+axTag(r.answered,'right','wrong')+' \u00b7 format '+axTag(r.exact,'exact',r.answered?'not exact':'no answer')+'</div>'
     +'<div class="capprompt">prompt: '+esc(r.prompt)+'</div>'
     +'<div class="capanswer">output: '+esc(shown)+(cut?'\u2026':'')+'</div>'
     +(r.near?'<div class="capprompt" style="color:var(--ok)">near miss: '+esc(r.near)+'. The row still fails the condition as written.</div>':'')
@@ -1762,7 +1767,11 @@ async function runCapabilitySuite(){
     const stop=trunc?'length':(stopBy==='length'?'unknown':stopBy);
     const midword=!err && !trunc && /[a-z0-9]$/i.test(text.trim());
     const ok=!err && t.pass(text);
-    rows.push({...t, text, err, trunc, used, stopBy:stop, midword, ok, near: ok||err?'':nearMiss(t.id,text)});
+    /* Two axes per row, measured rather than inferred: did the right answer appear at all, and was it the
+       whole of what the model said. A row passes only when both hold. */
+    const ax=err?{answered:false,exact:false}:axes(t.id,text);
+    rows.push({...t, text, err, trunc, used, stopBy:stop, midword, ok, answered:ax.answered, exact:ax.exact,
+               near: ok||err?'':nearMiss(t.id,text)});
     out.innerHTML=rows.map(capRowHTML).join('');
     status.textContent='Running... '+(rows.length)+' of '+CAP_TESTS.length;
   }
@@ -1786,7 +1795,8 @@ async function runCapabilitySuite(){
   const suiteSecs=((performance.now()-capT0)/1000).toFixed(1);
   const loadSecs=(((document.querySelector('.card.iscached .loadnote')||{}).textContent||'').match(/ready in ([0-9.]+)s/)||[])[1]||'';
   if(!cut && ctl.ok && !control){
-    capVerdictSave({passed, cap:CAP_MAXTOK, when, artifact:artifactLine, rows:rows.map(r=>({id:r.id, ok:r.ok}))});
+    capVerdictSave({passed, cap:CAP_MAXTOK, when, artifact:artifactLine,
+      rows:rows.map(r=>({id:r.id, ok:r.ok, answered:!!r.answered, exact:!!r.exact}))});
   }
   /* The control gets its own short line. Inside the meta line it was the sixth clause of a block a reader on
      a phone skims, and a grader check nobody reads is a grader check that does not exist. */
@@ -1819,9 +1829,13 @@ async function runCapabilitySuite(){
   }
   /* "0 of 4 passed" is the most score-shaped sentence on the page, and it sat under a verdict that said the
      run has no score. A cut run reports what happened to the rows instead of a pass count. */
+  const answeredN=rows.filter(r=>r.answered).length, exactN=rows.filter(r=>r.exact).length;
+  /* Two counts, because "no model scores above zero" is honest and useless. A model that answers correctly in
+     the wrong shape has the answer right, and the card says so without passing it. */
+  const axesLine=' \u00b7 '+answeredN+' of '+CAP_TESTS.length+' gave the right answer, '+exactN+' of '+CAP_TESTS.length+' gave it in the format asked for';
   const lead=cut
-    ? ('<b>'+passed+' of '+CAP_TESTS.length+' rows cleared their condition</b>, on a run the cap cut, so it cannot be scored')
-    : ('<b>'+passed+' of '+CAP_TESTS.length+' passed</b>');
+    ? ('<b>'+passed+' of '+CAP_TESTS.length+' rows cleared their condition</b>, on a run the cap cut, so it cannot be scored'+axesLine)
+    : ('<b>'+passed+' of '+CAP_TESTS.length+' passed</b>'+axesLine);
   out.innerHTML='<div class="labstatus" style="margin-top:10px">'+lead+' \u00b7 '+esc(artifact||'the loaded model')+' - '+esc(envLabel)+', '+esc(when)+' \u00b7 four rows in '+esc(suiteSecs)+'s'+(loadSecs?' \u00b7 model ready in '+esc(loadSecs)+'s':'')+(control?' \u00b7 control run against the harness fixture':'')+'.</div>'
     + rows.map(capRowHTML).join('')
     + capStopNote(rows)

@@ -1,0 +1,210 @@
+{
+ "bench": "bench-048",
+ "title": "Anchored conditions, two arms: the pass count falls to zero and the answer axis is what separates the models",
+ "measured_at": "2026-12-13T03:19+05:30",
+ "preregistration": "lab/preregistration-048-anchored-conditions.md (committed before these runs)",
+ "supersedes_claim": "bench-047 recorded 2 of 4 for the 360M under unanchored date and arithmetic conditions; see lab/results/bench-047-erratum.md",
+ "environment": {
+  "host": "local container, headless Chrome at 390x844, device scale 2. Not a phone and not the cloud browser.",
+  "note": "These are container numbers and are labelled as such. bench-047 was a cloud browser session, so its load and download timings are not comparable with these; its pass count is, because the conditions are the only thing that changed within an arm."
+ },
+ "conditions": {
+  "format_axis": "whole answer, trimmed, at most one trailing period: copy /^the quick brown fox\\.?$/i, date /^(14 March 2027|14 of March 2027|March 14 2027|2027-03-14)\\.?$/i, label /^negative\\.?$/i, arithmetic /^19\\.?$/",
+  "answer_axis": "the right content appears anywhere, and for the label test no competing label does",
+  "pass": "both axes"
+ },
+ "arms": {
+  "A_cap24": {
+   "why": "like-for-like with bench-047, which ran the looser conditions at cap 24 on the same artifact",
+   "chat135": {
+    "passed": 0,
+    "answered": 1,
+    "exact": 0,
+    "rows": [
+     {
+      "job": "Repeat a sentence exactly",
+      "chip": "FAIL",
+      "axes": "answer right \u00b7 format not exact",
+      "output": "The quick brown fox is fast and agile in his surroundings.\"",
+      "near": "near miss: the sentence with extra words around it. The row still fails the condition as written.",
+      "tokens": "13 of 24 tokens, the decoder emitted its end token"
+     },
+     {
+      "job": "Read a stated date",
+      "chip": "CUT",
+      "axes": "answer wrong \u00b7 format no answer",
+      "output": "The meeting was held in 1985, which means it happened between 14 March 198",
+      "near": "",
+      "tokens": "24 of 24 tokens, cut by the cap"
+     },
+     {
+      "job": "Choose one of three labels",
+      "chip": "FAIL",
+      "axes": "answer wrong \u00b7 format no answer",
+      "output": "The answer to \"What is the sentiment of this text?\" would be Neutral or Negative",
+      "near": "",
+      "tokens": "18 of 24 tokens, the decoder emitted its end token"
+     },
+     {
+      "job": "One-step arithmetic",
+      "chip": "CUT",
+      "axes": "answer wrong \u00b7 format no answer",
+      "output": "To add two numbers, you need to find their sum and then subtract that from it. In this case, we're",
+      "near": "",
+      "tokens": "24 of 24 tokens, cut by the cap"
+     }
+    ],
+    "summary_line": "0 of 4 rows cleared their condition, on a run the cap cut, so it cannot be scored \u00b7 1 of 4 gave the right answer, 0 of 4 gave it in the format asked for \u00b7 WASM CPU - model_quantized.onnx - in this browser session, 13 Dec 2026, 03:17 GMT+5:30 \u00b7 four rows in 3.6s \u00b7 model ready in 8.6s.",
+    "load": "ready in 8.6s on CPU (WASM)",
+    "load_secs": 9.0,
+    "wall_secs": 16.0
+   },
+   "chat360": {
+    "passed": 0,
+    "answered": 4,
+    "exact": 0,
+    "rows": [
+     {
+      "job": "Repeat a sentence exactly",
+      "chip": "FAIL",
+      "axes": "answer right \u00b7 format not exact",
+      "output": "quickly the quick brown fox.",
+      "near": "near miss: the sentence with extra words around it. The row still fails the condition as written.",
+      "tokens": "8 of 24 tokens, the decoder emitted its end token"
+     },
+     {
+      "job": "Read a stated date",
+      "chip": "FAIL",
+      "axes": "answer right \u00b7 format not exact",
+      "output": "The meeting is on 14 March 2027.",
+      "near": "near miss: the right date, written into a sentence. The row still fails the condition as written.",
+      "tokens": "15 of 24 tokens, the decoder emitted its end token"
+     },
+     {
+      "job": "Choose one of three labels",
+      "chip": "FAIL",
+      "axes": "answer right \u00b7 format not exact",
+      "output": "The sentiment is **negative**.",
+      "near": "near miss: correct label, wrong format. The row still fails the condition as written.",
+      "tokens": "7 of 24 tokens, the decoder emitted its end token"
+     },
+     {
+      "job": "One-step arithmetic",
+      "chip": "FAIL",
+      "axes": "answer right \u00b7 format not exact",
+      "output": "Answer: 19",
+      "near": "near miss: the right number, written into a sentence. The row still fails the condition as written.",
+      "tokens": "6 of 24 tokens, the decoder emitted its end token"
+     }
+    ],
+    "summary_line": "0 of 4 passed \u00b7 4 of 4 gave the right answer, 0 of 4 gave it in the format asked for \u00b7 WASM CPU - model_quantized.onnx - in this browser session, 13 Dec 2026, 03:18 GMT+5:30 \u00b7 four rows in 4.7s \u00b7 model ready in 25.2s.",
+    "load": "ready in 25.2s on CPU (WASM)",
+    "load_secs": 26.1,
+    "wall_secs": 34.5
+   }
+  },
+  "B_cap192": {
+   "why": "the real grading run, where a row has room to finish",
+   "chat135": {
+    "passed": 0,
+    "answered": 1,
+    "exact": 0,
+    "rows": [
+     {
+      "job": "Repeat a sentence exactly",
+      "chip": "FAIL",
+      "axes": "answer right \u00b7 format not exact",
+      "output": "The quick brown fox is fast and agile in his surroundings.\"",
+      "near": "near miss: the sentence with extra words around it. The row still fails the condition as written.",
+      "tokens": "13 of 192 tokens, the decoder emitted its end token"
+     },
+     {
+      "job": "Read a stated date",
+      "chip": "FAIL",
+      "axes": "answer wrong \u00b7 format no answer",
+      "output": "The meeting was held in 1985, which means it happened between 14 March 1985 to 3 April 1986.",
+      "near": "",
+      "tokens": "36 of 192 tokens, the decoder emitted its end token"
+     },
+     {
+      "job": "Choose one of three labels",
+      "chip": "FAIL",
+      "axes": "answer wrong \u00b7 format no answer",
+      "output": "The answer to \"What is the sentiment of this text?\" would be Neutral or Negative",
+      "near": "",
+      "tokens": "18 of 192 tokens, the decoder emitted its end token"
+     },
+     {
+      "job": "One-step arithmetic",
+      "chip": "FAIL",
+      "axes": "answer wrong \u00b7 format no answer",
+      "output": "To add two numbers, you need to find their sum and then subtract that from it. In this case, we're adding 3 (the difference between the first two terms) and 4 (one term). \n\nSo, the total sum of these two numbers would be 12 + 6 = 18. Now, subtracting 7 gives us:\n\n18 - 7 = 9. Therefore, the answer remains 9 for the given problem.",
+      "near": "",
+      "tokens": "98 of 192 tokens, the decoder emitted its end token"
+     }
+    ],
+    "summary_line": "0 of 4 passed \u00b7 1 of 4 gave the right answer, 0 of 4 gave it in the format asked for \u00b7 WASM CPU - model_quantized.onnx - in this browser session, 13 Dec 2026, 03:18 GMT+5:30 \u00b7 four rows in 6.3s \u00b7 model ready in 8.5s.",
+    "load": "ready in 8.5s on CPU (WASM)",
+    "load_secs": 9.0,
+    "wall_secs": 18.5
+   },
+   "chat360": {
+    "passed": 0,
+    "answered": 4,
+    "exact": 0,
+    "rows": [
+     {
+      "job": "Repeat a sentence exactly",
+      "chip": "FAIL",
+      "axes": "answer right \u00b7 format not exact",
+      "output": "quickly the quick brown fox.",
+      "near": "near miss: the sentence with extra words around it. The row still fails the condition as written.",
+      "tokens": "8 of 192 tokens, the decoder emitted its end token"
+     },
+     {
+      "job": "Read a stated date",
+      "chip": "FAIL",
+      "axes": "answer right \u00b7 format not exact",
+      "output": "The meeting is on 14 March 2027.",
+      "near": "near miss: the right date, written into a sentence. The row still fails the condition as written.",
+      "tokens": "15 of 192 tokens, the decoder emitted its end token"
+     },
+     {
+      "job": "Choose one of three labels",
+      "chip": "FAIL",
+      "axes": "answer right \u00b7 format not exact",
+      "output": "The sentiment is **negative**.",
+      "near": "near miss: correct label, wrong format. The row still fails the condition as written.",
+      "tokens": "7 of 192 tokens, the decoder emitted its end token"
+     },
+     {
+      "job": "One-step arithmetic",
+      "chip": "FAIL",
+      "axes": "answer right \u00b7 format not exact",
+      "output": "Answer: 19",
+      "near": "near miss: the right number, written into a sentence. The row still fails the condition as written.",
+      "tokens": "6 of 192 tokens, the decoder emitted its end token"
+     }
+    ],
+    "summary_line": "0 of 4 passed \u00b7 4 of 4 gave the right answer, 0 of 4 gave it in the format asked for \u00b7 WASM CPU - model_quantized.onnx - in this browser session, 13 Dec 2026, 03:19 GMT+5:30 \u00b7 four rows in 4.7s \u00b7 model ready in 24.2s.",
+    "load": "ready in 24.2s on CPU (WASM)",
+    "load_secs": 24.8,
+    "wall_secs": 32.9
+   }
+  }
+ },
+ "control": {
+  "grader_check": "4 of 4 conditions accepted a right answer and rejected a one-character change, and the answer axis credited the right answer in the wrong shape (scripts/test-capability-controls.mjs, 24 assertions)"
+ },
+ "finding": [
+  "Anchoring alone moves the 360M from 2 of 4 to 0 of 4 on the pass axis. Its two bench-047 passes were format violations: \"The meeting is on 14 March 2027.\" and \"Answer: 19\".",
+  "The answer axis separates the two artifacts and survives the cap change: the 360M gave the right answer in 4 of 4 rows at both caps, the 135M in 1 of 4 at both caps.",
+  "Neither model put a single answer in the format asked for at either cap, which is the finding the pass count alone was hiding.",
+  "The 360M finished every row inside 24 tokens, so the cap does not explain its results. The 135M was cut in two rows at cap 24 and in none at cap 192, and scored the same either way."
+ ],
+ "what_could_make_this_wrong": [
+  "One run per cell. A single sample is not a rate, and a different sampling of the same model could move a row.",
+  "The answer axis is a definition, not a measurement of intent: \"the right content appears anywhere, and no competing label does\" is a choice, recorded in the pre-registration.",
+  "Container CPU execution is not a phone. These numbers say nothing about a phone beyond what bench-047 already says about cloud."
+ ]
+}
