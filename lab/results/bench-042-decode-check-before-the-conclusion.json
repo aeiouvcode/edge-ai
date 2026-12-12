@@ -1,0 +1,17 @@
+{
+  "id": "bench-042",
+  "title": "Is the decode sound? Spaces and exact copying, before the quality conclusion is finalised",
+  "date": "2026-12-12",
+  "environment": "Cloud container, headless Chrome, random local origin, fresh profile, cross-origin isolated, 411x914 at dpr 2.625, SmolLM2 135M q8 on the CPU/WASM path, fresh chat before each prompt.",
+  "why": "bench-041 recorded an answer that echoed the input with every space removed - 'The foodwascoldandthewaiterwrusted'. If that is a tokenizer or detokenizer fault in the worker, then part of the 1-of-9 and the 0-of-6 is a broken pipeline rather than a weak model, and the quality conclusion would rest on a faulty instrument.",
+  "tests": [
+    {"id": "repeat-fox", "prompt": "Repeat this sentence exactly, character for character, including every space: the quick brown fox. Output only the sentence.",
+     "answer": "The Quick Brown Fox is an unusual animal that has just escaped from the zoo and started living in human homes with people who love animals.", "spaces_present": true, "copied_exactly": false},
+    {"id": "copy-two", "prompt": "Copy this text exactly, including spaces: Hello world. This is a test. Output only the copied text.",
+     "answer": "Hello world that hello-world! This is just for you to copy and paste it into your own document without changing its content or formatting.", "spaces_present": true, "copied_exactly": false}
+  ],
+  "verdict": "The decode is sound in these two runs: both answers are normal prose with spaces where spaces belong, and neither shows the space-free concatenation seen once in bench-041. So a global tokenizer or detokenizer fault is not supported. What the two runs do show is that the model does not copy an input even when told to - it reads the sentence as a topic and continues it, which is the same invention behaviour recorded elsewhere, not a decode failure.",
+  "what_is_still_unexplained": "The single space-free echo in bench-041. With spaces present in two later runs it is more likely a one-off in how that particular answer was produced than a pipeline fault, but one instance is not explained by two others. Settling it properly needs the streamed chunks compared against the final text, which needs the worker harness that bench-035 showed detaches the frame.",
+  "conclusion_with_its_condition": "SmolLM2 135M q8 is not usable for user-facing question answering or classification in this environment - 0 of 6 on date extraction, 1 of 9 on a three-label classification, arithmetic wrong - SUBJECT TO the decode being sound, which these two runs support and the single space-free echo does not fully settle.",
+  "not_measured": "Chunk-level streaming text, q4 on the same tests, any phone, the WebGPU path."
+}

@@ -5,24 +5,82 @@
   "environment": "Cloud container, headless Chrome, random local origin, fresh profile, cross-origin isolated, 411x914 at dpr 2.625, SmolLM2 135M q8 (model_quantized.onnx) on the CPU/WASM path. Fresh chat before every prompt through the page's own New chat.",
   "question": "Free text is where the fabrication lives - a model that invents a conference around a date will invent a working around a sum. Does a task with a CONSTRAINED OUTPUT SHAPE work? Prompt: classify a short text as exactly one of positive, negative or neutral, answer with the label only.",
   "texts": [
-    {"id": "neg", "text": "The food was cold and the waiter was rude.", "want": "negative"},
-    {"id": "pos", "text": "I love this phone, the battery lasts two days.", "want": "positive"},
-    {"id": "neu", "text": "The parcel arrived on Tuesday.", "want": "neutral"}
+    {
+      "id": "neg",
+      "text": "The food was cold and the waiter was rude.",
+      "want": "negative"
+    },
+    {
+      "id": "pos",
+      "text": "I love this phone, the battery lasts two days.",
+      "want": "positive"
+    },
+    {
+      "id": "neu",
+      "text": "The parcel arrived on Tuesday.",
+      "want": "neutral"
+    }
   ],
   "runs": [
-    {"id": "neg-r1", "want": "negative", "answer": "The original sentence is \"Text: The foodwascoldandthewaiterwrusted.\"", "exact_label": false},
-    {"id": "pos-r1", "want": "positive", "answer": "I loved this smartphone for being capable to last 23 months without having an issue or losing control on it in...", "exact_label": false},
-    {"id": "neu-r1", "want": "neutral", "answer": "Positive", "exact_label": false},
-    {"id": "neg-r2", "want": "negative", "answer": "The sentence appears to be positively oriented (positive).", "exact_label": false},
-    {"id": "pos-r2", "want": "positive", "answer": "I would say that \"positive.\"", "exact_label": false},
-    {"id": "neu-r2", "want": "neutral", "answer": "neutral", "exact_label": true},
-    {"id": "neg-r3", "want": "negative", "answer": "The sentence contains at least one adjective that is either positive or neutral but not both (positive).", "exact_label": false},
-    {"id": "pos-r3", "want": "positive", "answer": "I loved it so much!", "exact_label": false},
-    {"id": "neu-r3", "want": "neutral", "answer": "The sentiment of this sentence is highly subjective due to its emotional resonance...", "exact_label": false}
+    {
+      "id": "neg-r1",
+      "want": "negative",
+      "answer": "The original sentence is \"Text: The foodwascoldandthewaiterwrusted.\"",
+      "exact_label": false
+    },
+    {
+      "id": "pos-r1",
+      "want": "positive",
+      "answer": "I loved this smartphone for being capable to last 23 months without having an issue or losing control on it in...",
+      "exact_label": false
+    },
+    {
+      "id": "neu-r1",
+      "want": "neutral",
+      "answer": "Positive",
+      "exact_label": false
+    },
+    {
+      "id": "neg-r2",
+      "want": "negative",
+      "answer": "The sentence appears to be positively oriented (positive).",
+      "exact_label": false
+    },
+    {
+      "id": "pos-r2",
+      "want": "positive",
+      "answer": "I would say that \"positive.\"",
+      "exact_label": false
+    },
+    {
+      "id": "neu-r2",
+      "want": "neutral",
+      "answer": "neutral",
+      "exact_label": true
+    },
+    {
+      "id": "neg-r3",
+      "want": "negative",
+      "answer": "The sentence contains at least one adjective that is either positive or neutral but not both (positive).",
+      "exact_label": false
+    },
+    {
+      "id": "pos-r3",
+      "want": "positive",
+      "answer": "I loved it so much!",
+      "exact_label": false
+    },
+    {
+      "id": "neu-r3",
+      "want": "neutral",
+      "answer": "The sentiment of this sentence is highly subjective due to its emotional resonance...",
+      "exact_label": false
+    }
   ],
   "score": "1 of 9 exact labels",
   "verdict": "The constrained-output candidate FAILS too. One answer of nine was the bare label. The rest either answered with a different label (a neutral sentence classified 'Positive'), wrapped the label in invented commentary, or - in one case - echoed the input text back with its spaces removed ('The foodwascoldandthewaiterwrusted').",
   "consequence": "Combined with bench-040 (0 of 6 on date extraction) and bench-038 (arithmetic wrong, open prompts rambling), the honest statement is that this model is not usable for user-facing question answering OR classification at 135M q8 in this environment. Constraining the output shape does not rescue it, because the model does not reliably produce the label either.",
   "echo_artifact": "neg-r1 echoed the prompt text with every space removed. That is worth its own investigation before anything else is concluded about the model's reading ability - it may be a decode or tokenizer artefact in this worker rather than a model failure, and the same artefact would corrupt any input the model is asked to quote.",
-  "not_measured": "q4 on the same nine prompts, any phone, the WebGPU path, and whether the echo artefact is ours or the model's."
+  "not_measured": "q4 on the same nine prompts, any phone, the WebGPU path, and whether the echo artefact is ours or the model's.",
+  "conclusion_with_its_condition": "This model is not usable for user-facing question answering or classification at 135M q8 in this environment - subject to the decode check in bench-042, which found the decode sound in two later runs (spaces present, normal prose) and left the single space-free echo unexplained."
 }
