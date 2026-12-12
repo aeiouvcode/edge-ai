@@ -22,7 +22,8 @@
       "file_bytes": 180581125,
       "heap_mib": 725,
       "grow_steps": 8,
-      "ratio_heap_to_file": 4.0
+      "ratio_heap_to_file": 4.0,
+      "resolved_artifact": "onnx/model_q4.onnx"
     },
     {
       "dtype": "q8",
@@ -39,7 +40,8 @@
         346,
         415
       ],
-      "ratio_heap_to_file": 3.1
+      "ratio_heap_to_file": 3.1,
+      "resolved_artifact": "onnx/model_quantized.onnx"
     }
   ],
   "verdict": "The fp32-dequantization hypothesis is REFUTED. The two quantizations do not land on the same heap, and the q8 heap of 415 MiB is below the 514 MiB an fp32 array of these weights would require, so a dequantize-to-fp32 step cannot be the mechanism. The multiplier varies with the representation (4.0x for q4, 3.1x for q8), which is a real result, but no single named mechanism explains both yet.",
@@ -50,5 +52,6 @@
     "what_happened": "The run reported 415 MiB in seven steps - identical to the q8 result - and the fetched-file log shows onnx/model_quantized.onnx, not onnx/model_fp16.onnx. The fp16 request resolves to the 8-bit file on the wasm path.",
     "verdict": "NOT MEASURED. fp16 cannot be requested on this path; asking for it silently loads the 8-bit artifact. The prediction stands unrun and 415 MiB is not evidence about fp16 - it is the q8 artifact measured twice.",
     "instrument_gap": "Nothing in the diagnostic announces that the requested dtype was substituted. The fetched filename had to be read out of the log to discover it."
-  }
+  },
+  "schema_note": "Every lab result row must carry resolved_artifact: the file the runtime actually fetched, read from the fetch log, not the dtype that was requested. The q4/q8 rows above are populated from the measured fetch log; older benches do not carry the field and are not backfilled with guesses."
 }
