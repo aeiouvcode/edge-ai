@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#191512">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=(), interest-cohort=()">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-9Ruj8Dsmz2FRWiH/18WK76gGVVncqWTFgoLQo4arPvQ=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-br9L36tejm+whh4bXDgFJCIdCFE3kANrHfS1pSAl6to=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -941,6 +941,9 @@ let WASM_WRAP_OK=false;
    module evaluation time finds no element and writes nowhere, which is exactly how the first
    version of this line silently produced nothing. */
 document.addEventListener('DOMContentLoaded',()=>diagNote(new Error('wasm wrapper installed='+WASM_WRAP_OK)));
+/* A sampler has to see the heap WHILE a model loads, and module scope is invisible from outside.
+   Guarded on the same diagnostics flag as everything else, and read-only. */
+if(DIAG) try{ window.__edgeHeapMiB=wasmHeapMiB; }catch(_){}
 function wasmHeapMiB(){ try{ let t=0; for(const m of WASM_MEMS){ try{ t+=m.buffer.byteLength; }catch(_){} } return Math.round(t/1048576); }catch(_){ return null; } }
 const WORKER_LOG=[];
 function workerNote(text){
