@@ -9,7 +9,7 @@
 <!-- No frame-ancestors here: browsers ignore it in a meta tag, and Chrome logs an error saying so on
      every load. GitHub Pages cannot send headers, so framing protection is enforced in script instead
      (the guard at the top of the module below), which is what SECURITY.md documents. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self' 'sha256-UDfLyt69gc8zsKn8o+0z12dY05cub5hNdWjUPitVWIs=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self' 'sha256-hQY/fE5PMiOj+9TgLuUo34L+kY0OrO5ngSpkM0zt1nA=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -713,10 +713,17 @@ function netState(){ $('#offlinepill').style.display = navigator.onLine ? 'none'
 
 /* ---------- crypto / lock ---------- */
 const LS_LOCK='edge_lock_v1', LS_DATA='edge_data_v1';
-async function deriveKey(pass, salt){
+/* Work factor. OWASP's Password Storage Cheat Sheet recommends PBKDF2-HMAC-SHA256 at 600,000 iterations
+   (checked 12 Dec 2026, https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
+   section PBKDF2: "PBKDF2-HMAC-SHA256: 600,000 iterations (recommended)"). This vault used 250,000 until that
+   was checked against the current guidance, which is why the count is stored in the lock record: a vault made
+   under the old number still opens, and it is upgraded in place on the next successful unlock. Do not lower
+   this without checking the source again and dating the change here. */
+const PBKDF2_ITER=600000, PBKDF2_ITER_LEGACY=250000;
+async function deriveKey(pass, salt, iterations){
   const enc=new TextEncoder();
   const base=await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveKey']);
-  return crypto.subtle.deriveKey({name:'PBKDF2', salt, iterations:250000, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
+  return crypto.subtle.deriveKey({name:'PBKDF2', salt, iterations:iterations||PBKDF2_ITER, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
 }
 async function encJSON(key, obj){
   const iv=crypto.getRandomValues(new Uint8Array(12));
@@ -745,9 +752,25 @@ $('#unlockbtn').onclick=async ()=>{
     const raw=localStorage.getItem(LS_LOCK);
     if(raw){
       const rec=JSON.parse(raw);
-      const key=await deriveKey(p1, unb64(rec.salt));
+      const usedIter=Number(rec.iter)||PBKDF2_ITER_LEGACY;   // a record written before the count was stored
+      let key=await deriveKey(p1, unb64(rec.salt), usedIter);
       const check=await decJSON(key, rec.verifier).catch(()=>null);
       if(check!=='EDGEOK'){ $('#lockerr').textContent='wrong passphrase'; return; }
+      /* Upgrade in place: same passphrase, same salt, the current work factor. The passphrase is in hand at
+         this moment, which is the only moment it ever is, so this is the one place the upgrade can happen
+         without asking the user for it again. */
+      if(usedIter<PBKDF2_ITER){
+        try{
+          const upKey=await deriveKey(p1, unb64(rec.salt), PBKDF2_ITER);
+          const data=localStorage.getItem(LS_DATA);
+          let store=null;
+          if(data){ try{ store=await decJSON(key, JSON.parse(data)); }catch(_){} }
+          if(store){ localStorage.setItem(LS_DATA, JSON.stringify(await encJSON(upKey, store))); }
+          localStorage.setItem(LS_LOCK, JSON.stringify({salt:rec.salt, iter:PBKDF2_ITER, verifier:await encJSON(upKey,'EDGEOK')}));
+          key=upKey;
+          diagNote(new Error('vault upgraded from '+usedIter+' to '+PBKDF2_ITER+' PBKDF2 iterations'));
+        }catch(_){ /* a failed upgrade must never cost the user their vault: keep the old key and the old record */ }
+      }
       S.key=key; S.saveMode='enc';
       const data=localStorage.getItem(LS_DATA);
       if(data){ try{ S.store=await decJSON(key, JSON.parse(data)); }catch(e){ S.store={history:{},settings:{},benchmarks:[],cloakMap:{}}; } } S.store.cloakMap=S.store.cloakMap||{}; S.store.settings=S.store.settings||{};
@@ -755,9 +778,9 @@ $('#unlockbtn').onclick=async ()=>{
       if(p1!==p2){ $('#lockerr').textContent='passphrases do not match'; return; }
       if(p1.length<10){ $('#lockerr').textContent='Use at least 10 characters for a new vault.'; return; }
       const salt=crypto.getRandomValues(new Uint8Array(16));
-      const key=await deriveKey(p1, salt);
+      const key=await deriveKey(p1, salt, PBKDF2_ITER);
       const verifier=await encJSON(key,'EDGEOK');
-      localStorage.setItem(LS_LOCK, JSON.stringify({salt:b64(salt), verifier}));
+      localStorage.setItem(LS_LOCK, JSON.stringify({salt:b64(salt), iter:PBKDF2_ITER, verifier}));
       S.key=key; S.saveMode='enc'; S.store={history:{},settings:{},benchmarks:[],cloakMap:{}};
       await persist();
     }
