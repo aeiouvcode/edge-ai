@@ -757,13 +757,18 @@ async function runProbe(){
 }
 function renderProbe(p){
   const gpuOk=p.webgpu, ram=p.mem;
+  /* The verdict is composed from the same flags the spec grid prints, so the two
+     can never disagree: a change to the threading path moves both at once. */
+  const threadLine = p.threads
+    ? 'Threads are available, so it uses the multi-threaded WASM path.'
+    : 'Threads are not available here, so it runs single-threaded WASM.';
   let big, sub, cls;
   if(gpuOk && (ram==null||ram>=4)){ cls='GPU CLASS'; big='This device runs chat models on its GPU.';
-    sub='WebGPU is live, so models up to ~1.5B parameters should fit. How fast they run here is not known until one runs - the lab series has no phone rate for any of them. After download, everything works offline.'; }
+    sub='WebGPU is live, so models up to ~1.5B parameters should fit. How fast they run here is not known until one runs - the lab series has no phone rate for any of them. '+threadLine+' After download, everything works offline.'; }
   else if(gpuOk){ cls='GPU CLASS (TIGHT)'; big='GPU path works, memory is the ceiling.';
-    sub='WebGPU is live but this device reports little RAM. Stay at 360M and below.'; }
+    sub='WebGPU is live but this device reports little RAM. Stay at 360M and below. '+threadLine; }
   else { cls='CPU CLASS'; big='No GPU path - small models, patience required.';
-    sub='This browser has no WebGPU, so inference falls back to single-threaded WASM. Sentiment, vision, translation and embeddings are fine. Chat works but thinks slowly - stick to 135M/360M.'; }
+    sub='This browser has no WebGPU, so inference runs on the CPU. '+threadLine+' Sentiment, vision, translation and embeddings are fine. Chat works but thinks slowly - stick to 135M/360M.'; }
   $('#verdictlabel').textContent=cls;
   $('#verdictbig').textContent=big;
   $('#verdictsub').textContent=sub;
