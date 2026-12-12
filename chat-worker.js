@@ -202,7 +202,7 @@ function startHeartbeat(what){
   heartbeatCount = 0;
   heartbeatTimer = setInterval(() => {
     heartbeatCount++;
-    try { self.postMessage({kind:'beat', what, n:heartbeatCount, at:Date.now()}); } catch(_) {}
+    try { self.postMessage({kind:'beat', what, n:heartbeatCount, at:Date.now(), heap:wasmHeapMiB()}); } catch(_) {}
   }, HEARTBEAT_MS);
 }
 function stopHeartbeat(){ if(heartbeatTimer){ clearInterval(heartbeatTimer); heartbeatTimer=null; } }
