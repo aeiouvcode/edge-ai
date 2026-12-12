@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#191512">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=(), interest-cohort=()">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-GcQ0uTPxdjxIlWEqBhyx3lDrixdbJGQU3xWtaxW1GZ4=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-xkDi8kK9P+YqPQKcwYLvcUfq8DlUP1D9CcEGj3ZEyLM=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -829,8 +829,8 @@ window.addEventListener('online',renderHealth);window.addEventListener('offline'
 /* ---------- catalog ---------- */
 const CATALOG=[
  {group:'Chat - small language models', items:[
-  {id:'chat135', task:'chat', name:'SmolLM2 135M Instruct', repo:'onnx-community/SmolLM2-135M-Instruct-ONNX', params:'135M', size:'~180 MB', tier:1, blurb:'Smallest on the shelf. No quality evaluation has been run on this model yet - the three-run test quoted on this shelf was 360M only. Measured 4 to 14 tok/s across sessions on a desktop-class CPU; no phone has been timed.'},
-  {id:'chat360', task:'chat', name:'SmolLM2 360M Instruct', repo:'onnx-community/SmolLM2-360M-Instruct-ONNX', params:'360M', size:'~390 MB', tier:2, rec:true, blurb:'Double the download of 135M. In the same three-run test it failed the word problem every time - with a confident wrong number rather than a broken sentence - and answered the factual question twice with one wrong answer. It writes more cleanly; it is not more reliable. Measured 0.3 to 2.6 tok/s across sessions; no phone has been timed.'},
+  {id:'chat135', task:'chat', name:'SmolLM2 135M Instruct', repo:'onnx-community/SmolLM2-135M-Instruct-ONNX', params:'135M', size:'~180 MB', tier:1, blurb:'Smallest on the shelf. Three runs each, fresh chat: it never answered a one-step word problem, gave no usable answer for the capital of France, and never read "token" as a language-model token. Measured 5.7 to 7.7 tok/s in one session, 4 to 14 across sessions; no phone has been timed.'},
+  {id:'chat360', task:'chat', name:'SmolLM2 360M Instruct', repo:'onnx-community/SmolLM2-360M-Instruct-ONNX', params:'360M', size:'~390 MB', tier:2, rec:true, blurb:'Double the download of 135M. Three runs each, fresh chat: it answered the capital of France twice and said Berlin once, failed the word problem every time with a confident wrong number, and also read "token" as currency every time. It writes more cleanly; it is not more reliable. Measured 0.3 to 2.6 tok/s across sessions; no phone has been timed.'},
   {id:'chatq05', task:'chat', name:'Qwen2.5 0.5B Instruct', repo:'onnx-community/Qwen2.5-0.5B-Instruct', params:'0.5B', size:'~790 MB', tier:3, blurb:'A real jump in instruction-following. No rate has been measured for this size yet, and in the one environment where both paths were timed the GPU path ran 27x slower than the CPU path (bench-018) - so neither path is safe to assume.'},
   {id:'chatq15', task:'chat', name:'Qwen2.5 1.5B Instruct', repo:'onnx-community/Qwen2.5-1.5B-Instruct', params:'1.5B', size:'~2 GB', tier:4, blurb:'Biggest brain on the shelf. Big phones and laptops with a GPU path. No rate measured for this size.'},
  ]},
@@ -1011,7 +1011,10 @@ function paintWarmProgress(v){
   const wb=$('#warmbar'), wp=$('#warmpct');
   if(wb){ const f=wb.querySelector('i'); if(f) f.style.width=v.pct+'%'; }
   if(wp) wp.textContent=v.pct+'%';
-  if(!v.readyOnly) setWarmText('download',v);
+  /* Sub-megabyte fetches are tokenizer and config metadata, and reporting them as "Downloading
+     once: 976 B of 976 B" tells a reader a download is happening when the thing they are waiting
+     for is not being fetched. The banner speaks for the transfer that matters. */
+  if(!v.readyOnly && v.total>=1048576) setWarmText('download',v);
 }
 function progressUI(card){
   const bar=card.querySelector('.pbar'), pct=card.querySelector('.pct'), note=card.querySelector('.loadnote');
