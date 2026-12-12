@@ -1,0 +1,26 @@
+{
+  "id": "bench-033",
+  "title": "What is actually in the q4 and q8 graphs: initializer dtypes and matmul ops",
+  "date": "2026-12-12",
+  "environment": "Files read directly from the model repository (onnx-community/SmolLM2-135M-Instruct-ONNX) with onnx 1.23.2 in a container. No browser, no runtime, no device. This is a fact about the files, not about execution.",
+  "question": "Does the file called model_q4.onnx actually carry 4-bit weights, and does its graph compute in a lower precision than the q8 file - or is one of them running fp32 weights under a quantized name?",
+  "model_q4_onnx": {
+    "bytes": 180581125,
+    "initializers_by_dtype": {"FLOAT": 279, "INT64": 27, "UINT8": 210},
+    "elements_by_dtype": {"FLOAT": 31664486, "INT64": 51, "UINT8": 53084160},
+    "nodes": 2844,
+    "quantized_ops": {"MatMulNBits": 210},
+    "reading": "Genuinely 4-bit: 210 MatMulNBits nodes, which is ONNX Runtime's block-quantized 4-bit matmul. But it is MIXED precision - 31.7M parameters are stored as fp32 initializers (about 127 MB), which is the embedding and output-head weight, while 53.1M uint8 elements hold the 4-bit blocks for the transformer body."
+  },
+  "model_quantized_onnx": {
+    "bytes": 135658354,
+    "initializers_by_dtype": {"INT8": 420, "FLOAT": 279, "UINT8": 2, "INT64": 27},
+    "elements_by_dtype": {"INT8": 106168530, "UINT8": 28311553, "FLOAT": 35385, "INT64": 51},
+    "nodes": 3596,
+    "quantized_ops": {"MatMulInteger": 210, "DynamicQuantizeLinear": 120, "DequantizeLinear": 2},
+    "reading": "Genuinely 8-bit: 210 integer matmuls over 106.2M int8 weights with dynamic activation quantization, and essentially no fp32 weights (35,385 elements, which is scales and biases rather than tensors)."
+  },
+  "consequence": "Both files carry real low-precision matmul ops, so neither is running fp32 weights under a quantized name. The difference that matters is WHERE the precision sits: the q4 graph keeps 31.7M parameters as fp32 and its body weights as packed 4-bit blocks that a MatMulNBits kernel has to unpack into a floating-point workspace to compute, while the q8 graph's weights are already int8 in a form MatMulInteger consumes in place.",
+  "inference_not_measurement": "This is offered as the explanation for the heap difference measured in bench-032 (725 MiB for q4, 415 MiB for q8), not as a second measurement of it. Unpacking 106M 4-bit weights into fp32 is 424 MB of workspace on its own, on top of the 127 MB of fp32 tensors the file already carries; the q8 path has no such expansion. That arithmetic is consistent with the measured heaps but has not been observed happening - it would take a runtime-side count of unpack buffers to prove, and that is not built.",
+  "not_measured": "Any runtime behaviour, any phone, the WebGPU path, and whether a 4-bit kernel could compute without a floating-point workspace on this backend."
+}
