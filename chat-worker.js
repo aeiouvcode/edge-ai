@@ -323,9 +323,14 @@ async function generate(id, data) {
   })();
   const eosId = (() => { const hit = eosCandidates.find(c => /:\d+$/.test(c)); return hit ? Number(hit.split(':').pop()) : null; })();
   let lastId = null, tokCount = 0;
+  /* debugSpecial keeps special tokens in the streamed text, which is the only way to see whether the model
+     emits its end token at all. It is a probe, not a mode the page offers a reader. */
+  const debugSpecial = !!(data.options && data.options.debugSpecial);
   const streamer = new TextStreamer(pipe.tokenizer, {
-    skip_prompt: true, skip_special_tokens: true,
-    token_callback_function: ids => { if (ids && ids.length) { tokCount += ids.length; lastId = ids[ids.length - 1]; } },
+    skip_prompt: true, skip_special_tokens: !debugSpecial,
+    /* The ids arrive as BigInt on this backend, and BigInt === Number is always false - which is why every
+       row reported no end token: the comparison could never match. Coerced here, once. */
+    token_callback_function: ids => { if (ids && ids.length) { tokCount += ids.length; lastId = Number(ids[ids.length - 1]); } },
     callback_function: chunk => {
       text += chunk; tokens++;
       send(id, 'chunk', {text, tokens});

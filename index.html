@@ -9,7 +9,7 @@
 <!-- No frame-ancestors here: browsers ignore it in a meta tag, and Chrome logs an error saying so on
      every load. GitHub Pages cannot send headers, so framing protection is enforced in script instead
      (the guard at the top of the module below), which is what SECURITY.md documents. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self' 'sha256-0UveGrjPHOsvHOBqTr4DcRrsTziAAag0NK+9g3/hD4U=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self' 'sha256-UDfLyt69gc8zsKn8o+0z12dY05cub5hNdWjUPitVWIs=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -1776,7 +1776,12 @@ try{ CAP_VERDICT=JSON.parse(localStorage.getItem(LS_VERDICT)||'null'); }catch(_)
 function capVerdictSave(v){ CAP_VERDICT=v; try{ localStorage.setItem(LS_VERDICT, JSON.stringify(v)); }catch(_){} }
 function capCurrentArtifact(){ return ($('#wbmeta').textContent||'').trim(); }
 function capVerdictPaint(liveCut, livePassed){
+  /* Read the stored verdict at paint time rather than only at parse time: the paint runs as the page loads
+     and again after a run, and a stored verdict that exists but was not picked up is a card with no answer. */
+  try{ const raw=localStorage.getItem(LS_VERDICT); if(raw) CAP_VERDICT=JSON.parse(raw); }catch(_){}
   const el=$('#capverdict'), score=$('#capscore'), meta=$('#capmeta');
+  if(!el) return false;
+  console.log('cap verdict paint: '+(CAP_VERDICT?('stored passed='+CAP_VERDICT.passed+' cap='+CAP_VERDICT.cap):'none')+' liveCut='+liveCut);
   if(CAP_VERDICT){
     const stale=!!(CAP_VERDICT.artifact && capCurrentArtifact() && CAP_VERDICT.artifact!==capCurrentArtifact());
     score.textContent=String(CAP_VERDICT.passed);
@@ -1792,6 +1797,8 @@ function capVerdictPaint(liveCut, livePassed){
   return false;
 }
 capVerdictPaint();
+document.addEventListener('DOMContentLoaded',()=>capVerdictPaint());
+setTimeout(()=>capVerdictPaint(),600);
 
 /* ---------- local package tier ----------
    The slot's second tier: files from the user's disk instead of a repo id. Two rules drive the code
