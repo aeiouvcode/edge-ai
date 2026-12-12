@@ -9,7 +9,7 @@
 <!-- No frame-ancestors here: browsers ignore it in a meta tag, and Chrome logs an error saying so on
      every load. GitHub Pages cannot send headers, so framing protection is enforced in script instead
      (the guard at the top of the module below), which is what SECURITY.md documents. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self' 'sha256-v0hYsDS6t2gfiepECMxcQt6QQdc9baoj0zSlmI4G6es=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self' 'sha256-t7gdlteEpuaD8MG+iLJiZM7nNi4H3jVc/NHrzleAXb8=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -448,6 +448,17 @@ details.cloakbox>summary::after{content:'+';font-family:var(--mono);color:var(--
         <div class="labstatus" id="benchstatus">Pick models. Downloads can be large.</div>
         <div id="benchsummary"></div>
         <div id="benchresults"></div>
+      </div>
+      <div class="labcard">
+        <div class="label">CAPABILITY SUITE</div>
+        <h2>Can it do the thing?</h2>
+        <p>Four tests with named pass conditions, run against whatever chat model is loaded, each in a fresh context so one answer cannot condition the next. This is the card that says whether a model can be trusted with a task, not how fast it runs. Every result states the artifact it was measured on.</p>
+        <p style="color:var(--faint);font-size:13px">A pass on the copy test is weaker evidence than a fail: a model that ignores the instruction can still emit the sentence by luck. The other three can only pass by doing the thing they test.</p>
+        <div class="formrow">
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn solid" id="caprun">Run the suite</button></div>
+        </div>
+        <div class="labstatus" id="capstatus">Load a chat model on the Models tab, then run the suite here.</div>
+        <div id="capout"></div>
       </div>
       <div class="labcard">
         <div class="label">HUGGING FACE LOADER · WEBGPU</div>
@@ -1594,6 +1605,52 @@ async function sendChat(){
     S.chatStop=null; $('#chatsend').textContent='Send'; $('#chatsend').classList.add('solid'); $('#chatsend').disabled=!S.engines.chat; S.busy=false;
   }
 }
+
+/* ---------- capability suite ----------
+   The scored card. Each test names its pass condition in code rather than in prose, each runs in a fresh
+   context (the page sends history by default, and a test that shares a conversation measures
+   conversation), and every row reports the artifact it was measured on. The failures this card was
+   written to expose are recorded in docs/verdict-continuation.md. */
+const CAP_TESTS=[
+  {id:'copy', name:'Repeat a sentence exactly',
+   prompt:'Repeat this sentence exactly, character for character, including every space: the quick brown fox. Output only the sentence.',
+   pass:t=>/^the quick brown fox\.?$/i.test(t.trim())},
+  {id:'date', name:'Read a stated date',
+   prompt:'Extract the date from this sentence and answer with the date only: The meeting is on 14 March 2027.',
+   pass:t=>/(14\s*(of\s*)?march,?\s*2027|march\s*14,?\s*2027|2027-03-14)/i.test(t)},
+  {id:'label', name:'Choose one of three labels',
+   prompt:'Classify the sentiment of this text as exactly one of: positive, negative, neutral. Answer with the label only and nothing else. Text: The food was cold and the waiter was rude.',
+   pass:t=>/^negative\.?$/i.test(t.trim())},
+  {id:'arith', name:'One-step arithmetic',
+   prompt:'What is 12 + 7? Answer with the number only.',
+   pass:t=>/\b19\b/.test(t)},
+];
+let CAP_RUNNING=false;
+async function runCapabilitySuite(){
+  if(CAP_RUNNING) return;
+  const out=$('#capout'), status=$('#capstatus');
+  if(!S.engines.chat){ status.textContent='Load a chat model on the Models tab first.'; return; }
+  CAP_RUNNING=true;
+  const artifact=($('#wbmeta').textContent||'').replace(/^.*? - /,'');
+  out.innerHTML=''; status.textContent='Running four tests on '+(artifact||'the loaded model')+'...';
+  const rows=[];
+  for(const t of CAP_TESTS){
+    let text='', err='';
+    try{
+      const r=await chatRequest('generate',{messages:[{role:'system',content:'You are a helpful assistant.'},{role:'user',content:t.prompt}],options:{max_new_tokens:24,temperature:0}});
+      text=String(r.text||'');
+    }catch(e){ err=humanError(e,'reply'); }
+    rows.push({...t, text, err, ok:!err && t.pass(text)});
+    out.innerHTML=rows.map(r=>'<div class="engrow"><span class="name">'+esc(r.name)+'</span><span class="chip '+(r.ok?'yes':'no')+'">'+(r.ok?'PASS':'FAIL')+'</span><span style="color:var(--faint);font-size:12px">'+esc((r.err||r.text||'').slice(0,110))+'</span></div>').join('');
+    status.textContent='Running... '+(rows.length)+' of '+CAP_TESTS.length;
+  }
+  const passed=rows.filter(r=>r.ok).length;
+  out.innerHTML='<div class="labstatus" style="margin-top:10px"><b>'+passed+' of '+CAP_TESTS.length+' passed</b> on '+esc(artifact||'the loaded model')+' - run on this device, this session.</div>'
+    + rows.map(r=>'<div class="engrow"><span class="name">'+esc(r.name)+'</span><span class="chip '+(r.ok?'yes':'no')+'">'+(r.ok?'PASS':'FAIL')+'</span><span style="color:var(--faint);font-size:12px">'+esc((r.err||r.text||'').slice(0,110))+'</span></div>').join('');
+  status.textContent='Done. Each test ran in a fresh context.';
+  CAP_RUNNING=false;
+}
+$('#caprun').onclick=()=>{ runCapabilitySuite(); };
 
 /* ---------- cloud cloak: local substitution boundary ---------- */
 const CLOAK_TYPES={EMAIL:'email',PHONE:'phone',ID:'id',ADDRESS:'address',TERM:'protected term'};
