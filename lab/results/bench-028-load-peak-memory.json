@@ -1,0 +1,26 @@
+{
+  "id": "bench-028-load-peak-memory",
+  "date": "2026-12-12",
+  "question": "What does the page actually hold while a chat model is loaded, and does that fit a phone?",
+  "method": "Headless Chrome (puppeteer-core, --enable-precise-memory-info) on the live page, cross-origin isolated, model loaded through the page's own Load button, memory sampled with performance.measureUserAgentSpecificMemory() which counts WASM linear memory as well as the JS heap. Phases: before any load, at the moment the card reports 'ready in', six seconds after ready, and after one generation.",
+  "environment": "Headless Chrome desktop container, 390x844 viewport, WASM CPU path, cross-origin isolated. NOT a phone. One session.",
+  "phases_bytes": {
+    "idle_before_load": 1056929,
+    "at_ready": 805446036,
+    "settled_6s_after_ready": 805441902,
+    "after_one_generation": 803598229
+  },
+  "phases_mib": {
+    "idle_before_load": 1.0,
+    "at_ready": 768.1,
+    "settled_6s_after_ready": 768.1,
+    "after_one_generation": 766.4
+  },
+  "model": "SmolLM2 135M Instruct, onnx-community/SmolLM2-135M-Instruct-ONNX, q4 weights 180.6 MB as downloaded",
+  "load_seconds": 11.9,
+  "generation": "20 tokens in 8.8s - 2.3 tok/s on CPU in this run (the same page measured 4.5-14.3 tok/s in other sessions; this run carried the precise-memory flag and a sampler polling every 300ms)",
+  "finding": "The resident cost is about 4.3 times the weight file: 180.6 MB of weights becomes about 768 MiB held by the page and its worker. The cost is paid at ready and stays flat - it does not grow with a generation.",
+  "phone_implication": "On a 4 GB phone, 768 MiB for a 180 MB model is roughly a fifth of the device's memory for one tab. A 360M model at the same ratio extrapolates to about 1.6 GiB, which is the regime where a mobile OS discards a tab. That extrapolation is arithmetic from the measured ratio, not a measurement of 360M.",
+  "not_measured": "360M's actual peak, any phone, the WebGPU path (no adapter here), and whether the ratio holds at other model sizes. Also unmeasured: whether the buffer and the instance coexist at any instant, because the sampler cannot resolve the instantiate step inside the worker - it sees the total before and after, both of which are already at the plateau.",
+  "why_it_matters": "A desktop renderer detached three times under CPU throttling with this model resident (docs/observed-kill-modes.md). If a desktop renderer can be killed at this footprint, the phone question is not hypothetical: peak memory is the difference between a page that runs and a tab the OS discards."
+}
