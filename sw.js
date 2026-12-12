@@ -27,7 +27,8 @@ self.addEventListener('fetch', e => {
         return new Response(res.body, {status: res.status, statusText: res.statusText, headers: h});
       } catch(_) { return res; } };
       e.respondWith(fetch(e.request).then(res => {
-        if (res.ok && (url.pathname.endsWith('/edge-ai/') || url.pathname.endsWith('/edge-ai/index.html'))) {const copy=res.clone(); caches.open(SHELL).then(c=>c.put('./index.html',copy));} return res;
+        if (res.ok && (url.pathname.endsWith('/edge-ai/') || url.pathname.endsWith('/edge-ai/index.html'))) {const copy=res.clone(); caches.open(SHELL).then(c=>c.put('./index.html',copy));}
+        return withCOI(res);
       }).catch(()=>{const path=url.pathname;return path.endsWith('/edge-ai/')||path.endsWith('/edge-ai/index.html')?caches.match('./index.html'):caches.match('./404.html');}));
     } else {
       e.respondWith(caches.match(e.request).then(hit=>hit||fetch(e.request).then(res=>{const copy=res.clone();caches.open(SHELL).then(c=>c.put(e.request,copy));return res;})));
