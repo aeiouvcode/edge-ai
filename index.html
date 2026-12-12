@@ -743,6 +743,10 @@ function bumpIdle(){ if(S.saveMode!=='enc')return; clearTimeout(idleT); idleT=se
 /* ---------- probe ---------- */
 const SIMD_BYTES=new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11]);
 async function runProbe(){
+  /* A probe that throws leaves the view saying SCANNING and "checking..." forever, which looks
+     like work in progress and is the worst failure mode this screen has. Everything is inside a
+     try so the failure prints itself where a person can read it without a console. */
+  try{
   const p={webgpu:false,adapter:null,webnn:false,cores:navigator.hardwareConcurrency||0,mem:navigator.deviceMemory||null,
            simd:WebAssembly.validate(SIMD_BYTES), threads:(typeof SharedArrayBuffer!=='undefined')&&self.crossOriginIsolated===true,
            storage:null, ua:navigator.userAgent};
@@ -754,6 +758,13 @@ async function runProbe(){
   p.webnn = 'ml' in navigator;
   try{ const est=await navigator.storage.estimate(); if(est&&est.quota) p.storage={used:est.usage||0, quota:est.quota}; }catch(e){}
   S.probe=p; renderProbe(p); renderTruth(p); fitAll(); await renderHealth();
+  }catch(e){
+    const where=(e&&e.stack)?String(e.stack).split('\n').slice(0,3).join(' | '):'';
+    $('#verdictlabel').textContent='PROBE FAILED';
+    $('#verdictbig').textContent='The hardware probe did not finish.';
+    $('#verdictsub').textContent='This is a bug in the page, not a fact about your device. '+(e&&e.name)+': '+(e&&e.message)+' @ '+where;
+    const hg=$('#healthgrid'); if(hg) hg.innerHTML='<div class="kv"><span>STATUS</span><span>probe failed: '+esc((e&&e.message)||'unknown')+'</span></div>';
+  }
 }
 function renderProbe(p){
   const gpuOk=p.webgpu, ram=p.mem;
