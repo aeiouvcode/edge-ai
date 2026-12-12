@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#191512">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=(), interest-cohort=()">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-cxwJsGgGV92+URm0Nx+YMKrIIpWpMyDXFDYdnh8UHVE=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-/NsoiktUj/Nv7kXf0aD4DwMDVg/vWEdWYw3s6rcOtf8=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -653,7 +653,9 @@ $('#confirmno').onclick=()=>{ $('#confirm').classList.remove('on'); confirmCb=nu
 $$('.tabbar button').forEach(b=>b.onclick=()=>{
   $$('.tabbar button').forEach(x=>x.classList.toggle('on',x===b));
   $$('.view').forEach(v=>v.classList.toggle('on', v.id==='view-'+b.dataset.view));
-  if(b.dataset.view==='models') refreshCacheInfo();
+  /* #cacheinfo lives in the Truth view and was only refreshed when Models was opened, so after a
+     load the Truth view could say "No model files cached yet" beside a card that said CACHED. */
+  if(b.dataset.view==='models'||b.dataset.view==='truth') refreshCacheInfo();
 });
 
 function setPill(state, txt){ const p=$('#enginepill'); p.classList.toggle('live', state==='live'); $('#enginepilltxt').textContent=txt; }
