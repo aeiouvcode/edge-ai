@@ -1,0 +1,18 @@
+{
+  "id": "bench-037",
+  "title": "Quality through the page's own UI: is either dtype right? (partially answered)",
+  "date": "2026-12-12",
+  "environment": "Cloud container, headless Chrome, random local origin, fresh profile, cross-origin isolated, 411x914 at dpr 2.625, SmolLM2 135M q4 on the CPU/WASM path. Prompts typed into the page's chat input and sent with its send button.",
+  "question": "Not whether the two dtypes differ - whether either one answers a checkable prompt correctly.",
+  "measured_q4": {
+    "resolved_artifact": "model_q4.onnx",
+    "capital": {"correct": true, "settled_ms": 6604, "answer": "The capital of France is Paris."},
+    "date": {"correct": false, "settled_ms": 4296, "answer": "On"},
+    "arith": {"correct": null, "note": "did not register - see blocker"},
+    "colour": {"correct": null, "note": "did not register - see blocker"}
+  },
+  "blocker": "After the second answer the page's send button did not become enabled again within 20 seconds, so the third and fourth messages were dropped and the text recorded against them was the previous answer. Those two cells are INVALID rather than wrong, and the first run of this sweep recorded them as wrong before the guard was added - which is exactly the kind of number that would have been published if the guard had not been written.",
+  "verdict": "PARTIALLY ANSWERED. On q4 the model answers the capital question correctly and fails the date extraction, producing 'On' for a date that is stated plainly in the prompt. Two of four prompts could not be run. No q8 run exists yet, so the comparison between dtypes is still not made.",
+  "next": "Establish whether the app is genuinely busy for that long after a second answer or whether the readiness check is wrong: read the send button's disabled state and the card note right after the second answer settles. If the app is busy, that is a product finding for anyone who asks three questions; if the check is wrong, the sweep can finish.",
+  "not_measured": "q8 quality at all, two of the four q4 prompts, any phone, the WebGPU path."
+}
