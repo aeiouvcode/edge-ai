@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#191512">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=(), interest-cohort=()">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-2m7NedAwvSVRloZqPI1AQSHxcMSIJzld7fDk1e4Yr6o=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-KphueUqrsC117RFbze71Hln0bpV9O+EcYGY0GNjGBRI=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -994,6 +994,11 @@ function progressUI(card){
          "Downloading once: 0 B of 0 B" in the banner - a sentence about an operation that never
          happened. Only paint when bytes were actually moved. */
       if(card._cTimer){ clearInterval(card._cTimer); card._cTimer=null; card._cT0=null; }
+      /* The clock writes into the banner while the compile runs; when the load settles the banner
+         has to get its own sentence back, or the page keeps showing "21s elapsed" beside a card
+         that says "ready in 27.4s" - two numbers for one phase, which is the defect class this
+         lane keeps finding. */
+      if(card._warmPrev!=null){ const wt=$('#warmtext'); if(wt) wt.textContent=card._warmPrev; card._warmPrev=null; }
       /* A cache hit reports progress at 100 percent without transferring anything, so "moved" has
          to mean bytes that actually crossed the wire - otherwise a warm load prints
          "Downloading once: 175.6 MB of 175.6 MB" for a download that did not happen. */
@@ -1021,7 +1026,7 @@ function progressUI(card){
          frozen at whatever the last compile ended on: "1s" for four minutes. It now runs for the
          card being loaded, says the phase is indeterminate instead of implying a countdown, and
          is cleared when the load settles. */
-      if(!card._cT0){ card._cT0=performance.now(); card._cTimer=setInterval(()=>{
+      if(!card._cT0){ if(card._warmPrev==null) card._warmPrev=$('#warmtext').textContent; card._cT0=performance.now(); card._cTimer=setInterval(()=>{
         const secs=Math.round((performance.now()-card._cT0)/1000);
         const el=secs>=60?Math.floor(secs/60)+'m '+(secs%60)+'s':secs+'s';
         const line='Compiling on this device - '+el+' elapsed. This phase reports no progress; a few minutes is normal. Nothing is downloading; this is the one-time setup.';
