@@ -44,7 +44,21 @@ async function unload() {
 
 async function load(id, data) {
   if (pipe) await unload();
-  const {pipeline} = await loadRuntime();
+  const rt = await loadRuntime();
+  const {pipeline} = rt;
+  /* What the runtime actually chose, recorded before the pipeline call so a failure is
+     interpretable: isolation is the only difference between the run that works and the one that
+     does not, and the only thing it changes here is whether threads can be spawned. */
+  try {
+    const w = rt.env.backends && rt.env.backends.onnx && rt.env.backends.onnx.wasm;
+    if (data.numThreads && w) w.numThreads = Number(data.numThreads);
+    self.postMessage({kind:'diag', text:'ort numThreads=' + (w ? w.numThreads : 'n/a')
+      + ' simd=' + (w ? w.simd : 'n/a')
+      + ' isolated=' + !!self.crossOriginIsolated
+      + ' sab=' + (typeof SharedArrayBuffer)
+      + ' cores=' + (navigator.hardwareConcurrency || '?')
+      + ' requested=' + (data.numThreads || 'default')});
+  } catch(_) {}
   const progress_callback = p => send(id, 'progress', {progress: {
     status: p.status, file: String(p.file || '').slice(0, 180), loaded: p.loaded, total: p.total
   }});
