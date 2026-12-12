@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#191512">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=(), interest-cohort=()">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-1TNXpKIRZpLxJNLzW3u+ma+aKFF0eJh2O2NPM6Nu/vQ=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-KWvY5n+aBrrrPnnXDEBq59ywyVQQDQcZNCPZBibCk9o=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -1012,7 +1012,12 @@ function chatWorker() {
     else pending.resolve(data);
   };
   worker.onerror = e => {
-    for (const pending of S.chatPending.values()) pending.reject(new Error('Chat engine stopped unexpectedly'));
+    /* The worker's own traps cannot help here: an uncaught error in a worker terminates it, and the
+       page's ErrorEvent is the only surviving record. It carries message, filename and line, which
+       is exactly what "stopped unexpectedly" was throwing away. */
+    const detail=(e&&(e.message||(e.error&&e.error.message)))||'no message';
+    const where=(e&&e.filename?(' @ '+String(e.filename).split('/').pop()+':'+(e.lineno||'?')):'');
+    for (const pending of S.chatPending.values()) pending.reject(new Error('worker onerror - '+detail+where));
     S.chatPending.clear(); S.chatWorker = null;
     worker.terminate();
   };
