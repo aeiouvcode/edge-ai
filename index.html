@@ -444,7 +444,7 @@ details.cloakbox>summary::after{content:'+';font-family:var(--mono);color:var(--
         <p>Public, ungated text-generation models only. The repo must contain browser-ready ONNX weights and tokenizer files. Raw PyTorch, Safetensors-only, GGUF, gated, and remote-code models cannot load in a browser. Validate first to inspect the repo without downloading the weights.</p>
         <div class="formrow">
           <input id="hfrepo" placeholder="onnx-community/SmolLM2-360M-Instruct-ONNX" autocomplete="off" spellcheck="false">
-          <select id="hfdtype"><option value="q4f16">q4f16 - fastest, needs shader-f16</option><option value="q4">q4 - widest WebGPU fit</option><option value="fp16">fp16 - large, high quality</option></select>
+          <select id="hfdtype"><option value="q4f16">q4f16 - smaller file, needs shader-f16</option><option value="q4">q4 - widest WebGPU fit</option><option value="fp16">fp16 - largest file, quality not measured here</option></select>
           <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="hfvalidate">Validate package</button><button class="btn solid" id="hfload" disabled>Load on WebGPU</button></div>
           <div class="audit" id="hfaudit" aria-live="polite"></div>
           <div class="pbar on" id="hfbar"><i></i></div>
