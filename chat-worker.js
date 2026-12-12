@@ -166,11 +166,28 @@ async function generate(id, data) {
   } finally { current = null; }
 }
 
+/* Heartbeat. The compile gives no progress signal and the page cannot tell a slow compile from a
+   dead worker. A worker that is alive keeps posting this while it works; a worker that has been
+   killed stops. The page records the age of the last beat and quotes it in the stall message, so
+   "45 seconds of silence" arrives with "the worker last spoke Ns ago" attached. Two seconds is
+   chosen so a beat is visible inside any stall window without flooding the diagnostics ring. */
+const HEARTBEAT_MS = 2000;
+let heartbeatTimer = null, heartbeatCount = 0;
+function startHeartbeat(what){
+  stopHeartbeat();
+  heartbeatCount = 0;
+  heartbeatTimer = setInterval(() => {
+    heartbeatCount++;
+    try { self.postMessage({kind:'beat', what, n:heartbeatCount, at:Date.now()}); } catch(_) {}
+  }, HEARTBEAT_MS);
+}
+function stopHeartbeat(){ if(heartbeatTimer){ clearInterval(heartbeatTimer); heartbeatTimer=null; } }
+
 self.onmessage = async ({data}) => {
   const {id, action} = data;
   if (current) { send(id, 'error', {error: 'Engine is busy'}); return; }
   try {
-    if (action === 'load') await load(id, data);
+    if (action === 'load') { startHeartbeat('load'); try { await load(id, data); } finally { stopHeartbeat(); } }
     else if (action === 'generate') await generate(id, data);
     else if (action === 'unload') { await unload(); send(id, 'unloaded'); }
   } catch (e) { send(id, 'error', {error: errorText(e)}); }

@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#191512">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=(), interest-cohort=()">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-+AdU46pUsMrL0sbUZ6sFOHDoeQvOWaJ1IwSzFUsAmDM=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-1DQ/EyCnCg1YR+0d/uqWPAaCeK2Fouuc3NqMcYLmSUs=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -1114,6 +1114,7 @@ async function chatWorker() {
   worker.onmessage = ({data}) => {
     const pending = S.chatPending.get(data.id);
     if (data.kind === 'diag') { diagNote(new Error('worker: ' + data.text)); return; }
+    if (data.kind === 'beat') { S.lastBeat = Date.now(); S.lastBeatN = data.n; return; }
     if (!pending) return;
     if (data.kind === 'progress' || data.kind === 'chunk') { pending.onEvent?.(data); return; }
     S.chatPending.delete(data.id);
@@ -1186,7 +1187,13 @@ async function loadModel(mid){
     let lastEvent=performance.now();
     let watchdogClear=()=>{};
     const watchdog=new Promise((_,rej)=>{ const t=setInterval(()=>{
-      if(performance.now()-lastEvent>LOAD_STALL_MS){ clearInterval(t); rej(Object.assign(new Error('load stopped reporting progress'+(WORKER_LOG.length?' - worker log: '+WORKER_LOG.slice(-3).join(' | '):' - worker log empty')),{code:'stalled'})); }
+      if(performance.now()-lastEvent>LOAD_STALL_MS){
+        clearInterval(t);
+        /* The heartbeat turns "45 seconds of silence" into a diagnosis: a recent beat means the
+           worker is alive and slow, an old or missing beat means it is gone. */
+        const beatAge = S.lastBeat ? Math.round((Date.now()-S.lastBeat)/1000)+'s ago (beat #'+S.lastBeatN+')' : 'never';
+        rej(Object.assign(new Error('load stopped reporting progress - worker last beat '+beatAge+(WORKER_LOG.length?' - worker log: '+WORKER_LOG.slice(-3).join(' | '):' - worker log empty')),{code:'stalled'}));
+      }
     },LOAD_STALL_POLL_MS); watchdogClear=()=>clearInterval(t); });
     const loaded=m.task==='chat' ? await Promise.race([chatRequest('load',{repo:m.repo,device:devPick(),...(DTYPE_OVERRIDE?{dtype:DTYPE_OVERRIDE}:{}),...(THREADS_OVERRIDE?{numThreads:THREADS_OVERRIDE}:{})}, e=>{lastEvent=performance.now(); onp(e.progress);}), watchdog]).finally(()=>watchdogClear()) : null;
     const pipe=m.task==='chat' ? null : await makePipe(m.task, m, onp);
