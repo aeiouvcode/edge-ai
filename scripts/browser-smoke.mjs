@@ -103,6 +103,32 @@ async function loadModel(mid, timeoutMs){
           state, errors: consoleErrors.slice(-4), bad: badResponses.slice(-6)};
 }
 
+/* Every terminal state has to be leavable by the action the reader will try next. Stop terminates
+   the worker and unloads the model, and the next thing anyone does is press Load again. That path
+   once handed back a dead worker - chatWorkerPromise stayed memoised - and the page sat on LOADING
+   with no error and no way out. This asserts the recovery instead of trusting it: stop a reply,
+   then load the same model again and require it to be ready. */
+async function stopThenLoad(mid, timeoutMs){
+  await page.locator('.tabbar button', {hasText: 'Work'}).first().click();
+  await page.waitForTimeout(400);
+  const input = page.locator('#chatin');
+  if (!(await input.count())) return {ok: false, text: 'no chat input'};
+  await input.fill('Write a long paragraph about the sea.');
+  await page.locator('#chatsend').dispatchEvent('click');
+  await page.waitForTimeout(2500);
+  const btn = page.locator('#chatsend');
+  const label = (await btn.textContent() || '').trim();
+  if (!/stop/i.test(label)) return {ok: false, text: 'send button never became Stop (got "' + label + '")'};
+  await btn.dispatchEvent('click');
+  await page.waitForTimeout(2000);
+  const stopped = await page.evaluate(() => (document.getElementById('chatstats') || {}).textContent || '');
+  if (!/unloaded/i.test(stopped)) return {ok: false, text: 'stop did not report the unload: "' + stopped.trim() + '"'};
+  await page.locator('.tabbar button', {hasText: 'Models'}).first().click();
+  await page.waitForTimeout(400);
+  const r = await loadModel(mid, timeoutMs);
+  return r.ok ? {ok: true, text: 'stop then reload recovered: ' + r.text} : {ok: false, text: 'load after stop did not recover: ' + r.text};
+}
+
 for (const passName of ['fresh profile', 'same profile after reload']){
   if (passName !== 'fresh profile') { await page.reload({waitUntil: 'domcontentloaded'}); await page.waitForTimeout(2000); }
   await open();
@@ -117,6 +143,12 @@ for (const passName of ['fresh profile', 'same profile after reload']){
       if (r.bad && r.bad.length) log('     http: ' + r.bad.join(' || '));
     }
   }
+}
+
+{
+  const r = await stopThenLoad('chat135', 180000);
+  if (r.ok) log('ok   stop-then-load: ' + r.text);
+  else { fails.push('stop-then-load: ' + r.text); log('FAIL stop-then-load: ' + r.text); }
 }
 
 await ctx.close();
