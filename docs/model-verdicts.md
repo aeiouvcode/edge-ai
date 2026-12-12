@@ -5,8 +5,10 @@ its environment beside it; none of it is a phone measurement.
 
 ## SmolLM2 135M q4 - the phone-class model
 
-- **Speed:** 11.6-14.3 tok/s on the shipping page in one session, 4.5-7.7 in others, 2.3 under a
-  memory sampler. The spread is session load, not code, so quote a range.
+- **Speed:** 11.6-14.3 tok/s on the shipping page in one session, 4.5-7.7 in others. The spread is
+  session load, not code, so quote a range. (2.3 tok/s appears in one run that carried a memory
+  sampler polling every 300 ms - that is the sampler's cost, not the model's, and it should never be
+  compared with the numbers above.)
 - **Quality, three runs per question, fresh chat each:** never answered a one-step word problem
   (0/3), gave no usable answer for the capital of France (0/3), never read "token" as a
   language-model token (0/3).

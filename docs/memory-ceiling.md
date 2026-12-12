@@ -7,11 +7,14 @@ model becomes ready, is flat six seconds later, and does not grow with a generat
 
 **And it is not a single ratio (bench-029).** Three sizes measured the same way:
 
-| model | weights | resident |
-|---|---|---|
-| MobileNetV4 classifier | ~4 MB | **54 MiB** |
-| DistilBERT sentiment | ~65 MB | **217 MiB** |
-| SmolLM2 135M q4 | 180.6 MB | **768 MiB** |
+| model | weights | resident | of which WASM heap | outside the heap |
+|---|---|---|---|
+| MobileNetV4 classifier | ~4 MB | **54 MiB** | 23 MiB | 31 MiB |
+| DistilBERT sentiment | ~65 MB | **217 MiB** | 184 MiB | 33 MiB |
+| SmolLM2 135M q4 | 180.6 MB | **768 MiB** | 725 MiB | 43 MiB |
+
+The heap dominates and grows in coarse steps; what sits outside it is roughly constant at 31-43 MiB.
+That is the runtime's own JS and DOM cost, and it is where the "50 MiB floor" comes from.
 
 The marginal cost per weight-MB **rises** with size - about 2.7 MiB per weight-MB between 4 and 65 MB,
 about 4.8 between 65 and 180.6 MB - so a flat 4.3x understates large models rather than overstating
