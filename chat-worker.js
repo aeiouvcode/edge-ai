@@ -99,6 +99,7 @@ async function load(id, data) {
 
 // A broken GPU path can load fine and emit symbol soup. Run one short greedy reply and
 // require it to be mostly letters before the model is declared ready.
+const LOOKS_LOG=[];
 function looksLikeText(s) {
   /* The 0.6 below is CHOSEN, not measured. It has never been set from a sample of the failure it
      exists to catch: no recorded artifact preserves the garbage text from the Mali-G78 Pixel 6, so
@@ -109,7 +110,19 @@ function looksLikeText(s) {
   const t = String(s || '').replace(/\s+/g, '');
   if (t.length < 2) return false;
   const letters = (t.match(/\p{L}/gu) || []).length;
-  return letters >= 2 && letters / t.length >= 0.6;
+  const ratio = t.length ? letters / t.length : 0;
+  const ok = letters >= 2 && ratio >= 0.6;
+  /* Every decision is recorded so the gate measures itself over time: the first real garbage event
+     becomes the first data point in the distribution the 0.6 threshold is supposed to separate,
+     which is the only way it stops being a chosen number. Bounded, in memory, and posted through the
+     existing diagnostics channel (off unless ?diag=1). Wrapped so the surface check, which builds
+     this function standalone, still works. */
+  try{
+    LOOKS_LOG.push({ratio:Math.round(ratio*1000)/1000, ok, chars:t.length, prefix:String(s||'').slice(0,40)});
+    if(LOOKS_LOG.length>20) LOOKS_LOG.shift();
+    if(typeof self!=='undefined' && self.postMessage) self.postMessage({kind:'diag', text:'looksLikeText ratio='+(Math.round(ratio*1000)/1000)+' verdict='+(ok?'accept':'reject')+' chars='+t.length+' prefix='+JSON.stringify(String(s||'').slice(0,40))});
+  }catch(_){}
+  return ok;
 }
 
 async function sanityProbe() {
