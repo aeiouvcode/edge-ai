@@ -16,10 +16,39 @@
     "note": "q8 (model_quantized.onnx) is SMALLER than q4 (model_q4.onnx) in this repository. 180,581,125 B over 135M parameters is 1.33 bytes per weight, which is not a uniform 4-bit file: the q4 recipe is mixed precision and keeps some tensors wider."
   },
   "measured": [
-    {"dtype": "q4", "file": "onnx/model_q4.onnx", "file_bytes": 180581125, "heap_mib": 725, "grow_steps": 8, "ratio_heap_to_file": 4.0},
-    {"dtype": "q8", "file": "onnx/model_quantized.onnx", "file_bytes": 135658354, "heap_mib": 415, "grow_steps": 7, "steps_mib": [139, 167, 200, 240, 288, 346, 415], "ratio_heap_to_file": 3.1}
+    {
+      "dtype": "q4",
+      "file": "onnx/model_q4.onnx",
+      "file_bytes": 180581125,
+      "heap_mib": 725,
+      "grow_steps": 8,
+      "ratio_heap_to_file": 4.0
+    },
+    {
+      "dtype": "q8",
+      "file": "onnx/model_quantized.onnx",
+      "file_bytes": 135658354,
+      "heap_mib": 415,
+      "grow_steps": 7,
+      "steps_mib": [
+        139,
+        167,
+        200,
+        240,
+        288,
+        346,
+        415
+      ],
+      "ratio_heap_to_file": 3.1
+    }
   ],
   "verdict": "The fp32-dequantization hypothesis is REFUTED. The two quantizations do not land on the same heap, and the q8 heap of 415 MiB is below the 514 MiB an fp32 array of these weights would require, so a dequantize-to-fp32 step cannot be the mechanism. The multiplier varies with the representation (4.0x for q4, 3.1x for q8), which is a real result, but no single named mechanism explains both yet.",
   "instrument_note": "The q8 run was only possible after chat-worker.js was changed to honour the requested dtype on the wasm path; before that the CPU path always fetched q4 and the page's own ?dtype= override silently did nothing. That change is commit 72f3fa1.",
-  "not_measured": "Repeat runs (this is one pair), fp16 (the case with no dequantization step), 360M, any phone, the WebGPU path."
+  "not_measured": "Repeat runs (this is one pair), fp16 (the case with no dequantization step), 360M, any phone, the WebGPU path.",
+  "fp16_attempt": {
+    "prediction_recorded_before_the_run": "515 MiB if the runtime holds the file plus a same-size working copy (270+270); 290 MiB if it uses the file directly with modest working memory. Anything within 60 MiB of either counts; anything else is neither.",
+    "what_happened": "The run reported 415 MiB in seven steps - identical to the q8 result - and the fetched-file log shows onnx/model_quantized.onnx, not onnx/model_fp16.onnx. The fp16 request resolves to the 8-bit file on the wasm path.",
+    "verdict": "NOT MEASURED. fp16 cannot be requested on this path; asking for it silently loads the 8-bit artifact. The prediction stands unrun and 415 MiB is not evidence about fp16 - it is the q8 artifact measured twice.",
+    "instrument_gap": "Nothing in the diagnostic announces that the requested dtype was substituted. The fetched filename had to be read out of the log to discover it."
+  }
 }
