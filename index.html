@@ -9,7 +9,7 @@
 <!-- No frame-ancestors here: browsers ignore it in a meta tag, and Chrome logs an error saying so on
      every load. GitHub Pages cannot send headers, so framing protection is enforced in script instead
      (the guard at the top of the module below), which is what SECURITY.md documents. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self' 'sha256-fK91vFb36an/pWRxURfcMCSFFF+Iy6QDBgyQyqkuGbk=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self' 'sha256-7yyOBTi5IbOBCq7ndICoLkq9wjrHd2c+cayuVrswR7c=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -1948,8 +1948,10 @@ function capVerdictPaint(liveCut, livePassed){
      score; bench-048 ran the same four rows at 192 tokens, cut none of them, and no row the cap cut at 24 passed
      with the room, so the count stands and the meta line says how many rows had no result. */
   if(liveCut>0){ score.textContent=String(livePassed==null?'':livePassed); score.style.fontSize='';
-    /* Eight words of letterspaced caps under the count read as a sentence wearing a label's clothes. The label
-       rule is four words or fewer, and the count above already says which run this is. */
+    /* Eight words of letterspaced caps under the count read as a sentence wearing a label's clothes, so this is
+       shorter. It is still seven words (2, of, 4, cut, by, the, cap) and it does NOT meet the four-word label
+       rule: it was shortened for horizontal weight, not to comply. The count above says which run this is,
+       which is why "this run" could go. Do not cite this line as a four-word label. */
     meta.style.display='block'; meta.textContent=''+liveCut+' of '+CAP_TESTS.length+' cut by the cap';
     capNote('The cap cut '+liveCut+' of '+CAP_TESTS.length+' answers, so those rows have no result. In bench-048 the same four rows at 192 tokens did not cut any of them, and no row the cap cut at 24 passed with the room.');
     el.style.display='block'; return true; }
