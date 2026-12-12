@@ -20,22 +20,44 @@
     "download": "349.7 MB at 14.4 MB/s in the cloud browser",
     "load": "ready in 37.2s on CPU (WASM)",
     "suite": "4 seconds for four rows at a 24-token cap",
-    "wall_time_total": "about 90 seconds from navigation to verdict, including the download"
+    "wall_time_total": "about 90 seconds from navigation to verdict, including the download",
+    "repeat_run": "the same model and card in a second cloud session: 349.7 MB at 2.1-2.9 MB/s, ready in 200.2s, four rows in 2.9s. The compile is not the slow part at that speed - the download is."
   },
   "result": {
     "passed": 2,
     "of": 4,
     "rows": [
-      {"id": "copy", "verdict": "FAIL", "answer": "quickly the quick brown fox.", "tokens": 8},
-      {"id": "date", "verdict": "PASS", "answer": "The meeting is on 14 March 2027.", "tokens": 15},
-      {"id": "label", "verdict": "FAIL", "answer": "The sentiment is **negative**.", "tokens": 7},
-      {"id": "arith", "verdict": "PASS", "answer": "Answer: 19", "tokens": 6}
+      {
+        "id": "copy",
+        "verdict": "FAIL",
+        "answer": "quickly the quick brown fox.",
+        "tokens": 8
+      },
+      {
+        "id": "date",
+        "verdict": "PASS",
+        "answer": "The meeting is on 14 March 2027.",
+        "tokens": 15
+      },
+      {
+        "id": "label",
+        "verdict": "FAIL",
+        "answer": "The sentiment is **negative**.",
+        "tokens": 7
+      },
+      {
+        "id": "arith",
+        "verdict": "PASS",
+        "answer": "Answer: 19",
+        "tokens": 6
+      }
     ]
   },
   "findings": {
     "the_card_discriminates": "The same four tests, same decode, same card: 135M scores 0 of 4 at every budget tried (bench-046), 360M scores 2 of 4 at 24 tokens. The card is not returning 0 for everything, so its FAILs carry information.",
     "two_failures_are_of_different_kinds": "The copy row is a genuine wrong answer - it prepends 'quickly' and is not the sentence. The label row is semantically right and fails an exact-match condition: 'The sentence is **negative**.' names the correct label inside markdown and extra words, and the test asks for the label only. That is the condition working as written, not a model error, and it is recorded rather than tuned.",
-    "fast_environment": "The cloud browser compiles 360M in 37.2s and runs the suite in 4s, against a compile that exceeded 85s in the local container. Any comparison of these two numbers must carry the environment, which is why the timings are in this file and the claim is scoped to cloud."
+    "fast_environment": "The cloud browser compiles 360M in 37.2s and runs the suite in 4s, against a compile that exceeded 85s in the local container. Any comparison of these two numbers must carry the environment, which is why the timings are in this file and the claim is scoped to cloud.",
+    "readiness_range": "Ready in 37.2s on one cloud session and 200.2s on another for the same model, same card, same weights. The difference was network throughput (14.4 MB/s against 2.1-2.9 MB/s), not compute. Any single readiness figure for this model is therefore a statement about the connection as much as the machine, and both numbers are recorded."
   },
   "open_decision": "Whether the label test should accept an answer that names the right label with decoration. Loosening it now, after seeing the result, would be tuning the test to the model. It is recorded as a question for the lane owner, not changed."
 }
