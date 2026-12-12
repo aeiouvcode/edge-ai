@@ -1,0 +1,144 @@
+{
+  "id": "bench-027-garbage-gate-threshold",
+  "date": "2026-12-12",
+  "question": "Is the 0.6 letters-ratio in chat-worker.js looksLikeText() measured, or chosen?",
+  "mechanism_under_test": "After a GPU load, the page runs one short greedy reply and refuses to declare the model ready unless the output is 'mostly letters' (>=2 letters and letters/non-space >= 0.6). It exists because a Mali-G78 Pixel 6 loaded q4f16 fine and emitted symbol soup.",
+  "method": "Compute the letters ratio (alphabetic characters / non-space characters) of real model outputs already recorded or observed, and look for a recorded garbage sample to compare against.",
+  "disclosure": "The ratios below were computed before this record was written. This is therefore a descriptive measurement of existing outputs, not a preregistered test, and it is labelled that way.",
+  "real_outputs": {
+    "count": 15,
+    "min": 0.833,
+    "median": 0.955,
+    "max": 0.982,
+    "samples": [
+      {
+        "model": "360M",
+        "question": "capital of France (1)",
+        "answer": "The capital of France is Paris.",
+        "letters": 25,
+        "non_space_chars": 26,
+        "letters_ratio": 0.962
+      },
+      {
+        "model": "360M",
+        "question": "capital of France (2)",
+        "answer": "Paris.",
+        "letters": 5,
+        "non_space_chars": 6,
+        "letters_ratio": 0.833
+      },
+      {
+        "model": "360M",
+        "question": "capital of France (3)",
+        "answer": "Berlin.",
+        "letters": 6,
+        "non_space_chars": 7,
+        "letters_ratio": 0.857
+      },
+      {
+        "model": "360M",
+        "question": "sheep (1)",
+        "answer": "There are seven sheep among the ones stayed behind by the farmer.",
+        "letters": 53,
+        "non_space_chars": 54,
+        "letters_ratio": 0.981
+      },
+      {
+        "model": "360M",
+        "question": "sheep (2)",
+        "answer": "There are four sheep among those who didn't get lost.",
+        "letters": 42,
+        "non_space_chars": 44,
+        "letters_ratio": 0.955
+      },
+      {
+        "model": "360M",
+        "question": "sheep (3)",
+        "answer": "There are three sheep apart from the last few still belonging to him.",
+        "letters": 56,
+        "non_space_chars": 57,
+        "letters_ratio": 0.982
+      },
+      {
+        "model": "360M",
+        "question": "token (1)",
+        "answer": "A token serves as an official mark or symbol indicating possession or status; it could be a small piece of paper, coin, metal chip, etc., used with others to prove their identity or worth.",
+        "letters": 148,
+        "non_space_chars": 155,
+        "letters_ratio": 0.955
+      },
+      {
+        "model": "360M",
+        "question": "token (2)",
+        "answer": "In simple terms, a token can be thought of as something given after you've passed through some kind of process of proving your ownership or identity by presenting to someone else.",
+        "letters": 146,
+        "non_space_chars": 149,
+        "letters_ratio": 0.98
+      },
+      {
+        "model": "360M",
+        "question": "token (3)",
+        "answer": "In most cases of exchange, tokens represent value received when one gives up possessions they don't need anymore. They signify ownership or status based on how well you \"give\" them back upon receiving them.",
+        "letters": 167,
+        "non_space_chars": 173,
+        "letters_ratio": 0.965
+      },
+      {
+        "model": "135M",
+        "question": "token (1)",
+        "answer": "A token is something given off when someone performs a certain action or stands up without looking down or backing down; a social signal used to show power, encouragement, or affirmation.",
+        "letters": 153,
+        "non_space_chars": 157,
+        "letters_ratio": 0.975
+      },
+      {
+        "model": "135M",
+        "question": "token (2)",
+        "answer": "It's essentially a \"symbol\" used to represent money and other values by using letters (or symbols) in specific patterns to create numbers and/or phrases.",
+        "letters": 123,
+        "non_space_chars": 130,
+        "letters_ratio": 0.946
+      },
+      {
+        "model": "135M",
+        "question": "capital of France (1)",
+        "answer": "The capital of France! It's a country that spans across over 230 m., which in turn has shaped the country into what it is today.",
+        "letters": 96,
+        "non_space_chars": 104,
+        "letters_ratio": 0.923
+      },
+      {
+        "model": "135M",
+        "question": "sheep (1)",
+        "answer": "The remaining 4 sheep were all caught after a few close encounters with predators. The farmer had one unrun away sheep who was captured just before leaving the last group.",
+        "letters": 139,
+        "non_space_chars": 142,
+        "letters_ratio": 0.979
+      },
+      {
+        "model": "q4 (WebGPU)",
+        "question": "bench-021 primary colours",
+        "answer": "The three primary colours: red, blue and yellow.",
+        "letters": 38,
+        "non_space_chars": 41,
+        "letters_ratio": 0.927
+      },
+      {
+        "model": "q4f16 (WebGPU)",
+        "question": "bench-021 primary colours",
+        "answer": "The three primary colours: red, orange, and yellow. They're all the most common colors found on Earth's surface.",
+        "letters": 88,
+        "non_space_chars": 95,
+        "letters_ratio": 0.926
+      }
+    ]
+  },
+  "garbage_outputs": {
+    "count": 0,
+    "note": "No recorded artifact contains the actual garbage text. bench-022 records that garbage output was reported on a Pixel 6 with a Mali-G78 but does not preserve the output; bench-021's answer diff is prose from both dtypes, not symbol soup. The class this threshold exists to reject therefore cannot be sampled from the record."
+  },
+  "verdict": "The threshold cannot be measured from existing evidence. 0.6 stays in place and is marked CHOSEN, not measured, in the code. What the real-output distribution does establish, one-sidedly, is that normal model output sits at 0.83 or above on this statistic, so 0.6 does not reject real text and has at least 0.23 of margin below the lowest observed real answer.",
+  "what_would_make_it_measurable": "A run that produces the failure: a device or backend that emits the symbol soup (the Pixel 6 with Mali-G78 is the only known source), capturing N garbage outputs and N real outputs on the same statistic, with the pass/fail question fixed in advance ('would a reader accept this as text?') and the threshold placed where the two distributions separate. A synthetic garbage generator would only reproduce the assumption behind 0.6, not test it.",
+  "not_run": "No garbage sample was generated, and none exists in the record. Nothing here changes the gate's behaviour.",
+  "what_this_cannot_show": "Whether 0.6 is the right cut. It shows only that the cut does not reject the real outputs observed so far."
+}

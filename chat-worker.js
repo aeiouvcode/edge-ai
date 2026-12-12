@@ -100,6 +100,12 @@ async function load(id, data) {
 // A broken GPU path can load fine and emit symbol soup. Run one short greedy reply and
 // require it to be mostly letters before the model is declared ready.
 function looksLikeText(s) {
+  /* The 0.6 below is CHOSEN, not measured. It has never been set from a sample of the failure it
+     exists to catch: no recorded artifact preserves the garbage text from the Mali-G78 Pixel 6, so
+     the two distributions cannot be separated from the record. What is known is one-sided - real
+     outputs measured on this page sit at 0.83 or above on this statistic, so 0.6 does not reject
+     them. See lab/results/bench-027-garbage-gate-threshold.json for the measurement and for what
+     would make the threshold measurable. */
   const t = String(s || '').replace(/\s+/g, '');
   if (t.length < 2) return false;
   const letters = (t.match(/\p{L}/gu) || []).length;
