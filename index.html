@@ -9,7 +9,7 @@
 <!-- No frame-ancestors here: browsers ignore it in a meta tag, and Chrome logs an error saying so on
      every load. GitHub Pages cannot send headers, so framing protection is enforced in script instead
      (the guard at the top of the module below), which is what SECURITY.md documents. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self' 'sha256-9nJ7WtKIHiDLHP5ezJw0UgBREjYHsOSyyWWLg8noZB8=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self' 'sha256-a3VaKqyCrFG/uMdYoqJCXYFODMWt1lz71YUt1ZDkg9g=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -105,6 +105,7 @@ a{color:var(--acc);text-decoration:none}
 .chip{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;border-radius:99px;padding:3px 9px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
 .chip.yes{border-color:#3f8f63;color:#8fe0b0;border-radius:3px;font-weight:700;background:rgba(63,143,99,.18)}
 .chip.part{border-color:var(--ok);color:var(--ok);border-radius:3px}
+.chip.cut{border-style:dashed;border-color:var(--line);color:var(--dim);border-radius:3px;background:none;font-weight:600}
 .chip.no{border-color:var(--bad);color:#ff8a72;font-weight:700;background:rgba(201,79,56,.2);border-radius:99px}
 .caprow{padding:11px 0;border-bottom:1px solid var(--line2)}
 .caprow:last-child{border-bottom:none}
@@ -484,15 +485,17 @@ details.cloakbox>summary::after{content:'+';font-family:var(--mono);color:var(--
           <div id="capmeta" style="font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-top:6px"></div>
           <div id="capnote" class="capcopy" style="display:none"></div>
         </div>
-        <p>Four tests with named pass conditions, run against whatever chat model is loaded, each in a fresh context so one answer cannot condition the next. This is the card that says whether a model can be trusted with a task, not how fast it runs. Every result states the artifact it was measured on.</p>
+        <div id="capcontrol" class="capcopy" style="display:none;margin:0 0 12px"></div>
         <div class="formrow">
           <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn solid" id="caprun">Run the suite</button><button class="btn ghost" id="capcloud">Grade the connected cloud model</button></div>
         </div>
         <div class="labstatus" id="capstatus">Load a chat model on the Models tab, then run the suite here.</div>
         <div id="capout"></div>
-        <div style="margin-top:14px;border-top:1px solid var(--line2);padding-top:10px">        <p style="color:var(--faint);font-size:13px">A pass on the copy test is weaker evidence than a fail: a model that ignores the instruction can still emit the sentence by luck. The other three can only pass by doing the thing they test.</p>
-        <p style="color:var(--faint);font-size:13px">These tests run against the model loaded on this device, or against a cloud model when one is connected - the result line says which, and a cloud run is named by the model id the provider returned.</p>
-</div>
+        <div class="capexplain" style="margin-top:16px;border-top:1px solid var(--line2);padding-top:12px">
+          <p>Four tests with named pass conditions, run against whatever chat model is loaded, each in a fresh context so one answer cannot condition the next. This is the card that says whether a model can be trusted with a task, not how fast it runs. Every result states the artifact it was measured on.</p>
+          <p style="color:var(--faint);font-size:13px">A pass on the copy test is weaker evidence than a fail: a model that ignores the instruction can still emit the sentence by luck. The other three can only pass by doing the thing they test.</p>
+          <p style="color:var(--faint);font-size:13px">These tests run against the model loaded on this device, or against a cloud model when one is connected - the result line says which, and a cloud run is named by the model id the provider returned.</p>
+        </div>
       </div>
       <div class="labcard">
         <div class="label">HUGGING FACE LOADER · WEBGPU</div>
@@ -1679,8 +1682,12 @@ function capRowHTML(r){
      was being cut at 110 characters, mid-word, on the line that makes the card's point. */
   const shown=(r.err||r.text||'').slice(0,400);
   const cut=(r.err||r.text||'').length>400;
+  /* A row whose answer the cap cut did not fail its condition: it never finished answering. Marking it FAIL
+     put a score on the row while the verdict said the run cannot be scored. CUT is a third state, and it
+     looks like neither PASS nor FAIL. */
+  const state=r.ok?'yes':(r.trunc?'cut':'no'), label=r.ok?'PASS':(r.trunc?'CUT':'FAIL');
   return '<div class="caprow"><div class="engrow"><span class="name">'+esc(r.name)+'</span>'
-    +'<span class="chip '+(r.ok?'yes':'no')+'">'+(r.ok?'PASS':'FAIL')+'</span>'
+    +'<span class="chip '+state+'">'+label+'</span>'
     +'<span style="color:var(--dim);font-size:12px">'+esc(shown)+(cut?'\u2026':'')+'</span></div>'
     +(r.near?'<div class="capprompt" style="color:var(--ok)">near miss: '+esc(r.near)+' \u2014 the row still fails the condition as written</div>':'')
     +'<div class="capprompt">prompt: '+esc(r.prompt)+'</div>'
@@ -1698,6 +1705,9 @@ let CAP_RUNNING=false;
    can be pointed elsewhere with ?gradebase=, which is how this path is tested without a real key. */
 function capCloudBase(){ return (new URLSearchParams(location.search).get('gradebase')||GEMINI_BASE).replace(/\/+$/,''); }
 function capCloudModel(){ return new URLSearchParams(location.search).get('grademodel') || (($('#geminimodel')||{}).value||'') || 'gemini-3.6-flash'; }
+/* A run whose endpoint or model came from the URL is the grader's control fixture, not a model under test:
+   the card's most prominent number must not be a measurement of the harness. */
+function capCloudIsControl(){ const q=new URLSearchParams(location.search); return !!(q.get('gradebase')||q.get('grademodel')); }
 function capCloudKey(){ return new URLSearchParams(location.search).get('gradekey') || S.geminiKey || ''; }
 async function capCloudGenerate(messages, opts){
   const t0=performance.now();
@@ -1713,6 +1723,7 @@ async function capCloudGenerate(messages, opts){
 }
 
 async function runCapabilitySuite(){
+  { const c0=$('#capcontrol'); if(c0){ c0.innerHTML=''; c0.style.display='none'; } }
   if(CAP_RUNNING) return;
   const capT0=performance.now();
   const out=$('#capout'), status=$('#capstatus');
@@ -1757,9 +1768,10 @@ async function runCapabilitySuite(){
      states what it knows: without a declaration it says "in this browser session", which is true everywhere
      and does not claim the reader's phone. */
   const envLabel=(new URLSearchParams(location.search).get('env')==='cloud')?'in a cloud browser session':'in this browser session';
+  const control=CAP_CLOUD&&capCloudIsControl();
   const suiteSecs=((performance.now()-capT0)/1000).toFixed(1);
   const loadSecs=(((document.querySelector('.card.iscached .loadnote')||{}).textContent||'').match(/ready in ([0-9.]+)s/)||[])[1]||'';
-  if(!cut && ctl.ok){
+  if(!cut && ctl.ok && !control){
     capVerdictSave({passed, cap:CAP_MAXTOK, when, artifact:artifactLine, rows:rows.map(r=>({id:r.id, ok:r.ok}))});
   }
   /* The control gets its own short line. Inside the meta line it was the sixth clause of a block a reader on
@@ -1772,7 +1784,15 @@ async function runCapabilitySuite(){
     capNote('<b>A pass condition could not accept a right answer</b>, so the four rows below are not a verdict. '+esc(ctl.results.filter(r=>!r.ok).map(r=>r.id).join(', '))+' failed the control.');
     $('#capverdict').style.display='block';
   } else {
-    capVerdictPaint(cut>0, cut?null:passed);
+    if(control){
+      capVerdictPaint(false, null);
+      /* The note lives outside #capverdict: a control run may leave the card with no verdict at all, and a
+         note inside a hidden verdict would be invisible at exactly the moment it explains why. */
+      const c0=$('#capcontrol');
+      if(c0){ c0.innerHTML='<b>Control run:</b> the endpoint and model came from the harness URL, so these four rows test the grader against its own fixture, not a model under test. They are not the card\'s verdict and they do not replace it.'; c0.style.display='block'; }
+    } else {
+      capVerdictPaint(cut>0, cut?null:passed);
+    }
     const noteEl=$('#capnote');
     (noteEl&&noteEl.style.display!=='none'?noteEl:$('#capmeta')).insertAdjacentHTML('afterend',ctlLine);
   }
@@ -1780,7 +1800,12 @@ async function runCapabilitySuite(){
     capNote('The last run cut answers, so it has no score. This run: '+cut+' of '+rows.length+' answers were cut by the cap at '+CAP_MAXTOK+' tokens, which is not a score. '
       +'<a href="#" id="caplong">Run it again at 192 tokens</a>.');
   }
-  out.innerHTML='<div class="labstatus" style="margin-top:10px"><b>'+passed+' of '+CAP_TESTS.length+' passed</b> on '+esc(artifact||'the loaded model')+' - '+esc(envLabel)+', '+esc(when)+' \u00b7 four rows in '+esc(suiteSecs)+'s'+(loadSecs?' \u00b7 model ready in '+esc(loadSecs)+'s':'')+'.</div>'
+  /* "0 of 4 passed" is the most score-shaped sentence on the page, and it sat under a verdict that said the
+     run has no score. A cut run reports what happened to the rows instead of a pass count. */
+  const lead=cut
+    ? ('<b>'+passed+' of '+CAP_TESTS.length+' rows cleared their condition</b>, on a run the cap cut, so it cannot be scored')
+    : ('<b>'+passed+' of '+CAP_TESTS.length+' passed</b>');
+  out.innerHTML='<div class="labstatus" style="margin-top:10px">'+lead+' \u00b7 '+esc(artifact||'the loaded model')+' - '+esc(envLabel)+', '+esc(when)+' \u00b7 four rows in '+esc(suiteSecs)+'s'+(loadSecs?' \u00b7 model ready in '+esc(loadSecs)+'s':'')+(control?' \u00b7 control run against the harness fixture':'')+'.</div>'
     + rows.map(capRowHTML).join('')
     + capStopNote(rows)
     + capCompare(rows)
