@@ -1,0 +1,28 @@
+{
+  "id": "bench-038",
+  "title": "q4 against q8 on quality through the page's own UI: first pass, one run per cell",
+  "date": "2026-12-12",
+  "environment": "Cloud container, headless Chrome, random local origin, fresh profile per dtype, cross-origin isolated, 411x914 at dpr 2.625, SmolLM2 135M on the CPU/WASM path. Prompts typed into the page's chat input, sent with its send button, and completion detected from the app's own signal (the send button re-enabling in its finally block) rather than from a quiet period in the text.",
+  "question": "Is either dtype RIGHT on a checkable prompt? Not whether they differ.",
+  "results": {
+    "q4": {
+      "resolved_artifact": "model_q4.onnx",
+      "capital": {"correct": true, "ms": 5334, "answer": "The capital of France is Paris."},
+      "date": {"correct": false, "ms": 8136, "answer": "On 13 March 2027.", "note": "right format, wrong day - the prompt says 14"},
+      "arith": {"correct": false, "ms": 11600, "answer": "I don't know how to do that so I will just use \"5\"."},
+      "colour": {"correct": null, "ms": 22967, "answer": "Red - it's mentioned in the passage but not explained by the question..."},
+      "checkable_score": "1 of 3"
+    },
+    "q8": {
+      "resolved_artifact": "model_quantized.onnx",
+      "capital": {"correct": true, "ms": 12937, "answer": "The City of Paris (Cities & Counties) ... L'Autorites et la Lumiere de Paris au Colle...", "note": "contains Paris but rambles into invented context"},
+      "date": {"correct": true, "ms": 5913, "answer": "On 14 March 2027 at 9 PM, a conference was held in Paris...", "note": "right date, invented the rest"},
+      "arith": {"correct": false, "ms": 3464, "answer": "One thousand seven hundred nine."},
+      "colour": {"correct": null, "ms": 57265, "answer": "Blackness = Yellowish red white violet blue turquoise..."},
+      "checkable_score": "2 of 3"
+    }
+  },
+  "reading": "Neither dtype is reliable. q4 gets the capital and misses the date by one day and the arithmetic entirely; q8 gets the capital and the date but only inside invented sentences, and misses the arithmetic. The open colour prompt produced rambling from both. One run per cell is not a rate - the same capital question produced 'That's quite the opposite of what you want to say' in bench-036 on the same model and dtype - so these are first-pass observations and the next run needs three runs per cell reported as n-of-three.",
+  "what_this_does_to_the_recommendation": "The quality axis neither vetoes q8 nor supports it yet: on this single pass q8 is right more often, and both are unusable for anything requiring a correct short answer. The q8 recommendation therefore still rests on download, heap and speed, with quality unresolved.",
+  "not_measured": "Three runs per cell, any phone, the WebGPU path, and any prompt beyond these four."
+}
