@@ -9,7 +9,7 @@
 <!-- No frame-ancestors here: browsers ignore it in a meta tag, and Chrome logs an error saying so on
      every load. GitHub Pages cannot send headers, so framing protection is enforced in script instead
      (the guard at the top of the module below), which is what SECURITY.md documents. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self' 'sha256-1mR51SScYt4/ujQ391AmJbtPS5rI3ck/2XM3MtBEzeY=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self' 'sha256-0hUNY97WWQLMxDgcwNlfzobRw5+/oSz38PF92TsiBBM=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -113,6 +113,7 @@ a{color:var(--acc);text-decoration:none}
 .caprow:last-child{border-bottom:none}
 .caprow .engrow{padding:0;border-bottom:none}
 .capprompt{font-family:var(--mono);font-size:10.5px;line-height:1.55;color:var(--dim);margin-top:7px;word-break:break-word}
+.capanswer{margin-top:6px;font-size:13px;line-height:1.5;color:var(--ink);word-break:break-word}
 .capnote{font-family:var(--mono);font-size:10px;color:var(--bad);margin-top:5px}
 
 /* catalog */
@@ -1690,11 +1691,14 @@ function capRowHTML(r){
      put a score on the row while the verdict said the run cannot be scored. CUT is a third state, and it
      looks like neither PASS nor FAIL. */
   const state=r.ok?'yes':(r.trunc?'cut':'no'), label=r.ok?'PASS':(r.trunc?'CUT':'FAIL');
+  /* The question comes before the answer. The row used to lead with the model's output and put the prompt under
+     it, so a reader deciding whether the row passed had to read the answer, then the question, then go back up.
+     The order now is the order a person checks: what was asked, what came back, what that counts as. */
   return '<div class="caprow"><div class="engrow"><span class="name">'+esc(r.name)+'</span>'
-    +'<span class="chip '+state+'">'+label+'</span>'
-    +'<span style="color:var(--dim);font-size:12px">'+esc(shown)+(cut?'\u2026':'')+'</span></div>'
-    +(r.near?'<div class="capprompt" style="color:var(--ok)">near miss: '+esc(r.near)+'. The row still fails the condition as written.</div>':'')
+    +'<span class="chip '+state+'">'+label+'</span></div>'
     +'<div class="capprompt">prompt: '+esc(r.prompt)+'</div>'
+    +'<div class="capanswer">output: '+esc(shown)+(cut?'\u2026':'')+'</div>'
+    +(r.near?'<div class="capprompt" style="color:var(--ok)">near miss: '+esc(r.near)+'. The row still fails the condition as written.</div>':'')
     +(r.used!=null?'<div class="capprompt" style="color:'+(r.trunc?'var(--bad)':'var(--faint)')+'">'+r.used+' of '+CAP_MAXTOK+' tokens'
       +(r.trunc?', <b>cut by the cap</b>'
         :(r.stopBy==='eos'?', the decoder emitted its end token'
