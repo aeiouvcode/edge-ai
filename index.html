@@ -9,7 +9,7 @@
 <!-- No frame-ancestors here: browsers ignore it in a meta tag, and Chrome logs an error saying so on
      every load. GitHub Pages cannot send headers, so framing protection is enforced in script instead
      (the guard at the top of the module below), which is what SECURITY.md documents. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self' 'sha256-7+/xFejqNWoGVwpDlwMRX2pMWO0VS+7NwH4ysR8Cb+U=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self' 'sha256-Z0YbP006SAmHe0eC07dYh8Up5ZVd8n1ccvVbceBglks=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -1652,8 +1652,10 @@ const CAP_TESTS=[
    answer" and "the card cut the answer off" can be told apart by measurement instead of by reading. */
 let CAP_MAXTOK=Number(new URLSearchParams(location.search).get('cap'))||24;
 function capRowHTML(r){
-  const shown=(r.err||r.text||'').slice(0,110);
-  const cut=(r.err||r.text||'').length>110;
+  /* A row that quotes the answer should quote enough of it to land. The arithmetic answer runs 98 tokens and
+     was being cut at 110 characters, mid-word, on the line that makes the card's point. */
+  const shown=(r.err||r.text||'').slice(0,400);
+  const cut=(r.err||r.text||'').length>400;
   return '<div class="caprow"><div class="engrow"><span class="name">'+esc(r.name)+'</span>'
     +'<span class="chip '+(r.ok?'yes':'no')+'">'+(r.ok?'PASS':'FAIL')+'</span>'
     +'<span style="color:var(--dim);font-size:12px">'+esc(shown)+(cut?'\u2026':'')+'</span></div>'
@@ -1698,17 +1700,17 @@ async function runCapabilitySuite(){
   /* The card exists to answer one question, so the answer is the headline rather than something a reader
      counts four badges to work out. The rows underneath are the evidence. */
   const cut=rows.filter(r=>r.trunc).length;
-  /* A row that was cut is not a failed row, it is a row with no result. Leading with a score the card itself
-     disowns is the glance being wrong while the detail is honest, so at a budget that cuts answers the
-     headline refuses to score. */
-  $('#capscore').textContent=cut?'not scored':String(passed);
-  $('#capscore').style.fontSize=cut?'30px':'';
-  $('#capverdict').dataset.cut=cut?'1':'0';
-  $('#capmeta').textContent=(artifact||'the loaded model')+' \u00b7 '+when+' \u00b7 cap '+CAP_MAXTOK+' tokens'
-    +(cut?' \u00b7 '+cut+' of '+rows.length+' answers were cut by the cap, so this run is not a score. '
-      +'<a href="#" id="caplong" style="color:var(--acc);text-decoration:underline">Run it again at 192 tokens</a>'
-      :' \u00b7 every answer finished inside the cap, so this is a score');
-  $('#capverdict').style.display='block';
+  /* A row that was cut is not a failed row, it is a row with no result. A complete run becomes the card's
+     verdict; an incomplete one never replaces a verdict, it is shown as a live re-check. */
+  const artifactLine=($('#wbmeta').textContent||'').trim()||artifact||'the loaded model';
+  if(!cut){
+    capVerdictSave({passed, cap:CAP_MAXTOK, when, artifact:artifactLine, rows:rows.map(r=>({id:r.id, ok:r.ok}))});
+  }
+  capVerdictPaint(cut>0, cut?null:passed);
+  if(cut){
+    $('#capmeta').innerHTML+=' \u00b7 this run: '+cut+' of '+rows.length+' answers cut by the cap at '+CAP_MAXTOK+' tokens, so it is not a score. '
+      +'<a href="#" id="caplong" style="color:var(--acc);text-decoration:underline">Run it again at 192 tokens</a>';
+  }
   out.innerHTML='<div class="labstatus" style="margin-top:10px"><b>'+passed+' of '+CAP_TESTS.length+' passed</b> on '+esc(artifact||'the loaded model')+' - run on this device, this session, '+esc(when)+'.</div>'
     + rows.map(capRowHTML).join('')
     + capCompare(rows)
@@ -1751,6 +1753,33 @@ function capCompare(rows){
     +'<div class="capprompt">this row is where the local path differs from the remote path</div></div>').join('');
   return head+body;
 }
+
+/* The card's default run is cheap and, at 24 tokens, often cuts answers - which means it has no verdict.
+   So the last COMPLETE run is kept and shown as the headline with its budget and date, and a run that cut
+   answers is shown as a live re-check underneath without overwriting it. A verdict is never replaced by a
+   run that could not score, and it is marked stale when the graded model is not the one it measured. */
+const LS_VERDICT='edgeai.capverdict.v1';
+let CAP_VERDICT=null;
+try{ CAP_VERDICT=JSON.parse(localStorage.getItem(LS_VERDICT)||'null'); }catch(_){ CAP_VERDICT=null; }
+function capVerdictSave(v){ CAP_VERDICT=v; try{ localStorage.setItem(LS_VERDICT, JSON.stringify(v)); }catch(_){} }
+function capCurrentArtifact(){ return ($('#wbmeta').textContent||'').trim(); }
+function capVerdictPaint(liveCut, livePassed){
+  const el=$('#capverdict'), score=$('#capscore'), meta=$('#capmeta');
+  if(CAP_VERDICT){
+    const stale=!!(CAP_VERDICT.artifact && capCurrentArtifact() && CAP_VERDICT.artifact!==capCurrentArtifact());
+    score.textContent=String(CAP_VERDICT.passed);
+    score.style.fontSize='';
+    meta.innerHTML=esc(CAP_VERDICT.artifact)+' \u00b7 '+esc(CAP_VERDICT.when)+' \u00b7 cap '+CAP_VERDICT.cap+' tokens \u00b7 last complete run'
+      +(stale?' \u00b7 <b style="color:var(--bad)">stale: the loaded model is not the one measured</b>':'');
+    el.style.display='block';
+    return true;
+  }
+  if(liveCut){ score.textContent='not scored'; score.style.fontSize='30px'; meta.innerHTML='the last run cut answers, so it has no score'; el.style.display='block'; return true; }
+  if(livePassed!=null){ score.textContent=String(livePassed); score.style.fontSize=''; meta.textContent='this run scored'; el.style.display='block'; return true; }
+  el.style.display='none';
+  return false;
+}
+capVerdictPaint();
 
 /* ---------- local package tier ----------
    The slot's second tier: files from the user's disk instead of a repo id. Two rules drive the code
