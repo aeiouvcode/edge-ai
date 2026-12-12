@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#191512">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=(), interest-cohort=()">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-/fc4/LWRqATIUSMcLrKSCL4WWzMxZTgMyq07EDS5fco=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-gEsYjQhlILdwWiLGA93abKSr7WjPSSk+fXNFX7Ag9a0=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -1097,6 +1097,10 @@ async function startWarm(){
         const wb2=$('#warmbar'), wp2=$('#warmpct');
         if(wb2) wb2.style.display='none';
         if(wp2) wp2.style.display='none';
+        /* The card's bar is the same lie in a smaller box: 100 percent beside "compiling". */
+        const cb2=card2&&card2.querySelector('.pbar'), cp2=card2&&card2.querySelector('.pct');
+        if(cb2) cb2.style.display='none';
+        if(cp2) cp2.style.display='none';
       }
       text.textContent='Compiling on this device - '+Math.round((performance.now()-compileT0)/1000)+'s. Nothing is downloading; this is the one-time setup.';
     }
