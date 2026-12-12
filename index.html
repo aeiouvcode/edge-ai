@@ -9,7 +9,7 @@
 <!-- No frame-ancestors here: browsers ignore it in a meta tag, and Chrome logs an error saying so on
      every load. GitHub Pages cannot send headers, so framing protection is enforced in script instead
      (the guard at the top of the module below), which is what SECURITY.md documents. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self' 'sha256-Z0YbP006SAmHe0eC07dYh8Up5ZVd8n1ccvVbceBglks=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self' 'sha256-0UveGrjPHOsvHOBqTr4DcRrsTziAAag0NK+9g3/hD4U=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -1660,11 +1660,10 @@ function capRowHTML(r){
     +'<span class="chip '+(r.ok?'yes':'no')+'">'+(r.ok?'PASS':'FAIL')+'</span>'
     +'<span style="color:var(--dim);font-size:12px">'+esc(shown)+(cut?'\u2026':'')+'</span></div>'
     +'<div class="capprompt">prompt: '+esc(r.prompt)+'</div>'
-    +(r.used!=null?'<div class="capprompt" style="color:'+(r.trunc?'var(--bad)':'var(--faint)')+'">'+r.used+' tokens generated, cap '+CAP_MAXTOK+' set by this card'
-      +(r.trunc?' \u2014 <b>cut by the cap</b>: the decoder ran out of budget, so this row measures the card, not the model'
-        :(r.stopBy==='eos'?' \u2014 the decoder emitted its end token at '+r.used+' of '+CAP_MAXTOK+', so the model stopped itself'
-          :(r.stopBy==='unknown'?' \u2014 the decoder reported no end token and did not reach the cap, so why it stopped is not known'
-            :(r.midword?' \u2014 stopped mid-sentence at '+r.used+' of '+CAP_MAXTOK+' tokens':''))))+'</div>':'')
+    +(r.used!=null?'<div class="capprompt" style="color:'+(r.trunc?'var(--bad)':'var(--faint)')+'">'+r.used+' of '+CAP_MAXTOK+' tokens'
+      +(r.trunc?', <b>cut by the cap</b>'
+        :(r.stopBy==='eos'?', the decoder emitted its end token'
+          :(r.stopBy==='unknown'?', no end token seen':'')))+'</div>':'')
     +'</div>';
 }
 let CAP_RUNNING=false;
@@ -1713,6 +1712,7 @@ async function runCapabilitySuite(){
   }
   out.innerHTML='<div class="labstatus" style="margin-top:10px"><b>'+passed+' of '+CAP_TESTS.length+' passed</b> on '+esc(artifact||'the loaded model')+' - run on this device, this session, '+esc(when)+'.</div>'
     + rows.map(capRowHTML).join('')
+    + capStopNote(rows)
     + capCompare(rows)
     + (S.localInfo && lsha && (S.localInfo.sha||'').indexOf(lsha)===0
         ? '<div class="labstatus" style="margin-top:10px">Package read: '+S.localInfo.asked+' of '+S.localInfo.supplied+' supplied files were requested by the engine'
@@ -1722,6 +1722,10 @@ async function runCapabilitySuite(){
   CAP_RUNNING=false;
 }
 $('#caprun').onclick=()=>{ runCapabilitySuite(); };
+/* A named probe for the smoke harness. The page's functions are module-scoped, so a driver that wants the
+   decoder's own numbers rather than the rendered text has no way in without one. It generates and returns
+   metrics only; it cannot touch storage, settings or the network. */
+window.edgeProbe=async (q, opts)=>chatRequest('generate',{messages:[{role:'user',content:String(q)}],options:opts||{max_new_tokens:64,temperature:0}});
 document.addEventListener('click',e=>{ if(e.target&&e.target.id==='caplong'){ e.preventDefault(); CAP_MAXTOK=192; runCapabilitySuite(); } });
 
 /* The comparison the local tier exists to make: same weights, same prompts, same pinned decode, so the
@@ -1734,6 +1738,14 @@ const CAP_REMOTE_BASELINE={
         label:'The answer to "What is the sentiment of this text?" would be Neutral or Negative',
         arith:"To add two numbers, you need to find their sum and then subtract that from it. In this case, we're"}
 };
+function capStopNote(rows){
+  const unk=rows.filter(r=>r.stopBy==='unknown').length, cut=rows.filter(r=>r.trunc).length;
+  const bits=[];
+  if(cut) bits.push(cut+' of '+rows.length+' answers were cut by this card\u2019s '+CAP_MAXTOK+'-token cap, so those rows measure the card and not the model');
+  if(unk) bits.push(unk+' of '+rows.length+' stopped without the decoder reporting an end token and without reaching the cap: for those rows the stop reason is unknown, and the artifact declares an end token, so an unknown here is the runtime not reporting it, not the model lacking one');
+  if(!bits.length) return '';
+  return '<div class="labstatus" style="margin-top:10px">'+esc(bits.join('. '))+'.</div>';
+}
 function capCompare(rows){
   const sha=(($('#wbmeta').textContent||'').match(/sha256:([0-9a-f]{8,64})/)||[])[1]||'';
   if(!sha || !CAP_REMOTE_BASELINE.sha256.startsWith(sha)) return '';

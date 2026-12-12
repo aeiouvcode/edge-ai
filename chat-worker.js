@@ -309,6 +309,19 @@ async function generate(id, data) {
      pieces, not tokens - so a run could report 11 "tokens" while the decoder had generated twice that.
      The token callback below is the decoder's own per-token signal, and the last id it reports is the
      only honest way to say whether the model stopped itself or the cap stopped it. */
+  /* The end token, resolved once and passed to the decoder. The artifact declares eos_token_id 2
+     (<|im_end|>) in both config.json and generation_config.json, so a null here is this lookup failing,
+     not the model lacking an end token - and the candidates are reported so that distinction is visible. */
+  const eosCandidates = (() => {
+    const out = [];
+    const add = (src, v) => { const id = Array.isArray(v) ? (v.length ? v[0] : null) : (v ?? null); if (typeof id === 'number') out.push(src + ':' + id); };
+    try { add('tokenizer', pipe.tokenizer.eos_token_id); } catch(_) {}
+    try { add('config', pipe.model.config.eos_token_id); } catch(_) {}
+    try { add('generation', pipe.model.generation_config.eos_token_id); } catch(_) {}
+    try { const t = pipe.tokenizer.eos_token; if (t) add('token', pipe.tokenizer.convert_tokens_to_ids(t)); } catch(_) {}
+    return out;
+  })();
+  const eosId = (() => { const hit = eosCandidates.find(c => /:\d+$/.test(c)); return hit ? Number(hit.split(':').pop()) : null; })();
   let lastId = null, tokCount = 0;
   const streamer = new TextStreamer(pipe.tokenizer, {
     skip_prompt: true, skip_special_tokens: true,
@@ -321,6 +334,7 @@ async function generate(id, data) {
   try {
     const options = data.options || {};
     await pipe(data.messages, {
+      ...(eosId !== null ? {eos_token_id: eosId} : {}),
       max_new_tokens: options.max_new_tokens,
       do_sample: options.do_sample !== undefined ? !!options.do_sample : options.temperature > 0,
       temperature: Math.max(options.temperature, .01),
@@ -333,17 +347,10 @@ async function generate(id, data) {
     /* The end token id, looked for where the runtime actually keeps it. Defaulting to "no end token seen
        means the cap cut it" is the confident-wrong direction: with eos unknown, every row would be labelled
        a cap cut, which is the same defect as counting chunks and calling them tokens. */
-    const eos = (() => {
-      const pick = v => Array.isArray(v) ? (v.length ? v[0] : null) : (v ?? null);
-      const tries = [];
-      try { tries.push(pick(pipe.tokenizer.eos_token_id)); } catch(_) {}
-      try { tries.push(pick(pipe.model.config.eos_token_id)); } catch(_) {}
-      try { tries.push(pick(pipe.model.generation_config.eos_token_id)); } catch(_) {}
-      for (const t of tries) if (typeof t === 'number') return t;
-      return null;
-    })();
+    const eos = eosId;
     send(id, 'result', {text, metrics: {
-      tokens, chunks: tokens, decoderTokens: tokCount, lastTokenId: lastId, eosTokenId: eos,
+      tokens, chunks: tokens, decoderTokens: tokCount, lastTokenId: lastId, eosTokenId: eos, eosCandidates,
+      lastTokenText: (() => { try { return lastId === null ? null : String(pipe.tokenizer.decode([lastId])); } catch(_) { return null; } })(),
       stoppedBy: (eos === null || lastId === null) ? 'unknown' : (lastId === eos ? 'eos' : 'length'),
       seconds: Number(seconds.toFixed(2)),
       tokens_per_second: Number((tokens / Math.max(seconds, .001)).toFixed(2)),
