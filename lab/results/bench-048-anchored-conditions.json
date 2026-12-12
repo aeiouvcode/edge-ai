@@ -200,11 +200,21 @@
   "Anchoring alone moves the 360M from 2 of 4 to 0 of 4 on the pass axis. Its two bench-047 passes were format violations: \"The meeting is on 14 March 2027.\" and \"Answer: 19\".",
   "The answer axis separates the two artifacts and survives the cap change: the 360M gave the right answer in 4 of 4 rows at both caps, the 135M in 1 of 4 at both caps.",
   "Neither model put a single answer in the format asked for at either cap, which is the finding the pass count alone was hiding.",
-  "The 360M finished every row inside 24 tokens, so the cap does not explain its results. The 135M was cut in two rows at cap 24 and in none at cap 192, and scored the same either way."
+  "The 360M finished every row inside 24 tokens, so the cap does not explain its results. The 135M was cut in two rows at cap 24 and in none at cap 192. At 192 both of those rows ended on their own end token (36 and 98 tokens) and still gave the wrong answer, so no row the cap cut at 24 passed with the room. The pass, answer and format counts were the same in both arms; two rows changed chip from CUT to FAIL."
  ],
  "what_could_make_this_wrong": [
   "One run per cell. A single sample is not a rate, and a different sampling of the same model could move a row.",
   "The answer axis is a definition, not a measurement of intent: \"the right content appears anywhere, and no competing label does\" is a choice, recorded in the pre-registration.",
   "Container CPU execution is not a phone. These numbers say nothing about a phone beyond what bench-047 already says about cloud."
+ ],
+ "corrections": [
+  {
+   "date": "2026-12-13",
+   "where": "finding",
+   "said": "The 360M finished every row inside 24 tokens, so the cap does not explain its results. The 135M was cut in two rows at cap 24 and in none at cap 192, and scored the same either way.",
+   "corrected": "The 360M finished every row inside 24 tokens, so the cap does not explain its results. The 135M was cut in two rows at cap 24 and in none at cap 192. At 192 both of those rows ended on their own end token (36 and 98 tokens) and still gave the wrong answer, so no row the cap cut at 24 passed with the room. The pass, answer and format counts were the same in both arms; two rows changed chip from CUT to FAIL.",
+   "why": "Two rows changed chip between the arms, from CUT to FAIL, so they were not scored the same either way. The corrected sentence states what the two arms show: no row cut at 24 passed with the room, and at 192 no row was cut at all.",
+   "erratum": "lab/results/bench-048-erratum-card-claims.md (entry 3)"
+  }
  ]
 }

@@ -9,7 +9,7 @@
 <!-- No frame-ancestors here: browsers ignore it in a meta tag, and Chrome logs an error saying so on
      every load. GitHub Pages cannot send headers, so framing protection is enforced in script instead
      (the guard at the top of the module below), which is what SECURITY.md documents. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self' 'sha256-63m4j/+YJ4q8/LVTE6LHEFVRQcu75KtEhIfQZxiVgKk=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self' 'sha256-lFkK3gKowSh24VpIOGDolWhg/f+HpGos+jRzPNLoQI4=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -1832,7 +1832,7 @@ async function runCapabilitySuite(){
   }
   if(cut){
     capNote('This run cut '+cut+' of '+rows.length+' answers at the cap of '+CAP_MAXTOK+' tokens, so those rows have no result. '
-      +'The same four rows scored the same at 24 and at 192 tokens in bench-048, so the cap was not what failed them there. '
+      +'In bench-048 the same four rows at 192 tokens cut none of them, and no row the cap cut at 24 passed with the room. '
       +'<a href="#" id="caplong">Run it again at 192 tokens</a>.');
   }
   /* "0 of 4 passed" is the most score-shaped sentence on the page, and it sat under a verdict that said the
@@ -1843,9 +1843,10 @@ async function runCapabilitySuite(){
      rather than "gave the right answer": on the copy row the right answer appearing inside a longer sentence is
      not the row answering right, and this line counts that case. */
   const axesLine=' \u00b7 '+answeredN+' of '+CAP_TESTS.length+' had the right answer somewhere in what they said, '+exactN+' of '+CAP_TESTS.length+' gave it in the format asked for';
-  /* No "cannot be scored" on a cut run. bench-048 ran the same four rows at 24 and at 192 tokens and every row
-     came out the same, so the cap was not what failed them and it is not what is withholding a score. The cut
-     rows still have no result, and the chip and the token line say which ones they are. */
+  /* No "cannot be scored" on a cut run. In bench-048, at 192 tokens no row was cut at all and no row the cap cut
+     at 24 passed with the room, so the cap is removed as the explanation for those failures and is not what is
+     withholding a score. Not "the outcomes were identical": two rows changed chip between the arms, from CUT to
+     FAIL. The cut rows still have no result, and the chip and the token line say which ones they are. */
   const lead='<b>'+passed+' of '+CAP_TESTS.length+(cut?' rows cleared their condition':' passed')+'</b>'+axesLine;
   out.innerHTML='<div class="labstatus" style="margin-top:10px">'+lead+' \u00b7 '+esc(artifact||'the loaded model')+' - '+esc(envLabel)+', '+esc(when)+' \u00b7 four rows in '+esc(suiteSecs)+'s'+(loadSecs?' \u00b7 model ready in '+esc(loadSecs)+'s':'')+(control?' \u00b7 control run against the harness fixture':'')+'.</div>'
     + rows.map(capRowHTML).join('')
@@ -1941,11 +1942,11 @@ function capVerdictPaint(liveCut, livePassed){
     return true;
   }
   /* liveCut is the number of rows the cap cut, not a flag. "not scored" in this slot claimed the cap withheld a
-     score; bench-048 showed the same rows score the same at 24 and 192 tokens, so the count stands and the meta
-     line says how many rows had no result. */
+     score; bench-048 ran the same four rows at 192 tokens, cut none of them, and no row the cap cut at 24 passed
+     with the room, so the count stands and the meta line says how many rows had no result. */
   if(liveCut>0){ score.textContent=String(livePassed==null?'':livePassed); score.style.fontSize='';
     meta.style.display='block'; meta.textContent='this run \u00b7 '+liveCut+' of '+CAP_TESTS.length+' answers cut by the cap';
-    capNote('The cap cut '+liveCut+' of '+CAP_TESTS.length+' answers, so those rows have no result. The same four rows scored the same at 24 and at 192 tokens in bench-048, so the cap was not what failed them there.');
+    capNote('The cap cut '+liveCut+' of '+CAP_TESTS.length+' answers, so those rows have no result. In bench-048 the same four rows at 192 tokens cut none of them, and no row the cap cut at 24 passed with the room.');
     el.style.display='block'; return true; }
   if(livePassed!=null){ score.textContent=String(livePassed); score.style.fontSize=''; meta.style.display='block'; meta.textContent='this run scored'; capNote(''); el.style.display='block'; return true; }
   el.style.display='none';
