@@ -4,7 +4,7 @@
    passing wrong answers, and the card would be printing FAILs from a broken grader.
    Second, the checker itself is tested: a deliberately broken condition list must FAIL the control, so a
    control that can only say "ok" is proven not to be what is running here. */
-import {CAP_TESTS, CAP_CONTROLS, CAP_OBSERVED_WRONG, runControls} from '../capability-tests.js';
+import {CAP_TESTS, CAP_CONTROLS, CAP_OBSERVED_WRONG, CAP_360M, axes, nearMiss, runControls} from '../capability-tests.js';
 
 let failures = 0;
 const check = (name, got, want) => {
@@ -37,6 +37,21 @@ const runWith = (tests) => {
   });
   return results.every(x => x.ok);
 };
+/* The two axes, pinned on the answers that were actually recorded. The answer axis must credit a right answer
+   in the wrong shape, and the format axis must refuse it, or the split is decoration. */
+for (const t of CAP_TESTS) {
+  const c = CAP_CONTROLS[t.id];
+  check(t.id + ': answer axis accepts the right answer', t.content(c.accept), true);
+}
+check('360M date: right date, wrong format', axes('date', CAP_360M.date), {answered: true, exact: false});
+check('360M arith: right number, wrong format', axes('arith', CAP_360M.arith), {answered: true, exact: false});
+check('360M copy: sentence with extra words', axes('copy', CAP_360M.copy), {answered: true, exact: false});
+check('360M label: label in the wrong format', axes('label', CAP_360M.label), {answered: true, exact: false});
+check('135M label names two labels, so no credit', axes('label', CAP_OBSERVED_WRONG.label), {answered: false, exact: false});
+check('135M copy: sentence present, format wrong', axes('copy', CAP_OBSERVED_WRONG.copy), {answered: true, exact: false});
+check('near miss names the format failure', nearMiss('arith', CAP_360M.arith), 'the right number, written into a sentence');
+check('near miss is empty on a clean pass', nearMiss('arith', '19'), '');
+
 check('mutant: a condition that accepts anything fails the control', runWith(alwaysTrue), false);
 check('mutant: a condition that accepts nothing fails the control', runWith(alwaysFalse), false);
 
