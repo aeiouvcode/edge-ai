@@ -112,6 +112,11 @@ a{color:var(--acc);text-decoration:none}
 .caprow{padding:11px 0;border-bottom:1px solid var(--line2)}
 .caprow:last-child{border-bottom:none}
 .caprow .engrow{padding:0;border-bottom:none}
+/* A row is taller than the space a reader gives it, and the page scrolls, so the job name and its chip were
+   sliding out of view while the prompt, output and near miss were still on screen: a verdict with no visible
+   subject. The row header now sticks for as long as its own row is in view, and no longer, because sticky is
+   bounded by .caprow. */
+.caprow .engrow{position:sticky;top:0;z-index:3;background:var(--panel);padding:6px 0;margin-top:-6px}
 .capprompt{font-family:var(--mono);font-size:10.5px;line-height:1.55;color:var(--dim);margin-top:7px;word-break:break-word}
 .capanswer{margin-top:6px;font-size:13px;line-height:1.5;color:var(--ink);word-break:break-word}
 .capnote{font-family:var(--mono);font-size:10px;color:var(--bad);margin-top:5px}
