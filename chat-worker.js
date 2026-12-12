@@ -121,7 +121,19 @@ async function loadLocal(id, data) {
     const probe = await sanityProbe();
     if (!probe.ok) { await unload(); throw new Error('the local package loaded but produced no usable text' + (probe.err ? ' (' + probe.err + ')' : ' | probe said: ' + JSON.stringify(String(probe.text || '').slice(0, 60)))); }
     device = 'wasm'; model = 'local:' + sha.slice(0, 12);
+    /* What was supplied against what the engine actually asked for. A file the user selected and the
+       engine never wanted is the failure that cost a session: the tokenizer was resolved as a remote
+       address, refused, and silently became null while the load still "succeeded". The page now says
+       the split, so a package read incompletely cannot look complete. */
+    const supplied = files.map(f => f.path);
+    const asked = [...new Set(LOCAL_HITS.filter(h => h.indexOf('ASK ') === 0).map(h => h.slice(4)))];
+    /* Matched by file name as well as by path: a browser file picker hands over flat names while the
+       engine asks for onnx/..., and a weights file reported as "never requested" because of that would be
+       a false alarm on the one file the load cannot do without. */
+    const base = f => String(f).split('/').pop();
+    const never = supplied.filter(f => !asked.some(a => a === f || base(a) === base(f)));
     send(id, 'loaded', {device: 'wasm', model: 'local file', dtype: 'q8',
+      supplied, asked, never,
       artifact: sha + ' \u00b7 ' + total + ' bytes', sha256: sha, bytes: total, onnx: weights.name,
       hits: LOCAL_HITS.slice(-14), hashMs, ms: Math.round(performance.now() - t0)});
   } catch (e) { await unload(); throw new Error(errorText(e) + ' | local files served: ' + (LOCAL_HITS.slice(-10).join(' ; ') || 'none') + ' | remote fetch allowed: ' + (rt.env.allowRemoteModels)); }
