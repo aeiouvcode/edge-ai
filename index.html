@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#191512">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=(), interest-cohort=()">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-3bn/tK9LEB3YtgXaWuzhJ6k1dvehk1khFejEw1cWxSo=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-vgCDnuW/YxPRpl0DI/DYHyy6w0gp9JG0AWDELvqdFgs=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -287,6 +287,14 @@ details.cloakbox>summary::after{content:'+';font-family:var(--mono);color:var(--
     <div style="margin-top:22px">
       <div class="label" style="margin-bottom:8px">INFERENCE ENGINES AVAILABLE</div>
       <div id="englist"></div>
+    </div>
+    <div class="card" id="probeoffer" style="display:none;margin-top:22px">
+      <div class="label">NEXT STEP</div>
+      <div id="probeoffertext" style="margin:6px 0 10px"></div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="btn sm solid" id="probeoffergo">Download it now</button>
+        <button class="btn sm ghost" id="probeofferlater">Not now</button>
+      </div>
     </div>
     <section class="healthstrip"><div class="healthhead"><div><div class="label">OFFLINE READINESS</div><h2>Your pocket runtime.</h2></div><p>Live proof, not a promise.</p></div><div class="healthgrid" id="healthgrid"><div class="healthcell"><small>STATUS</small><b>checking…</b></div></div><button class="healthrefresh" id="healthrefresh">Recheck readiness</button></section>
     <div class="footnote" id="probefoot"></div>
@@ -768,6 +776,30 @@ async function runProbe(){
     const hg=$('#healthgrid'); if(hg) hg.innerHTML='<div class="kv"><span>STATUS</span><span>probe failed: '+esc((e&&e.message)||'unknown')+'</span></div>';
   }
 }
+/* The Probe is the honest first read of the device, so the download ask belongs here as the next step
+   rather than on a tab the visitor may never open. It appears only once the read has actually
+   completed - not on a timer - it sits below the result rather than over it, and it is offered once
+   per visitor. It never starts anything: the button is the same explicit ask as the shelf's card. */
+const PROBE_OFFER_KEY='edgeai_probe_offer_v1';
+function showProbeOffer(){
+  let box, text, go, later;
+  try{
+    box=$('#probeoffer'); text=$('#probeoffertext'); go=$('#probeoffergo'); later=$('#probeofferlater');
+    if(!box||!text||!go) return;
+    if(localStorage.getItem(PROBE_OFFER_KEY)) return;
+  }catch(_){ return; }
+  const m=findModel(WARM_MODEL); if(!m) return;
+  const conn=navigator.connection||{};
+  const metered=conn.saveData===true || /2g|3g|slow-2g/.test(conn.effectiveType||'');
+  text.innerHTML='<b>'+esc(m.name)+'</b> runs entirely on this device: '+esc(m.size)+' downloaded once, '
+    +'then it opens instantly and works offline. Nothing about it leaves the device.'
+    +(metered?' <b>Your browser reports a metered or slow connection, so this is worth a thought before you start it.</b>':'');
+  go.textContent='Download '+esc(m.size)+' now';
+  box.style.display='block';
+  const done=()=>{ try{ localStorage.setItem(PROBE_OFFER_KEY,'1'); }catch(_){} box.style.display='none'; };
+  go.onclick=()=>{ done(); startWarm(); };
+  later.onclick=()=>{ done(); toast('Nothing downloaded. The shelf is on Models when you want it.',4000); };
+}
 function renderProbe(p){
   const gpuOk=p.webgpu, ram=p.mem;
   /* The verdict is composed from the same flags the spec grid prints, so the two
@@ -808,6 +840,9 @@ function renderProbe(p){
     return '<div class="engrow"><span class="name">'+e[0]+'</span><span class="chip '+chipCls+'">'+e[1][0].toUpperCase()+'</span><span style="color:var(--faint);font-size:12px">'+esc(e[1][1])+'</span></div>';
   }).join('');
   $('#probefoot').textContent='UA: '+p.ua;
+  /* The read is done, so the next step can be offered. Called here rather than on a timer: the offer
+     is a continuation of a completed read, and it must not appear over one still in progress. */
+  showProbeOffer();
 }
 
 async function renderHealth(){
