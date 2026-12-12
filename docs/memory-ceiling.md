@@ -1,0 +1,32 @@
+# The memory ceiling, and what it decides
+
+**Measured (bench-028, 2026-12-12).** A loaded chat model costs about **4.3 times its weight file**
+in resident memory: SmolLM2 135M q4 (180.6 MB of weights) held **768 MiB** on the live page, measured
+with `performance.measureUserAgentSpecificMemory()` across four phases. The cost is paid when the
+model becomes ready, is flat six seconds later, and does not grow with a generation.
+
+**What that decides.**
+
+| model | weights | resident at 4.3x | phone verdict |
+|---|---|---|---|
+| SmolLM2 135M q4 | 180.6 MB | **768 MiB (measured)** | phone-class, but a fifth of a 4 GB device for one tab |
+| SmolLM2 360M | ~390 MB | ~1.6 GiB (arithmetic) | **desktop-only** until the ratio comes down |
+
+The 360M figure is arithmetic from the measured ratio, not a measurement. It is included because the
+decision it drives does not need more precision: 1.6 GiB is the regime where a mobile OS discards a
+tab, and this build already shows "Model unloaded to free the phone" in practice. That message is not
+a quirk - it is the OS acting on a footprint that is over budget.
+
+**So: 135M is the phone-class model. 360M is desktop-only unless the ratio changes.** Nobody should
+plan a phone release around the 360M path without a new measurement showing a lower multiplier.
+
+**Where the copies are.** The page's own code holds no copy of the weights: it fetches the engine
+(582 KB gunzipped), builds a blob worker, and transformers.js fetches the weights from Cache Storage
+itself. So the multiplier is inside the runtime - a fetched buffer plus the WASM heap the session
+copies into - not in application code that could simply drop a reference. That is why the lever is a
+runtime-level experiment (hand the session a pre-fetched buffer and release it before instantiate, or
+a runtime option that avoids the intermediate copy) rather than a small edit here.
+
+**What would move the number.** A change that removes one copy would take the multiplier toward 2 and
+change what fits on a phone: 360M at 2x is ~780 MiB, which is a tab a phone can hold. That is worth
+more than any throughput number in this lane, and it is measurable with the same script.
