@@ -1003,11 +1003,20 @@ function progressUI(card){
         const wb4=$('#warmbar'), wp4=$('#warmpct');
         if(wb4) wb4.style.display='none';
         if(wp4) wp4.style.display='none';
-        if(!card._cT0){ card._cT0=performance.now(); card._cTimer=setInterval(()=>{
-          const wt=$('#warmtext');
-          if(wt) wt.textContent='Compiling on this device - '+Math.round((performance.now()-card._cT0)/1000)+'s. Nothing is downloading; this is the one-time setup.';
-        },1000); }
       }
+      /* The compile reports no progress, so the clock is the only thing that can distinguish a
+         slow compile from a hang - and it has to advance for every card, not just the warm one.
+         It was gated on card.dataset.mid===WARM_MODEL, so loading any other model left the text
+         frozen at whatever the last compile ended on: "1s" for four minutes. It now runs for the
+         card being loaded, says the phase is indeterminate instead of implying a countdown, and
+         is cleared when the load settles. */
+      if(!card._cT0){ card._cT0=performance.now(); card._cTimer=setInterval(()=>{
+        const secs=Math.round((performance.now()-card._cT0)/1000);
+        const el=secs>=60?Math.floor(secs/60)+'m '+(secs%60)+'s':secs+'s';
+        const line='Compiling on this device - '+el+' elapsed. This phase reports no progress; a few minutes is normal. Nothing is downloading; this is the one-time setup.';
+        if(note) note.textContent=line;
+        if(card.dataset.mid===WARM_MODEL){ const wt=$('#warmtext'); if(wt) wt.textContent=line; }
+      },1000); }
     }
   };
 }
