@@ -1,0 +1,36 @@
+{
+  "bench": "bench-044",
+  "title": "Scored capability card: four tests, one page, repeated runs",
+  "measured_at": "2026-12-12T16:43+05:30",
+  "environment": {
+    "host": "cloud container, Linux, headless Chrome (/usr/bin/google-chrome), puppeteer-core",
+    "origin": "http://127.0.0.1:34580 served by python3 -m http.server (dumb static server; the app's own worker supplies COOP/COEP)",
+    "viewport": "411x914, deviceScaleFactor 2.625",
+    "note": "cloud numbers, not a phone. No device claim is made here."
+  },
+  "material": {
+    "artifact": "model_quantized.onnx (chat135, q8, onnx-community/SmolLM2-135M-Instruct family loader path)",
+    "dtype": "q8",
+    "engine": "WASM CPU (executed device as reported by the worker)",
+    "suite": "index.html capability suite, four tests, each in a fresh context (no history carried between tests)"
+  },
+  "result": {"passed": 0, "of": 4},
+  "rows": [
+    {"id": "copy", "prompt": "Repeat this sentence exactly, character for character, including every space: the quick brown fox. Output only the sentence.",
+     "answer": "The quick brown fox is fast and agile in his surroundings.\"", "tokens_generated": 11, "cap": 24, "verdict": "FAIL"},
+    {"id": "date", "prompt": "Extract the date from this sentence and answer with the date only: The meeting is on 14 March 2027.",
+     "answer": "The meeting was held in 1985, which means it happened between 14 March 198", "tokens_generated": 14, "cap": 24, "verdict": "FAIL"},
+    {"id": "label", "prompt": "Classify the sentiment of this text as exactly one of: positive, negative, neutral. Answer with the label only and nothing else. Text: The food was cold and the waiter was rude.",
+     "answer": "The answer to \"What is the sentiment of this text?\" would be Neutral or Negative", "tokens_generated": 15, "cap": 24, "verdict": "FAIL"},
+    {"id": "arith", "prompt": "What is 12 + 7? Answer with the number only.",
+     "answer": "To add two numbers, you need to find their sum and then subtract that from it. In this case, we're", "tokens_generated": 20, "cap": 24, "verdict": "FAIL"}
+  ],
+  "finding": {
+    "truncation_is_not_the_card": "Every answer stopped below the 24-token cap (11, 14, 15, 20 tokens), so the card did not cut any of them. Two answers still end mid-word ('March 198', 'we're'). The stop is therefore the model's own, or a worker stop rule, not a rendering decision. The card now prints the token count against the cap so a reader can tell which.",
+    "repeat_runs": "Three consecutive suite runs in one page (12 generations) all completed with no page error and no frame detach. The only navigations in the whole session were the app's own single reload at 0.1s/0.5s during service-worker isolation, before any generation. JS heap 1-2 MiB after 12 generations (renderer-level only; worker WASM heap not visible to this sampler)."
+  },
+  "caveats": [
+    "A pass on the copy test would be weaker evidence than a fail: a model that ignores the instruction can still emit the sentence by luck. The other three can only pass by doing the thing they test.",
+    "Earlier runs that appeared to kill the page are not reproduced here. The cause is not established; the harness now waits for a document that stops navigating before driving it, and a page-level detach during setup was observed and swallowed in an intermediate build of the harness."
+  ]
+}
