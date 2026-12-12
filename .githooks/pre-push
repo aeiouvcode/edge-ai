@@ -1,0 +1,9 @@
+#!/bin/sh
+# A guard nobody remembers to run is not a guard. The CSP pins the inline module by sha256, so any
+# edit to index.html's script that does not recompute that hash ships a page whose JavaScript the
+# browser blocks - which renders as empty grids and "checking...", not as an error. That happened
+# on 2026-12-12 and the page was dead on the live site for seventeen minutes across three pushes.
+set -e
+echo "pre-push: running surface checks"
+node scripts/check-surface.mjs
+echo "pre-push: surface checks passed"
