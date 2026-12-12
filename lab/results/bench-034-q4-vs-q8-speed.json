@@ -1,0 +1,29 @@
+{
+  "id": "bench-034",
+  "title": "q4 against q8 on speed: first token and decode rate at two prompt lengths",
+  "date": "2026-12-12",
+  "environment": "Cloud container, headless Chrome, random local origin, fresh profile per dtype, cross-origin isolated, CPU/WASM path, single run per cell. NOT a phone. Absolute times are this container's; the comparison is within it.",
+  "prediction_recorded_before_the_runs": "If unpacking the q4 file's 4-bit blocks into a floating-point workspace is the dominant cost, q4 should be relatively worse at SHORT prompts (fixed cost, little compute to amortise it over) and should close the gap at long prompts. If q4 is proportionally the same at both lengths, the workspace is not the mechanism.",
+  "measured": {
+    "q4": {
+      "resolved_artifact": "model_q4.onnx",
+      "load_ready_s": 25.6,
+      "short_prompt_5_tokens": {"first_token_ms": 1751, "twelve_tokens_ms": 6521},
+      "long_prompt_150_tokens": {"first_token_ms": 5774, "twelve_tokens_ms": 10798},
+      "decode_ms_per_token_after_first": 434,
+      "prefill_ms_per_extra_prompt_token": 27.7
+    },
+    "q8": {
+      "resolved_artifact": "model_quantized.onnx",
+      "load_ready_s": 17.8,
+      "short_prompt_5_tokens": {"first_token_ms": 1597, "twelve_tokens_ms": 4002},
+      "long_prompt_150_tokens": {"first_token_ms": 3625, "twelve_tokens_ms": 4703},
+      "decode_ms_per_token_after_first": 219,
+      "prefill_ms_per_extra_prompt_token": 14.0
+    }
+  },
+  "prediction_result": "REFUTED, and in the opposite direction. q4/q8 first-token ratio is 1.10 at the short prompt and 1.59 at the long one - the gap WIDENS with length rather than closing. A fixed unpack cost would have shown the reverse. The q4 path is uniformly slower: about 2x per decode token (434 against 219 ms) and about 2x per prompt token (27.7 against 14.0 ms).",
+  "consequence_for_the_heap_explanation": "The graph census (bench-033) explains where the q4 file's precision sits, but the speed falsifier says an unpack step is not a dominant fixed cost at inference time. The heap difference may still come from a floating-point workspace that is allocated once and kept, which this bench cannot see. What it does rule out is unpacking as a per-call cost that a short prompt would expose.",
+  "recommendation": "q8 wins on all three axes measured: 45 MB smaller download (135,658,354 against 180,581,125 bytes), 310 MiB smaller heap (415 against 725 MiB), and roughly twice as fast in both prefill and decode on this machine. That makes it the default on evidence rather than on size alone - with two gaps stated: no phone has been measured, and the QUALITY of q8 output against q4 has not been compared in this lane at all.",
+  "not_measured": "Any phone, WebGPU, q8 output quality, repeated runs (one run per cell), and any runtime-side count of unpack buffers."
+}
