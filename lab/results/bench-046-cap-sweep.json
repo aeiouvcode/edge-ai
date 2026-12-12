@@ -1,0 +1,40 @@
+{
+  "bench": "bench-046",
+  "title": "Cap sweep: the verdict survives the budget, and the card was measuring its own cap at 24",
+  "measured_at": "2026-12-12T19:16+05:30",
+  "environment": {
+    "host": "cloud container, headless Chrome, puppeteer-core, viewport 411x914 dpr 2.625",
+    "origin": "http://127.0.0.1 served by python3 -m http.server",
+    "note": "cloud numbers, not a phone"
+  },
+  "material": {
+    "artifact": "onnx-community/SmolLM2-135M-Instruct-ONNX, model_quantized.onnx (q8)",
+    "engine": "WASM CPU, executed device as reported by the worker",
+    "decode": "pinned: do_sample false, top_k 1, temperature 0",
+    "tests": "the four capability tests, unchanged, each in a fresh context"
+  },
+  "sweep": [
+    {"cap": 24, "passed": 0, "of": 4, "rows": [
+      {"id": "copy", "tokens": 13, "stop": "unknown"},
+      {"id": "date", "tokens": 24, "stop": "cap"},
+      {"id": "label", "tokens": 18, "stop": "unknown"},
+      {"id": "arith", "tokens": 24, "stop": "cap"}],
+     "reading": "two rows cut by the cap; the other two stopped without the runtime reporting an end token. This run cannot score those rows, so the card shows not scored and keeps the last complete run as its headline."},
+    {"cap": 96, "passed": 0, "of": 4, "rows": [
+      {"id": "date", "tokens": 36, "answer": "The meeting was held in 1985, which means it happened between 14 March 1985 to 3 April 1986."},
+      {"id": "arith", "tokens": 96, "stop": "cap"}],
+     "reading": "the date row finishes and is wrong against a stated 2027; the arithmetic row is still cut."},
+    {"cap": 192, "passed": 0, "of": 4, "rows": [
+      {"id": "copy", "tokens": 13, "answer": "The quick brown fox is fast and agile in his surroundings.\""},
+      {"id": "date", "tokens": 36, "answer": "The meeting was held in 1985, which means it happened between 14 March 1985 to 3 April 1986."},
+      {"id": "label", "tokens": 18, "answer": "The answer to \"What is the sentiment of this text?\" would be Neutral or Negative"},
+      {"id": "arith", "tokens": 98, "answer": "To add two numbers, you need to find their sum and then subtract that from it. In this case, we're adding 3 (the difference between the first two terms) and 4 (one term). So, the total sum of these two numbers would be 12 + 6 = 18. Now, subtracting 7 gives us: 18 - 7 = 9. Therefore, the answer remains 9 for the given problem."}],
+     "reading": "every answer finishes inside the cap and every answer is wrong. This is the capability verdict, and it is clean of any budget question."}
+  ],
+  "findings": {
+    "the_card_measured_itself": "At 24 tokens the arithmetic and date rows were cut by the card, so the earlier 0 of 4 was partly a measurement of the card's own budget. The row line claiming the model had stopped was false and rested on a counter that counted streamer chunks, not tokens.",
+    "the_verdict_survives": "At 192 tokens nothing is cut and all four answers are complete and wrong, so the verdict is a capability finding rather than a truncation artefact.",
+    "arithmetic_is_the_strongest_evidence": "The arithmetic answer performs three correct operations - 12+6=18, 18-7=9 - on numbers it invented, and never answers the question. Correct arithmetic on unmoored reasoning is the failure mode that fools a reader, and it is visible in one sentence.",
+    "end_token_not_reported": "The artifact declares eos_token_id 2 (<|im_end|>) in config.json and generation_config.json, and every answer stops well under the cap, but no end token is visible to the streamer's token callback through any of the paths tried. The card states the stop reason as unknown and says an unknown here is the runtime not reporting it. Hypothesis for the next run: the callback does not receive special tokens."
+  }
+}
