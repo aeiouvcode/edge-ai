@@ -13,6 +13,9 @@ self.addEventListener('unhandledrejection', e => {
   try { const r=e && e.reason; self.postMessage({kind:'fatal', error:((r && r.name)||'UnhandledRejection')+': '+((r && r.message)||String(r))}); } catch(_){}
 });
 
+/* Proves the module evaluated at all: if this line never arrives under isolation, the worker script
+   itself failed to load and nothing below it ever ran. */
+try { self.postMessage({kind:'diag', text:'module evaluated'}); } catch(_){}
 const send = (id, kind, data = {}) => self.postMessage({id, kind, ...data});
 const errorText = e => String(e?.message || e || 'Unknown engine error').slice(0, 500);
 
