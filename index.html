@@ -43,6 +43,8 @@ a{color:var(--acc);text-decoration:none}
    (the not-scored explanation, the stale warning, a failed control) lives in .capcopy: sentence case,
    16px, normal tracking. A paragraph set in caps loses the word shapes that let an eye skip, and the
    honest-failure states are the last place to make a reader work. */
+.capexplain p{margin-top:11px}
+.capexplain p:first-child{margin-top:0}
 .capcopy{margin-top:8px;font-family:var(--sans);font-size:16px;line-height:1.5;letter-spacing:0;text-transform:none;color:var(--dim)}
 .capcopy b{color:var(--bad);font-weight:600}
 .capcopy a{color:var(--acc);text-decoration:underline}
@@ -493,9 +495,10 @@ details.cloakbox>summary::after{content:'+';font-family:var(--mono);color:var(--
         <div class="labstatus" id="capstatus">Load a chat model on the Models tab, then run the suite here.</div>
         <div id="capout"></div>
         <div class="capexplain" style="margin-top:16px;border-top:1px solid var(--line2);padding-top:12px">
-          <p>Four tests with named pass conditions, run against whatever chat model is loaded, each in a fresh context so one answer cannot condition the next. This is the card that says whether a model can be trusted with a task, not how fast it runs. Every result states the artifact it was measured on.</p>
+          <p>Each of the four jobs has one right answer. The model either gave it or it did not, and an answer that is nearly right still counts as a fail.</p>
+          <p style="color:var(--faint);font-size:13px">Each job is asked in a fresh context, so one answer cannot condition the next, and every result names the model it was measured on.</p>
           <p style="color:var(--faint);font-size:13px">A pass on the copy test is weaker evidence than a fail: a model that ignores the instruction can still emit the sentence by luck. The other three can only pass by doing the thing they test.</p>
-          <p style="color:var(--faint);font-size:13px">These tests run against the model loaded on this device, or against a cloud model when one is connected - the result line says which, and a cloud run is named by the model id the provider returned.</p>
+          <p style="color:var(--faint);font-size:13px">These tests run against the model loaded on this device, or against a cloud model when one is connected. The result line says which.</p>
         </div>
       </div>
       <div class="labcard">
