@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#191512">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=(), interest-cohort=()">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-+H6yTtfcBIynRQVX6FO7cOW6WJCe4arW6BvMxEmip4k=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-CUW4O8FndmUPelmgr97vlmO4rWL7iKVfD9q1boc3ZNU=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -925,14 +925,19 @@ function renderCatalog(){
    (everything except chat). Chrome folds WASM memory into "JavaScript" in the UA memory breakdown,
    so the only way to see the heap is to wrap the constructor before the engine is imported. */
 const WASM_MEMS=[];
+let WASM_WRAP_OK=false;
 (function wrapWasmMemory(){
   try{
     const Real=WebAssembly.Memory;
     const Wrapped=function(...args){ const m=new Real(...args); WASM_MEMS.push(m); return m; };
     Wrapped.prototype=Real.prototype; Object.setPrototypeOf(Wrapped,Real);
-    WebAssembly.Memory=Wrapped;
-  }catch(_){}
+    WebAssembly.Memory=Wrapped; WASM_WRAP_OK=(WebAssembly.Memory===Wrapped);
+  }catch(_){ WASM_WRAP_OK=false; }
 })();
+/* The instrument announces its own installation, unconditionally, before any model loads. Without
+   this line an empty diagnostics slot cannot distinguish "the wrapper was never installed" from
+   "the wrapper ran and nothing was reported", which are different faults. */
+diagNote(new Error('wasm wrapper installed='+WASM_WRAP_OK));
 function wasmHeapMiB(){ try{ let t=0; for(const m of WASM_MEMS){ try{ t+=m.buffer.byteLength; }catch(_){} } return Math.round(t/1048576); }catch(_){ return null; } }
 const WORKER_LOG=[];
 function workerNote(text){
