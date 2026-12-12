@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#191512">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=(), interest-cohort=()">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-FdzgKMh+BPyEKgoZ/KWOQyToFkRSL1qhTVAZs56qHRA=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-+H6yTtfcBIynRQVX6FO7cOW6WJCe4arW6BvMxEmip4k=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -921,6 +921,19 @@ function renderCatalog(){
    by what, and what its error events said. Bounded to ten entries, rendered only through the same
    hidden diagnostics slot (off unless ?diag=1), never stored and never sent. The stall watchdog
    quotes the last entries, so the 45-second catch carries a reason instead of only a timeout. */
+/* WebAssembly memory accounting for the models that load on the page rather than in the worker
+   (everything except chat). Chrome folds WASM memory into "JavaScript" in the UA memory breakdown,
+   so the only way to see the heap is to wrap the constructor before the engine is imported. */
+const WASM_MEMS=[];
+(function wrapWasmMemory(){
+  try{
+    const Real=WebAssembly.Memory;
+    const Wrapped=function(...args){ const m=new Real(...args); WASM_MEMS.push(m); return m; };
+    Wrapped.prototype=Real.prototype; Object.setPrototypeOf(Wrapped,Real);
+    WebAssembly.Memory=Wrapped;
+  }catch(_){}
+})();
+function wasmHeapMiB(){ try{ let t=0; for(const m of WASM_MEMS){ try{ t+=m.buffer.byteLength; }catch(_){} } return Math.round(t/1048576); }catch(_){ return null; } }
 const WORKER_LOG=[];
 function workerNote(text){
   try{
@@ -1204,6 +1217,7 @@ async function loadModel(mid){
     },LOAD_STALL_POLL_MS); watchdogClear=()=>clearInterval(t); });
     const loaded=m.task==='chat' ? await Promise.race([chatRequest('load',{repo:m.repo,device:devPick(),...(DTYPE_OVERRIDE?{dtype:DTYPE_OVERRIDE}:{}),...(THREADS_OVERRIDE?{numThreads:THREADS_OVERRIDE}:{})}, e=>{lastEvent=performance.now(); onp(e.progress);}), watchdog]).finally(()=>watchdogClear()) : null;
     const pipe=m.task==='chat' ? null : await makePipe(m.task, m, onp);
+    if(m.task!=='chat') diagNote(new Error('wasm heap after load: '+wasmHeapMiB()+' MiB across '+WASM_MEMS.length+' memory(ies) (page-loaded model)'));
     S.engines[m.task]={pipe, model:m, device:loaded?.device||devPick()};
     card.querySelector('.loadnote').textContent='ready in '+((performance.now()-t0)/1000).toFixed(1)+'s on '+(S.engines[m.task].device==='webgpu'?'GPU (WebGPU)':'CPU (WASM)');
     card.classList.add('iscached');
