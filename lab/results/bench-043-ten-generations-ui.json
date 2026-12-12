@@ -1,0 +1,29 @@
+{
+  "id": "bench-043",
+  "title": "Does the page survive ten generations in a row?",
+  "date": "2026-12-12",
+  "environment": "Cloud container, headless Chrome, random local origin, fresh profile, cross-origin isolated, 411x914 at dpr 2.625, build 3b848ff, SmolLM2 135M q8 (resolved artifact model_quantized.onnx) on the CPU/WASM path.",
+  "material": {
+    "prompt": "Say hi. (identical for all ten)",
+    "generation_settings": "max_new_tokens 16, temperature 0, set through the page's own controls",
+    "driver": "the page's chat input and send button; each generation waited on the app's own completion signal (send button re-enabled and reading Send)",
+    "sampler": "RSS summed over this browser's own process tree, and Chrome's JSHeapUsedSize, both read before and after each generation"
+  },
+  "why": "The capability card reverted earlier today ended with the page's frame detached while driving four generations from the Lab view. That was read as a product fault - a page that cannot survive four questions - and this run tests the page itself, through the UI a person actually uses.",
+  "result": [
+    {"gen": 1, "ok": true, "s": 3, "rss_before": 2019, "rss_after": 1933, "js_before": 1, "js_after": 1},
+    {"gen": 2, "ok": true, "s": 5, "rss_before": 1933, "rss_after": 1802, "js_before": 1, "js_after": 1},
+    {"gen": 3, "ok": true, "s": 2, "rss_before": 1802, "rss_after": 1816, "js_before": 1, "js_after": 1},
+    {"gen": 4, "ok": true, "s": 2, "rss_before": 1816, "rss_after": 1697, "js_before": 1, "js_after": 2},
+    {"gen": 5, "ok": true, "s": 3, "rss_before": 1697, "rss_after": 1691, "js_before": 2, "js_after": 2},
+    {"gen": 6, "ok": true, "s": 4, "rss_before": 1691, "rss_after": 1684, "js_before": 2, "js_after": 2},
+    {"gen": 7, "ok": true, "s": 3, "rss_before": 1684, "rss_after": 1745, "js_before": 2, "js_after": 2},
+    {"gen": 8, "ok": true, "s": 3, "rss_before": 1745, "rss_after": 1711, "js_before": 2, "js_after": 2},
+    {"gen": 9, "ok": true, "s": 4, "rss_before": 1710, "rss_after": 1712, "js_before": 2, "js_after": 2},
+    {"gen": 10, "ok": true, "s": 3, "rss_before": 1713, "rss_after": 1715, "js_before": 2, "js_after": 1}
+  ],
+  "verdict": "NO FAILURE in ten sequential generations through the UI: every generation completed, no page error, no crash, RSS oscillating around 1.7-1.8 GiB with no upward trend, JS heap flat at 1-2 MiB. None of the three classes applies because the page does not die on this path.",
+  "what_this_does_to_the_earlier_claim": "The earlier detach is NOT the page failing after four questions. It reproduces only when the capability card calls chatRequest directly from the Lab view, bypassing the chat UI's bookkeeping - so it is a fault in that card, not in the product. The card's fix is therefore to drive the chat input the way a person does, or to take the same pending machinery the chat path uses, rather than to add lifecycle handling to the app.",
+  "what_the_sampler_could_miss": "The RSS figure is summed outside the browser and the JS heap figure covers the renderer, not the worker's WebAssembly memory - so a leak INSIDE the worker's heap could grow between generations without either number showing it clearly. This metric can see a renderer-level leak and a crash; it cannot see a worker-heap leak that stays under the ceiling. Stated because the metric is being used to say 'no leak', which is the weaker claim it can support.",
+  "not_measured": "q4 on the same loop, longer generations, any phone, the WebGPU path, and the worker's own WASM heap per generation."
+}
