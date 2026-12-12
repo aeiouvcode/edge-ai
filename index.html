@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#191512">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=(), interest-cohort=()">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-GnxOzoUsH8+ybr3p8DYjAL1orsfsLGWEwSXJTZNflaU=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; object-src 'none'; script-src 'self' 'sha256-rRAnjBh3fn8YTGjiVK9xGtzsG+COtsXrmi51CUr8M7Y=' 'wasm-unsafe-eval' blob:; style-src 'unsafe-inline'; connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co https://generativelanguage.googleapis.com http://localhost:* http://127.0.0.1:*; worker-src 'self' blob:; child-src blob:; img-src 'self' data: blob:; media-src blob:; font-src 'self' data:; manifest-src 'self'; upgrade-insecure-requests">
 <meta name="description" content="Run small AI models privately on your phone. On-device chat, speech, translation and benchmarks, with an optional bring-your-own-key Gemini connection.">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <title>EDGE//AI | Private on-device AI for your phone</title>
@@ -1135,7 +1135,7 @@ function stopChatEngine() {
      worker without clearing the promise handed every later load a dead worker: the load posted
      into it, nothing ever replied, and the page sat on LOADING with no error and no way to tell
      a slow load from a broken one. A page reload was the only recovery. */
-  S.chatWorker?.terminate(); S.chatWorker = null; /* TEMP: promise deliberately left memoised to prove the smoke assertion fails */
+  S.chatWorker?.terminate(); S.chatWorker = null; S.chatWorkerPromise = null;
   for (const pending of S.chatPending.values()) pending.reject(new DOMException('Stopped', 'AbortError'));
   S.chatPending.clear();
   delete S.engines.chat;
