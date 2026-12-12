@@ -1,0 +1,41 @@
+{
+  "bench": "bench-047",
+  "title": "360M on the capability card: the card discriminates (2 of 4) where the 135M scores 0",
+  "measured_at": "2026-12-12T19:42+05:30",
+  "environment": {
+    "host": "cloud browser (server-side Chrome, lease), not a phone and not the local container",
+    "viewport": "desktop-width window in the cloud browser session",
+    "page": "https://aeiouvcode.github.io/edge-ai/index.html?dtype=q8&cap=24, build 158a816",
+    "note": "cloud numbers, labelled as cloud. The same run on a phone is unmeasured and is not claimed."
+  },
+  "material": {
+    "artifact": "onnx-community/SmolLM2-360M-Instruct-ONNX, model_quantized.onnx (q8), 349.7 MB",
+    "engine": "WASM CPU, executed device as reported by the worker",
+    "decode": "pinned: do_sample false, top_k 1, temperature 0",
+    "cap": 24,
+    "tests": "the four capability tests, unchanged, each in a fresh context",
+    "grader_check": "4 of 4 conditions accepted a right answer and rejected a wrong one (runControls, capability-tests.js)"
+  },
+  "timings": {
+    "download": "349.7 MB at 14.4 MB/s in the cloud browser",
+    "load": "ready in 37.2s on CPU (WASM)",
+    "suite": "4 seconds for four rows at a 24-token cap",
+    "wall_time_total": "about 90 seconds from navigation to verdict, including the download"
+  },
+  "result": {
+    "passed": 2,
+    "of": 4,
+    "rows": [
+      {"id": "copy", "verdict": "FAIL", "answer": "quickly the quick brown fox.", "tokens": 8},
+      {"id": "date", "verdict": "PASS", "answer": "The meeting is on 14 March 2027.", "tokens": 15},
+      {"id": "label", "verdict": "FAIL", "answer": "The sentiment is **negative**.", "tokens": 7},
+      {"id": "arith", "verdict": "PASS", "answer": "Answer: 19", "tokens": 6}
+    ]
+  },
+  "findings": {
+    "the_card_discriminates": "The same four tests, same decode, same card: 135M scores 0 of 4 at every budget tried (bench-046), 360M scores 2 of 4 at 24 tokens. The card is not returning 0 for everything, so its FAILs carry information.",
+    "two_failures_are_of_different_kinds": "The copy row is a genuine wrong answer - it prepends 'quickly' and is not the sentence. The label row is semantically right and fails an exact-match condition: 'The sentence is **negative**.' names the correct label inside markdown and extra words, and the test asks for the label only. That is the condition working as written, not a model error, and it is recorded rather than tuned.",
+    "fast_environment": "The cloud browser compiles 360M in 37.2s and runs the suite in 4s, against a compile that exceeded 85s in the local container. Any comparison of these two numbers must carry the environment, which is why the timings are in this file and the claim is scoped to cloud."
+  },
+  "open_decision": "Whether the label test should accept an answer that names the right label with decoration. Loosening it now, after seeing the result, would be tuning the test to the model. It is recorded as a question for the lane owner, not changed."
+}
