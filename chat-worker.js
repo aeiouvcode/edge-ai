@@ -133,13 +133,16 @@ async function load(id, data) {
   const progress_callback = p => send(id, 'progress', {progress: {
     status: p.status, file: String(p.file || '').slice(0, 180), loaded: p.loaded, total: p.total
   }});
+  // The CPU path used to ignore the requested dtype entirely and always fetch q4, which made the
+  // page's own ?dtype= override silently do nothing on the path most devices take. It is honoured now,
+  // with q4 as the fallback so an unavailable quantization still loads something.
   // q4 is the default on WebGPU. q4f16 (fp16 math) is opt-in only: on some phone GPUs
   // (garbage output reported on a Pixel 6 with Mali-G78; cause not confirmed on device) it loads fine but returns garbage tokens.
   const want = data.dtype || 'q4';
   const raw = data.device === 'webgpu' ? [
     ['webgpu', want],
     ...(data.custom ? [] : [['webgpu', 'q4'], ['wasm', 'q4']])
-  ] : [['wasm', 'q4']];
+  ] : [['wasm', want], ['wasm', 'q4']];
   const choices = raw.filter((c, i) => raw.findIndex(d => d[0] === c[0] && d[1] === c[1]) === i);
   let last;
   for (const [dev, dtype] of choices) {
