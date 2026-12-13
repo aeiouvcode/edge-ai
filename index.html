@@ -77,7 +77,7 @@ a{color:var(--acc);text-decoration:none}
 
 /* hero */
 .hero{padding:26px 0 8px;border-bottom:1px solid var(--line2);margin-bottom:20px}
-.hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(28px,7vw,44px);line-height:1.12;letter-spacing:-.01em}
+.hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(28px,7vw,44px);line-height:1.12;letter-spacing:-.01em;text-wrap:balance}
 .hero h1 em{font-style:italic;color:var(--acc)}
 .hero p{color:var(--dim);max-width:560px;margin-top:12px;font-size:14px}
 .hero .row{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 20px}
@@ -198,6 +198,9 @@ audio{width:100%;margin-top:12px;display:none}
 .audit{margin-top:12px;border:1px solid var(--line);border-radius:4px;background:var(--bg2);overflow:hidden}.audit:empty{display:none}.audithead{display:flex;align-items:center;gap:9px;padding:11px 12px;border-bottom:1px solid var(--line2)}.audithead b{font-family:var(--mono);font-size:11px;letter-spacing:.1em}.auditbody{padding:5px 12px 11px}.auditrow{display:grid;grid-template-columns:88px 1fr;gap:9px;padding:7px 0;border-bottom:1px solid var(--line2);font-size:11px}.auditrow:last-child{border-bottom:none}.auditrow span:first-child{font-family:var(--mono);color:var(--faint);text-transform:uppercase;letter-spacing:.08em}.auditrow span:last-child{color:var(--dim);word-break:break-word}.audit.pass .audithead{color:var(--acc)}.audit.partial .audithead{color:var(--ok)}.audit.fail .audithead{color:var(--bad)}
 .cloudchat{max-height:280px;overflow:auto;margin-top:12px}.cloudmsg{padding:9px 11px;border-left:2px solid var(--line);margin:7px 0;white-space:pre-wrap;font-size:13px}.cloudmsg.user{border-color:var(--acc);background:var(--acc-soft)}.secretrow{display:grid;grid-template-columns:1fr auto;gap:8px}.secretrow .btn{white-space:nowrap}@media(max-width:520px){.secretrow{grid-template-columns:1fr}.secretrow .btn{width:100%}}
 @media(max-width:680px){.labgrid{grid-template-columns:1fr}.tabbar button{letter-spacing:.08em;font-size:9px}}
+/* Past about 75 characters a line stops being readable, and at 1280 the body inside a card ran to
+   roughly 120. The columns keep the width; the text inside them stops at a measure. */
+@media(min-width:900px){.hero p,.labcard p,.wbpanel p,.blurb,.card p{max-width:70ch}}
 
 .cloakbox{margin-top:12px;border:1px solid var(--line);border-radius:4px;background:var(--panel);padding:16px}
 .provhead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
@@ -223,7 +226,10 @@ details.cloakbox>summary::after{content:'+';font-family:var(--mono);color:var(--
 .cloakgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
 .cloakout{background:var(--bg2);border:1px solid var(--line);border-radius:3px;padding:12px;min-height:84px;white-space:pre-wrap;word-break:break-word;font-family:var(--mono);font-size:11px;color:var(--dim)}
 .cloaklog{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.cloaklog .chip{color:var(--ok)}
-.switchrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0}.switchrow input{width:18px;height:18px;accent-color:var(--acc)}
+.switchrow{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:10px 0}.switchrow input{width:18px;height:18px;accent-color:var(--acc);flex:none;margin-top:2px}
+/* A switch whose description runs to two lines left the box floating at the far right with nothing
+   binding it to its label. The row itself is the control, so it gets a shape. */
+.switchrow.boxed{border:1px solid var(--line);border-radius:4px;padding:10px 12px;background:rgba(255,255,255,.02)}
 @media(max-width:680px){.cloakgrid{grid-template-columns:1fr}}
 
 /* truth */
@@ -381,7 +387,7 @@ details.cloakbox>summary::after{content:'+';font-family:var(--mono);color:var(--
         </div>
       </details>
       <div class="composer">
-        <input id="chatin" placeholder="Say something. It never leaves this device." autocomplete="off">
+        <input id="chatin" placeholder="Ask it something. It stays here." autocomplete="off">
         <button class="btn solid" id="chatsend">Send</button>
       </div>
       <div class="statline" id="chatstats"></div>
@@ -466,7 +472,7 @@ details.cloakbox>summary::after{content:'+';font-family:var(--mono);color:var(--
         <p>Selected models download if needed, warm up once, then generate the same 48-token prompt. Runs one at a time so a phone does not hold several LLMs in memory.</p>
         <div class="checklist" id="benchlist"></div>
         <div class="formrow">
-          <label class="switchrow"><span><b>Thermal loop</b><br><span style="color:var(--faint);font-size:12px">3 timed runs to reveal slowdown as the phone heats.</span></span><input type="checkbox" id="benchthermal"></label>
+          <label class="switchrow boxed"><span><b>Thermal loop</b><br><span style="color:var(--faint);font-size:12px">3 timed runs to reveal slowdown as the phone heats.</span></span><input type="checkbox" id="benchthermal"></label>
           <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn solid" id="benchrun">Run selected</button><button class="btn ghost" id="benchstop" disabled>Stop after current</button><button class="btn ghost" id="benchexport">Export JSON</button><button class="btn ghost" id="benchclear">Clear history</button></div>
         </div>
         <div class="labstatus" id="benchstatus">Pick models. Downloads can be large.</div>
@@ -479,7 +485,8 @@ details.cloakbox>summary::after{content:'+';font-family:var(--mono);color:var(--
         <p>A model package is more than one file. Select all of them together: the <code>.onnx</code> weights, <code>tokenizer.json</code>, <code>tokenizer_config.json</code> and <code>config.json</code>, plus <code>generation_config.json</code> if the package has one. Pick the folder instead if it is easier.</p>
         <p style="color:var(--faint);font-size:13px">Your files are read in this browser and never uploaded. There is no server in this path: the page hands them to the same worker the built-in model uses, and remote fetching is switched off for the load, so there is no remote path left for it to take.</p>
         <div class="formrow">
-          <input type="file" id="localfiles" multiple style="padding:8px;max-width:100%">
+          <label class="btn ghost" for="localfiles" id="localfilesbtn">Choose files</label>
+          <input type="file" id="localfiles" multiple style="display:none">
           <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="localfolder">Pick a folder instead</button><button class="btn solid" id="localload" disabled>Load these files</button></div>
           <input type="file" id="localfolderinput" webkitdirectory style="display:none">
         </div>

@@ -76,6 +76,23 @@ try {
     await page.evaluate(() => [...document.querySelectorAll('.tabbar button')].find(x => x.textContent.trim().toLowerCase() === 'lab').click());
     await new Promise(r => setTimeout(r, 400));
     await shot('3-lab', '.labcard');
+    await page.evaluate(() => [...document.querySelectorAll('.tabbar button')].find(x => x.textContent.trim().toLowerCase() === 'work').click());
+    await new Promise(r => setTimeout(r, 400));
+    await shot('4-work-empty');
+    /* The work screen is empty until a model is loaded, and the composer - the thing a reader actually
+       types into - only exists with one loaded. So the capture loads the smallest model and takes the
+       screen a reviewer needs, rather than a frame of an empty state. */
+    await page.evaluate(() => [...document.querySelectorAll('.tabbar button')].find(x => x.textContent.trim().toLowerCase() === 'models').click());
+    await new Promise(r => setTimeout(r, 400));
+    await page.evaluate(() => document.querySelector('.card[data-mid=chat135] .loadbtn').dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true, view: window})));
+    for (let i = 0; i < 240; i++) {
+      const note = await page.evaluate(() => ((document.querySelector('.card[data-mid=chat135] .loadnote') || {}).textContent || '')).catch(() => '');
+      if (/ready in|failed|error/i.test(note)) break;
+      await new Promise(r => setTimeout(r, 500));
+    }
+    await page.evaluate(() => [...document.querySelectorAll('.tabbar button')].find(x => x.textContent.trim().toLowerCase() === 'work').click());
+    await new Promise(r => setTimeout(r, 600));
+    await shot('5-work-loaded');
     await page.close();
   }
 } finally {
