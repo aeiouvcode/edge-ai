@@ -79,6 +79,29 @@ for (let i = 0; i < GATES.length; i++) {
   }
 }
 
+/* The checks. A gate declared pass may name a script, and naming it is not running it: the script runs
+   here, prints its own line, and its exit code is the gate's result. A gate that names a check and does
+   not run it is the same silence this file exists to stop, so an unavailable check refuses too - the
+   ledger can say not-applicable with a reason instead of pointing at something that never happened. */
+const checks = GATES.filter(g => (ledger.gates || {})[g.id] && (ledger.gates[g.id] || {}).check);
+if (checks.length) console.log('gate ledger: running ' + checks.length + ' declared check(s)');
+for (let i = 0; i < GATES.length; i++) {
+  const gate = GATES[i];
+  const entry = (ledger.gates || {})[gate.id] || {};
+  if (!entry.check) continue;
+  const label = 'gate ' + (i + 1) + '/5 ' + gate.name + ': CHECK ';
+  let code = 1;
+  try {
+    execFileSync('node', [entry.check], {stdio: 'inherit'});
+    code = 0;
+  } catch (err) {
+    code = typeof err.status === 'number' ? err.status : 1;
+  }
+  if (code === 0) console.log(label + 'PASS - ' + entry.check);
+  else if (code === 3) { console.error(label + 'UNAVAILABLE - ' + entry.check + ' could not run here; declare the gate not-applicable with a reason instead of naming a check that cannot run'); failed = true; }
+  else { console.error(label + 'FAIL - ' + entry.check + ' exited ' + code); failed = true; }
+}
+
 if (failed) {
   console.error('gate ledger: REFUSING TO PUSH');
   process.exit(1);

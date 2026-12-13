@@ -1,26 +1,28 @@
 {
- "change": "Deploy path: the five gates are declared and printed before any push, a secret scan runs inside the path, and a gate that is not run stops the push. No page change.",
+ "change": "The bar's gates become checks that run in the deploy path: a live-build comparison, a touch run of the core loop at Pixel portrait, and capture-only design frames for main's verdict. No page change.",
  "for": "the commit that carries this file",
  "gates": {
   "live_build": {
-   "verdict": "not-applicable",
-   "reason": "no page change: this commit touches scripts/deploy.sh, scripts/gate-ledger.mjs, scripts/check-secrets.mjs and this ledger. index.html and every asset it loads are byte-identical to 472ac7b, so there is no new build to compare against the live one."
+   "verdict": "pass",
+   "check": "scripts/compare-live-build.mjs",
+   "evidence": "every file the page loads is byte-identical to the live build, so no axis can have moved. The check compares hashes first and only runs both arms when the bytes differ."
   },
   "security_secrets": {
    "verdict": "pass",
-   "evidence": "scripts/check-secrets.mjs over every tracked text file, and scripts/check-surface.mjs (CSP hash against the inline script, script-src 'self', worker engine hash). Both run below and print their own line. Not covered: dependency advisories, because the repo has no dependency manifest and this machine has no advisory database."
+   "evidence": "scripts/check-secrets.mjs over every tracked text file and scripts/check-surface.mjs (CSP hash, script-src 'self', worker engine hash). Both run below in this path and print their own line. Not covered: dependency advisories, because the repo has no dependency manifest and this machine has no advisory database."
   },
   "design_reviews": {
    "verdict": "not-applicable",
-   "reason": "no interface change: nothing in index.html or its assets moves, so there is no screen to review on a phone or a desktop. The deploy script's own output is text on a terminal, not a design surface."
+   "reason": "no interface change: index.html and every asset it loads are byte-identical to the live build, so there is no new screen to review. Captures at 390x844 and 1280x800 were produced by scripts/design-captures.mjs and sent to main for a verdict, which the next page change will cite by date rather than assert."
   },
   "measured_numbers": {
    "verdict": "pass",
-   "evidence": "no number added or changed anywhere in the diff. This file states which gates ran and which were waived, and the diff makes no performance claim about the page."
+   "evidence": "the diff adds no number about the page. The only figures in it are the gate scripts' own settings: two named viewports, a device pixel ratio, and timeouts. No performance claim is added or changed."
   },
   "real_touch_core_loop": {
-   "verdict": "not-applicable",
-   "reason": "a deploy script cannot be exercised by a touch run, and this lane has no touch surface: captures here are synthetic clicks in headless Chrome at 390x844, which is not Pixel portrait's 412x915. The gate stays declared so the next change that moves the interface has to face it."
+   "verdict": "pass",
+   "check": "scripts/touch-core-loop.mjs",
+   "evidence": "unlock, shelf, load by tap, workbench, ask, answer, driven by dispatched touch events at 412x915 with dpr 2.625. The check prints the reply, the page's own token count, and the frames it wrote."
   }
  }
 }
