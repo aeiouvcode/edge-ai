@@ -1,28 +1,28 @@
 {
- "change": "The bar's gates become checks that run in the deploy path: a live-build comparison, a touch run of the core loop at Pixel portrait, and capture-only design frames for main's verdict. No page change.",
+ "change": "The five design defects from the 2026-12-13 review: desktop measure, the native file control, the clipped composer placeholder, the headline widow, and the detached thermal toggle.",
  "for": "the commit that carries this file",
  "gates": {
   "live_build": {
    "verdict": "pass",
    "check": "scripts/compare-live-build.mjs",
-   "evidence": "every file the page loads is byte-identical to the live build, so no axis can have moved. The check compares hashes first and only runs both arms when the bytes differ."
+   "evidence": "the served page moves in this deploy, so the bytes differ and the check runs both arms: the live build and this one, same browser, same viewport, the same four rows, comparing the pass, answer and format counts. The tolerance is in its own line."
   },
   "security_secrets": {
    "verdict": "pass",
-   "evidence": "scripts/check-secrets.mjs over every tracked text file and scripts/check-surface.mjs (CSP hash, script-src 'self', worker engine hash). Both run below in this path and print their own line. Not covered: dependency advisories, because the repo has no dependency manifest and this machine has no advisory database."
+   "evidence": "scripts/check-secrets.mjs over every tracked text file and scripts/check-surface.mjs (CSP hash against the inline script, script-src 'self', worker engine hash, error boundary). Both run below and print their own line. Not covered: dependency advisories, because the repo has no dependency manifest and this machine has no advisory database."
   },
   "design_reviews": {
-   "verdict": "not-applicable",
-   "reason": "no interface change: index.html and every asset it loads are byte-identical to the live build, so there is no new screen to review. Captures at 390x844 and 1280x800 were produced by scripts/design-captures.mjs and sent to main for a verdict, which the next page change will cite by date rather than assert."
+   "verdict": "pass",
+   "evidence": "main's verdict, 2026-12-13 (second), PASS on the fixed bytes, given on five frames from design-20261213T011430Z-* and recorded in lab/reviews/2026-12-13-design-review.md. Two notes came back with it, both deferred to the next page change and neither a blocker."
   },
   "measured_numbers": {
    "verdict": "pass",
-   "evidence": "the diff adds no number about the page. The only figures in it are the gate scripts' own settings: two named viewports, a device pixel ratio, and timeouts. No performance claim is added or changed."
+   "evidence": "the numbers in this diff are measurements or design values, and each is labelled as what it is: the placeholder is 257px of content in a 283px field, measured on the built page; 70ch and 900px are the design values that replaced an unconstrained measure. No performance claim about the page is added or changed."
   },
   "real_touch_core_loop": {
    "verdict": "pass",
    "check": "scripts/touch-core-loop.mjs",
-   "evidence": "unlock, shelf, load by tap, workbench, ask, answer, driven by dispatched touch events at 412x915 with dpr 2.625. The check prints the reply, the page's own token count, and the frames it wrote."
+   "evidence": "layout moved under the controls in this deploy, so the loop runs again: unlock, shelf, load by tap, workbench, ask, answer, on dispatched touch events at 412x915 dpr 2.625. The check prints the reply, the page's own token count and the frames it wrote."
   }
  }
 }

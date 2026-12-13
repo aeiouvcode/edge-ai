@@ -47,3 +47,21 @@ The model list's right-aligned sizes are doing what a benchmark table should.
 The next ledger whose change touches the interface cites this verdict by date rather than asserting
 one, and a fresh verdict is asked for after the five defects are fixed, because a review of the old
 bytes is not a review of the new ones.
+
+## Second pass, same date
+
+**Verdict: PASS on the fixed bytes** (`a2fb1a8`). Given by main on five frames from
+`design-20261213T011430Z-*`: phone top, phone lab, desktop lab, and the work screen with a model
+loaded at both widths. Each of the five defects was checked against the frame rather than the
+description. Recorded as "main's verdict, 2026-12-13 (second)".
+
+Two notes from the second pass, neither a blocker:
+
+1. **The desktop work screen is mostly void.** With a model loaded at 1280 the content stops about a
+   third of the way down. A single honest line where the first message will go - what this model is
+   good at, or one example prompt - would fill it.
+2. **The composer spans the full column at 1280**, so typed text would run to about 100 characters a
+   line while the body beside it stops at 70. Constrain it to the same measure; an input is read as
+   much as a paragraph is.
+
+Both are work for the next page change, and the deploy of `a2fb1a8` does not wait on them.
