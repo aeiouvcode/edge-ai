@@ -55,6 +55,7 @@
   .runbar .inner{max-width:720px; margin:0 auto; display:flex; align-items:flex-start; gap:14px}
   button{font:500 13px/1 var(--mono); letter-spacing:.1em; text-transform:uppercase; border:1px solid var(--ink); background:var(--ink); color:var(--paper); padding:14px 20px; cursor:pointer; border-radius:0}
   button:active{transform:translateY(1px)}
+  button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--rust); outline-offset:2px}
   button[disabled]{opacity:.4; cursor:default}
   button.ghost{background:transparent; color:var(--ink)}
   .runstate{font:400 12px/1.4 var(--mono); color:var(--muted); flex:1; min-width:0; overflow-wrap:anywhere; max-height:5.6em; overflow:hidden}
